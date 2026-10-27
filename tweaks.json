@@ -1,0 +1,461 @@
+{
+  "manifest_version": 1,
+  "name": "quietOS tweaks",
+  "tweaks": [
+    {
+      "id": "power_ultimate",
+      "category": "Performance",
+      "name": "Ultimate Performance power plan",
+      "description": "Creates and activates the hidden Ultimate Performance plan. Best on desktops; drains laptop batteries faster.",
+      "risk": "safe",
+      "default": true,
+      "min_build": 0,
+      "restart_explorer": false,
+      "commands": [
+        "$out = powercfg -duplicatescheme e9a42b02-d5df-448d-aa00-03f14749eb61",
+        "$guid = ($out | Select-String -Pattern '[0-9a-fA-F]{8}-([0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}').Matches[0].Value",
+        "powercfg -setactive $guid",
+        "Write-Output \"  activated plan $guid\""
+      ]
+    },
+    {
+      "id": "hibernate_off",
+      "category": "Performance",
+      "name": "Disable hibernation and Fast Startup",
+      "description": "Frees disk space (hiberfil.sys) and makes shutdowns real shutdowns. Don't use on laptops if you rely on hibernate.",
+      "risk": "caution",
+      "default": false,
+      "min_build": 0,
+      "restart_explorer": false,
+      "commands": [
+        "powercfg /hibernate off",
+        "Set-Reg 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power' 'HiberbootEnabled' 0"
+      ]
+    },
+    {
+      "id": "gamedvr_off",
+      "category": "Performance",
+      "name": "Disable Game DVR / background capture",
+      "description": "Turns off Xbox Game Bar background recording, which can cost frames in games.",
+      "risk": "safe",
+      "default": true,
+      "min_build": 0,
+      "restart_explorer": false,
+      "commands": [
+        "Set-Reg 'HKCU:\\System\\GameConfigStore' 'GameDVR_Enabled' 0",
+        "Set-Reg 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR' 'AppCaptureEnabled' 0",
+        "Set-Reg 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\GameDVR' 'AllowGameDVR' 0"
+      ]
+    },
+    {
+      "id": "mouse_accel_off",
+      "category": "Performance",
+      "name": "Disable mouse acceleration",
+      "description": "Sets 1:1 mouse movement (Enhance pointer precision off). Applies after sign-out.",
+      "risk": "safe",
+      "default": true,
+      "min_build": 0,
+      "restart_explorer": false,
+      "commands": [
+        "Set-Reg 'HKCU:\\Control Panel\\Mouse' 'MouseSpeed' '0' 'String'",
+        "Set-Reg 'HKCU:\\Control Panel\\Mouse' 'MouseThreshold1' '0' 'String'",
+        "Set-Reg 'HKCU:\\Control Panel\\Mouse' 'MouseThreshold2' '0' 'String'"
+      ]
+    },
+    {
+      "id": "mmcss",
+      "category": "Performance",
+      "name": "Multimedia scheduler tuning",
+      "description": "Removes network throttling and prioritizes foreground apps (SystemResponsiveness = 0).",
+      "risk": "safe",
+      "default": true,
+      "min_build": 0,
+      "restart_explorer": false,
+      "commands": [
+        "$k = 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile'",
+        "Set-Reg $k 'SystemResponsiveness' 0",
+        "Set-Reg $k 'NetworkThrottlingIndex' 0xffffffff"
+      ]
+    },
+    {
+      "id": "startup_delay",
+      "category": "Performance",
+      "name": "Remove startup app delay",
+      "description": "Startup programs launch immediately instead of waiting after login.",
+      "risk": "safe",
+      "default": true,
+      "min_build": 0,
+      "restart_explorer": false,
+      "commands": [
+        "Set-Reg 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Serialize' 'StartupDelayInMSec' 0"
+      ]
+    },
+    {
+      "id": "transparency_off",
+      "category": "Performance",
+      "name": "Disable transparency effects",
+      "description": "Turns off acrylic/blur transparency in Start, taskbar and windows.",
+      "risk": "safe",
+      "default": false,
+      "min_build": 0,
+      "restart_explorer": false,
+      "commands": [
+        "Set-Reg 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize' 'EnableTransparency' 0"
+      ]
+    },
+    {
+      "id": "wu_no_drivers",
+      "category": "Windows Update",
+      "name": "Don't replace drivers via Windows Update",
+      "description": "Stops Windows Update from installing/overwriting GPU and other drivers. Update drivers yourself from the vendor.",
+      "risk": "safe",
+      "default": true,
+      "min_build": 0,
+      "restart_explorer": false,
+      "commands": [
+        "Set-Reg 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate' 'ExcludeWUDriversInQualityUpdate' 1"
+      ]
+    },
+    {
+      "id": "telemetry_off",
+      "category": "Privacy & Telemetry",
+      "name": "Reduce telemetry",
+      "description": "Sets telemetry to the minimum allowed and disables the DiagTrack and dmwappushservice services.",
+      "risk": "safe",
+      "default": true,
+      "min_build": 0,
+      "restart_explorer": false,
+      "commands": [
+        "Set-Reg 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection' 'AllowTelemetry' 0",
+        "Disable-Svc 'DiagTrack'",
+        "Disable-Svc 'dmwappushservice'"
+      ]
+    },
+    {
+      "id": "adid_off",
+      "category": "Privacy & Telemetry",
+      "name": "Disable advertising ID",
+      "description": "Stops apps from using a tracking ID for targeted ads.",
+      "risk": "safe",
+      "default": true,
+      "min_build": 0,
+      "restart_explorer": false,
+      "commands": [
+        "Set-Reg 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo' 'Enabled' 0"
+      ]
+    },
+    {
+      "id": "activity_off",
+      "category": "Privacy & Telemetry",
+      "name": "Disable activity history",
+      "description": "Stops Windows collecting and uploading your activity timeline.",
+      "risk": "safe",
+      "default": true,
+      "min_build": 0,
+      "restart_explorer": false,
+      "commands": [
+        "$k = 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\System'",
+        "Set-Reg $k 'EnableActivityFeed' 0",
+        "Set-Reg $k 'PublishUserActivities' 0",
+        "Set-Reg $k 'UploadUserActivities' 0"
+      ]
+    },
+    {
+      "id": "websearch_off",
+      "category": "Privacy & Telemetry",
+      "name": "Disable web results in Start search",
+      "description": "Start search only looks at your PC instead of sending queries to Bing.",
+      "risk": "safe",
+      "default": true,
+      "min_build": 0,
+      "restart_explorer": false,
+      "commands": [
+        "Set-Reg 'HKCU:\\Software\\Policies\\Microsoft\\Windows\\Explorer' 'DisableSearchBoxSuggestions' 1"
+      ]
+    },
+    {
+      "id": "copilot_off",
+      "category": "Privacy & Telemetry",
+      "name": "Disable Windows Copilot",
+      "description": "Turns off the Copilot sidebar/button via policy.",
+      "risk": "safe",
+      "default": true,
+      "min_build": 0,
+      "restart_explorer": false,
+      "commands": [
+        "Set-Reg 'HKCU:\\Software\\Policies\\Microsoft\\Windows\\WindowsCopilot' 'TurnOffWindowsCopilot' 1"
+      ]
+    },
+    {
+      "id": "widgets_off",
+      "category": "Privacy & Telemetry",
+      "name": "Disable Widgets / News and Interests",
+      "description": "Removes the Widgets feed and its background processes.",
+      "risk": "safe",
+      "default": true,
+      "min_build": 0,
+      "restart_explorer": false,
+      "commands": [
+        "Set-Reg 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Dsh' 'AllowNewsAndInterests' 0"
+      ]
+    },
+    {
+      "id": "werror_off",
+      "category": "Privacy & Telemetry",
+      "name": "Disable Windows Error Reporting",
+      "description": "Stops crash reports being sent to Microsoft.",
+      "risk": "safe",
+      "default": true,
+      "min_build": 0,
+      "restart_explorer": false,
+      "commands": [
+        "Set-Reg 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\Windows Error Reporting' 'Disabled' 1"
+      ]
+    },
+    {
+      "id": "ads_off",
+      "category": "Privacy & Telemetry",
+      "name": "Disable ads, suggestions and auto-installed apps",
+      "description": "Turns off Start menu suggestions, tips, and silent installs of sponsored apps.",
+      "risk": "safe",
+      "default": true,
+      "min_build": 0,
+      "restart_explorer": false,
+      "commands": [
+        "Set-Reg 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent' 'DisableWindowsConsumerFeatures' 1",
+        "$k = 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager'",
+        "foreach ($n in 'SystemPaneSuggestionsEnabled','SoftLandingEnabled','SilentInstalledAppsEnabled','SubscribedContent-338387Enabled','SubscribedContent-338388Enabled','SubscribedContent-338389Enabled','SubscribedContent-353694Enabled','SubscribedContent-353696Enabled') {",
+        "    Set-Reg $k $n 0",
+        "}"
+      ]
+    },
+    {
+      "id": "debloat_ms",
+      "category": "Bloatware",
+      "name": "Remove preinstalled Microsoft apps",
+      "description": "News, Weather, Solitaire, Clipchamp, Teams (personal), Phone Link, Feedback Hub, To Do, Maps and similar. Store, Photos, Calculator and Notepad are kept.",
+      "risk": "safe",
+      "default": true,
+      "min_build": 0,
+      "restart_explorer": false,
+      "commands": [
+        "Remove-Apps @(",
+        "  'Microsoft.BingNews','Microsoft.BingWeather','Microsoft.BingSearch','Microsoft.GetHelp',",
+        "  'Microsoft.Getstarted','Microsoft.MicrosoftOfficeHub','Microsoft.MicrosoftSolitaireCollection',",
+        "  'Microsoft.People','Microsoft.WindowsFeedbackHub','Microsoft.ZuneMusic','Microsoft.ZuneVideo',",
+        "  'Clipchamp.Clipchamp','Microsoft.Todos','Microsoft.PowerAutomateDesktop','Microsoft.MixedReality.Portal',",
+        "  'Microsoft.Microsoft3DViewer','Microsoft.SkypeApp','MicrosoftTeams','MSTeams','Microsoft.549981C3F5F10',",
+        "  'Microsoft.WindowsMaps','Microsoft.YourPhone','Microsoft.OutlookForWindows'",
+        ")"
+      ]
+    },
+    {
+      "id": "debloat_3p",
+      "category": "Bloatware",
+      "name": "Remove sponsored third-party apps",
+      "description": "Disney+, Spotify, TikTok, Facebook, Instagram, Netflix, Candy Crush and similar pre-installed promos.",
+      "risk": "safe",
+      "default": true,
+      "min_build": 0,
+      "restart_explorer": false,
+      "commands": [
+        "Remove-Apps @('*Disney*','*Spotify*','*TikTok*','*Facebook*','*Instagram*','*Netflix*','*CandyCrush*')"
+      ]
+    },
+    {
+      "id": "remove_xbox",
+      "category": "Bloatware",
+      "name": "Remove Xbox apps",
+      "description": "Removes Xbox app, Gaming App and overlays. Breaks Game Pass and some Store/Xbox game sign-ins. Skip if you use them.",
+      "risk": "caution",
+      "default": false,
+      "min_build": 0,
+      "restart_explorer": false,
+      "commands": [
+        "Remove-Apps @('Microsoft.XboxApp','Microsoft.GamingApp','Microsoft.XboxGamingOverlay','Microsoft.XboxIdentityProvider','Microsoft.XboxSpeechToTextOverlay','Microsoft.Xbox.TCUI')"
+      ]
+    },
+    {
+      "id": "remove_onedrive",
+      "category": "Bloatware",
+      "name": "Remove OneDrive",
+      "description": "Uninstalls OneDrive. Make sure your files aren't only stored in OneDrive first.",
+      "risk": "caution",
+      "default": false,
+      "min_build": 0,
+      "restart_explorer": true,
+      "commands": [
+        "Stop-Process -Name OneDrive -Force -ErrorAction SilentlyContinue",
+        "$p = \"$env:SystemRoot\\SysWOW64\\OneDriveSetup.exe\"",
+        "if (-not (Test-Path $p)) { $p = \"$env:SystemRoot\\System32\\OneDriveSetup.exe\" }",
+        "if (Test-Path $p) {",
+        "    Start-Process $p -ArgumentList '/uninstall' -Wait",
+        "    Write-Output \"  OneDrive uninstalled\"",
+        "} else {",
+        "    Write-Output \"  OneDrive installer not found (already removed?)\"",
+        "}"
+      ]
+    },
+    {
+      "id": "remove_edge",
+      "category": "Bloatware",
+      "name": "Remove Microsoft Edge",
+      "description": "Runs Edge's own uninstaller. Works on most EU/EEA builds; on other regions Windows may block it. WebView2 is kept because other apps need it.",
+      "risk": "caution",
+      "default": false,
+      "min_build": 0,
+      "restart_explorer": false,
+      "commands": [
+        "Set-Reg 'HKLM:\\SOFTWARE\\Microsoft\\EdgeUpdate' 'DoNotUpdateToEdgeWithChromium' 1",
+        "$setup = Get-ChildItem \"${env:ProgramFiles(x86)}\\Microsoft\\Edge\\Application\\*\\Installer\\setup.exe\" -ErrorAction SilentlyContinue | Select-Object -First 1",
+        "if ($setup) {",
+        "    $proc = Start-Process $setup.FullName -ArgumentList '--uninstall','--system-level','--verbose-logging','--force-uninstall' -Wait -PassThru",
+        "    Write-Output \"  Edge uninstaller exit code: $($proc.ExitCode)\"",
+        "} else {",
+        "    Write-Output \"  Edge installer not found (already removed?)\"",
+        "}"
+      ]
+    },
+    {
+      "id": "svc_misc",
+      "category": "Services",
+      "name": "Disable rarely used services",
+      "description": "Fax, Downloaded Maps Manager, Retail Demo, Remote Registry.",
+      "risk": "safe",
+      "default": true,
+      "min_build": 0,
+      "restart_explorer": false,
+      "commands": [
+        "foreach ($s in 'Fax','MapsBroker','RetailDemo','RemoteRegistry') { Disable-Svc $s }"
+      ]
+    },
+    {
+      "id": "svc_sysmain",
+      "category": "Services",
+      "name": "Disable SysMain (Superfetch)",
+      "description": "Only recommended if Windows is installed on an SSD. Slows app launches on hard drives.",
+      "risk": "caution",
+      "default": false,
+      "min_build": 0,
+      "restart_explorer": false,
+      "commands": [
+        "Disable-Svc 'SysMain'"
+      ]
+    },
+    {
+      "id": "svc_wsearch",
+      "category": "Services",
+      "name": "Disable Windows Search indexing",
+      "description": "Saves disk/CPU use, but Start and Explorer file searches become slower.",
+      "risk": "caution",
+      "default": false,
+      "min_build": 0,
+      "restart_explorer": false,
+      "commands": [
+        "Disable-Svc 'WSearch'"
+      ]
+    },
+    {
+      "id": "defender_off",
+      "category": "Security (read carefully)",
+      "name": "Disable Microsoft Defender",
+      "description": "Turns off real-time protection and Defender policy. Turn off Tamper Protection in Windows Security FIRST or Windows will undo it. Only do this if you have other protection and know the risks.",
+      "risk": "danger",
+      "default": false,
+      "min_build": 0,
+      "restart_explorer": false,
+      "commands": [
+        "Set-MpPreference -DisableRealtimeMonitoring $true -ErrorAction SilentlyContinue",
+        "Set-Reg 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows Defender' 'DisableAntiSpyware' 1",
+        "Set-Reg 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection' 'DisableRealtimeMonitoring' 1",
+        "Write-Output \"  note: if Tamper Protection is ON, Windows may revert this\""
+      ]
+    },
+    {
+      "id": "hvci_off",
+      "category": "Security (read carefully)",
+      "name": "Disable Memory Integrity (VBS/HVCI)",
+      "description": "Can give a small performance boost in games but removes a kernel-level security protection. Reboot required.",
+      "risk": "danger",
+      "default": false,
+      "min_build": 0,
+      "restart_explorer": false,
+      "commands": [
+        "Set-Reg 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\DeviceGuard\\Scenarios\\HypervisorEnforcedCodeIntegrity' 'Enabled' 0"
+      ]
+    },
+    {
+      "id": "dark_mode",
+      "category": "Appearance & Usability",
+      "name": "Dark mode (apps and system)",
+      "description": "Switches Windows to the dark theme.",
+      "risk": "safe",
+      "default": false,
+      "min_build": 0,
+      "restart_explorer": false,
+      "commands": [
+        "$k = 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize'",
+        "Set-Reg $k 'AppsUseLightTheme' 0",
+        "Set-Reg $k 'SystemUsesLightTheme' 0"
+      ]
+    },
+    {
+      "id": "show_ext",
+      "category": "Appearance & Usability",
+      "name": "Show file extensions, open Explorer to This PC",
+      "description": "Always shows .exe/.txt etc. and opens Explorer on This PC instead of Quick Access.",
+      "risk": "safe",
+      "default": true,
+      "min_build": 0,
+      "restart_explorer": true,
+      "commands": [
+        "$k = 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced'",
+        "Set-Reg $k 'HideFileExt' 0",
+        "Set-Reg $k 'LaunchTo' 1"
+      ]
+    },
+    {
+      "id": "classic_menu",
+      "category": "Appearance & Usability",
+      "name": "Classic right-click menu (Windows 11)",
+      "description": "Brings back the full context menu without 'Show more options'.",
+      "risk": "safe",
+      "default": false,
+      "min_build": 22000,
+      "restart_explorer": true,
+      "commands": [
+        "reg add \"HKCU\\Software\\Classes\\CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\\InprocServer32\" /ve /d \"\" /f | Out-Null",
+        "if ($LASTEXITCODE -ne 0) { throw \"reg add failed\" }",
+        "Write-Output \"  classic context menu enabled\""
+      ]
+    },
+    {
+      "id": "taskbar_left",
+      "category": "Appearance & Usability",
+      "name": "Left-aligned taskbar (Windows 11)",
+      "description": "Moves the Start button and icons to the left like Windows 10.",
+      "risk": "safe",
+      "default": false,
+      "min_build": 22000,
+      "restart_explorer": true,
+      "commands": [
+        "Set-Reg 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' 'TaskbarAl' 0"
+      ]
+    },
+    {
+      "id": "sticky_off",
+      "category": "Appearance & Usability",
+      "name": "Disable Sticky Keys / Filter Keys popups",
+      "description": "Stops the annoying Shift-pressed-5-times prompt while gaming.",
+      "risk": "safe",
+      "default": true,
+      "min_build": 0,
+      "restart_explorer": false,
+      "commands": [
+        "Set-Reg 'HKCU:\\Control Panel\\Accessibility\\StickyKeys' 'Flags' '506' 'String'",
+        "Set-Reg 'HKCU:\\Control Panel\\Accessibility\\Keyboard Response' 'Flags' '122' 'String'",
+        "Set-Reg 'HKCU:\\Control Panel\\Accessibility\\ToggleKeys' 'Flags' '58' 'String'"
+      ]
+    }
+  ]
+}
