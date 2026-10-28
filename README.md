@@ -2,63 +2,153 @@
 
 *The quieter we become, the more we perform.*
 
-An AME Wizard playbook that makes Windows 10 and 11 (x64) quieter and faster, with a plain console menu
-("quietOS Menu", on the desktop) to change everything afterwards. No compiled code, no Python, nothing hidden.
+quietOS makes Windows 10 and Windows 11 quieter and faster. It is a playbook for AME Wizard that removes background
+processes, apps and telemetry you do not need, sets Windows up for gaming, and leaves you a plain console menu
+("quietOS Menu", a shortcut on the desktop) to change everything afterwards. Nothing in it is compiled:
+every script is readable PowerShell, and every change it makes is saved so it can be undone.
 
-- Four modes: Normal, Optimized, Gaming (default), Extreme. Switch any time from the menu.
-- The menu: type a number to switch an option on or off ([X] = on). Nothing changes until you press S and confirm.
-  Defender toggle, update control (normal / notify / paused / update window), restore points, before and after numbers.
-- Every tweak has an evidence tag and an undo type: docs/TWEAKS.md.
+**Version 1.0.1** - GPLv3 - x64 only - English only
 
-Status: 1.0.1, the hotfix of the first official release. Tested in several rounds on real Windows 10 and 11 (see docs/TESTING-LOG.md); 1.0.1 itself is next on Windows 11. Cumulative notes: docs/RELEASE-NOTES.md. Read docs/TESTING.md before you run it.
+---
 
-## What's new in 0.7
-- Fixed a confirmed `Get-VerifyResults` / `Get-OpScope` null-array crash shown in an AME log on Windows 11 Home build 26200.9711 (both system and user passes). Corrupt historical snapshot entries are skipped with explicit warnings, not auto-repaired blindly.
-- Updated Windows 11 theme refresh for dark taskbar and disabled translucency; shows This PC, User's Files and Recycle Bin standard desktop icons while hiding Network and Control Panel icons. User files are untouched.
-- Browser installation takes place **before debloating**, and quietOS Menu shortcut/maintenance-task installation takes place **at the very end** after the Explorer refresh.
-- Edge removal uses a locally installed Microsoft-signed setup.exe; no external executable downloads or interactive prompts. Failures remain auditable.
-- No unnecessary SYSTEM/TrustedInstaller fallback for HKCU registry writes; registry ACL issues produce a direct warning.
+## What it does
 
-## Included from 0.6.1
-- Non-MSI Copilot desktop removal is reported as a manual action rather than attempting an unknown installer.
-- Windows 10 News and interests and Windows 11 Widgets weather taskbar cleanup in Optimized/Gaming/Extreme, with reversible settings.
+Pick one of four modes in the wizard. You can switch any time from the menu.
 
-## What is new in 0.6
-- Search web-results and recent Explorer search suggestions: documented Windows policies, reversible, enabled in Optimized/Gaming/Extreme. Edition/build support varies; local search is retained.
-- Edge Game Assist: preselected remove checkbox (untick to keep). Does not remove Gaming Services, Xbox controller drivers, or WebView2.
-- Extreme automatically attempts CrossDeviceResume AppX, AI Fabric service and removable FabricAI packages, AI host AppX, and Microsoft Copilot desktop **MSI-only** uninstall. Optimized and Gaming can independently select these tweaks in the console menu under Experimental. Protected packages are not forced; desktop non-MSI Copilot remains a manual cleanup case.
-- Console Menu **F**: read-only modern component audit; **A**: AppX audit; **V**: Verify; **H > R**: process report.
-- Modern Windows protected components/feature-ID changes are not performed; no WinSxS manipulation, no arbitrary uninstaller commands.
+| Mode | What you get |
+|---|---|
+| **Normal** | Dark theme and the quietOS wallpaper. Nothing else changes. |
+| **Optimized** | Privacy and advertising settings, removal of apps you do not use, safer services, the quietOS Power Plan, a clean Start menu. Windows Defender stays. |
+| **Gaming** *(default)* | Everything in Optimized, plus Edge, OneDrive, Outlook, Teams and Copilot removed, Defender removed, Windows Update paused, the quietOS Ultra power plan, a lean set of background tasks, browser auto-updaters off, and an NVIDIA profile if you have an NVIDIA GPU. |
+| **Extreme** | Everything in Gaming, plus more services and tasks off (printing, clipboard history, Remote Desktop host, PC-maker helper services), automatic maintenance off, and the Windows AI components removed. |
 
-## Extreme vs lower modes
-- Extreme automatically includes the experimental component tweaks when the Windows build is eligible; missing packages/services are skipped.
-- Optimized and Gaming do not include them by default; use the Experimental category in the quietOS Menu to opt in.
-- These changes may break newer AI/continuity features and require app reinstall for reversal.
-- SearchWebView executable, Start Experiences shell binaries, WinSxS and undocumented feature IDs are **not** deleted. Windows Search web integration is policy-controlled instead.
+In total there are **150 tweaks** (Optimized 69, Gaming 101, Extreme 120, and 29 that are never part of a mode and that you switch on
+yourself). Each one says where its idea comes from (documented, claimed, preference or reasoned) and how to undo it. The full list is
+in `docs/TWEAKS.md`.
 
-## Build the playbook
-    pip install pyyaml pillow
-    python -m unittest discover -s tests
-    python tools/assemble_playbook.py --out quietOS-Playbook.apbx
+## The quietOS Menu
 
-That makes quietOS-Playbook.apbx (a zip with the password malte, like Atlas and ReviOS). Or run the GitHub workflow
-(Actions tab), which also parses every script with the real PowerShell parser and prints SHA-256 hashes.
+A plain console menu, in the style of a classic toolbox: type a number to switch an option on or off (`[X]` means on). **Nothing
+changes until you press `S` and confirm.** `P` previews exactly what Save would do.
 
-## What is where
+- **Modes, Defender and Windows Update** on the main screen: Windows Update can be normal, notify only, or paused for a number of days you choose (a timed update window is available from the command line).
+- **Tweak pages** by category, with an info key (`I 3`) that explains each item.
+- **Restore points (`R`)**: everything quietOS changed, with the original values saved, and a one-key undo of everything.
+- **Verify (`V`)**: compares what quietOS says it applied with what is true on your PC right now, and fixes the difference.
+- **Defender (`D`)**: status, and a guided Safe Mode step for the cases where Windows protects Defender while it runs normally.
+- **Anti-cheat page**: a live check of what Riot Vanguard and FACEIT look for (Windows 11 version, Secure Boot, TPM 2.0,
+  virtualization, VBS, Memory Integrity, IOMMU) and switches for the parts Windows can change. See `docs/ANTI-CHEAT.md`.
+- **Hardware and process report (`H`, then `R`)**: before and after numbers, and a list of every process and every `svchost` with the
+  services that keep it alive, so you can see exactly what is left on your PC.
+
+## Install
+
+1. Use a virtual machine or a PC you can restore. Take a snapshot or a backup first.
+2. In Windows Security, turn **Real-time protection** and **Tamper Protection** off (needed for Defender removal).
+3. Drag `quietOS-Playbook.apbx` into AME Wizard, choose a mode and your options, and let it run. Restart when asked.
+4. Open **quietOS Menu** from the desktop. About four minutes after your first sign-in quietOS writes a short report into
+   `C:\ProgramData\quietOS\logs` (process list, what is still running that should be gone, and a verification).
+
+The playbook is a zip file with the password `malte`. Logs are in `C:\ProgramData\quietOS\logs`; the undo data is in
+`C:\ProgramData\quietOS\.state`.
+
+**Supported builds:** Windows 10 19044 and 19045; Windows 11 22631, 26100, 26200 and 26300.
+
+## What to know before you run it
+
+- Removing Defender and pausing updates lowers your protection. Do it only if you understand the trade-off.
+- Defender removal needs a restart. On some builds Windows refuses to change its core services while it runs normally; the menu
+  then offers a one-time Safe Mode step (press `D`).
+- With the browser updaters off, you update the browser yourself from its About page.
+- The default Gaming mode turns VBS / Memory Integrity off. Riot Vanguard's Pre-Check and FACEIT want it on: use the Anti-cheat
+  page. Windows 10 cannot meet their Windows 11 requirements.
+- Removed apps are not brought back by undo; reinstall them from the Microsoft Store.
+- No promise is made about an exact process or RAM number. Measure on your own PC with the report.
+
+---
+
+## How it was built
+
+quietOS was built the way it is used: by running it on real PCs, reading the logs, and fixing what broke. The short version:
+
+1. **The idea.** A Windows setup with far fewer background processes that stays compatible with games and anti-cheat, with four
+   clear modes and an undo for everything.
+2. **First build (0.1).** A Python program with a graphical window and 108 tweaks. AME Wizard's safety check flagged it, and the
+   exact reason was never explained (the suspects were the Python runtime and the tools it downloaded while installing). Instead
+   of working around the check, the program was replaced by plain, readable scripts.
+3. **Plain scripts (0.2).** Everything was rewritten as readable PowerShell with a console menu: no compiled code and no Python
+   runtime. The first real run stalled waiting on a helper that does not answer inside AME, so the playbook now
+   runs in two passes: machine-wide settings as TrustedInstaller, then your own settings as you.
+4. **Learning from real runs (0.3 to 0.8).** A taskbar that turned blue led to using Windows' own dark theme. Apps that stayed
+   installed led to removing them in the right place, stopping them first, and checking the result. Verify and the process report
+   were added so every claim can be checked. An Edge removal that quietly did nothing, a Start menu full of tiles, and a launcher
+   that opened endless windows were each found on a real PC and fixed.
+5. **1.0.** Defender is now found by name and by where its program lives, every change is read back, browser auto-updaters are
+   switched off, the Anti-cheat page was added, and PC-maker helper services are handled in Extreme.
+6. **1.0.1 (hotfix).** The first Windows 11 run found the last problems: one leftover app could stop the whole installation, a
+   bug had left one-operation tweaks unverified, Edge needed Windows' regional policy enabled before it would uninstall, and
+   Windows protects the core Defender services in a normal boot. All are fixed, and the Windows 11 taskbar now uses the dark
+   "Storm" accent.
+
+**Lessons that shaped it**
+
+- A change that is not read back is not a change. Every important step is verified, and a failure is reported plainly instead of
+  being counted as success.
+- One stubborn item must never stop the whole installation.
+- Nothing is hidden or disguised: scripts live in `Program Files\quietOS`, and the one hidden folder (the undo data) is listed
+  openly in the menu.
+- Defaults stay as they are; anything that changes the default (for example anti-cheat compatibility) is an opt-in switch.
+
+## Version history
+
+| Version | Summary |
+|---|---|
+| 0.1 | Python app with a window; flagged by AME's safety check and replaced |
+| 0.2 | Plain PowerShell and a console menu; two-pass design; dark theme fix |
+| 0.3 | More services, tasks and apps removed; background-apps policy; process report |
+| 0.4 | Verify and fix; Copilot removal that stops the app first |
+| 0.5 | App removal in the TrustedInstaller pass; Start menu refresh; repair on re-run |
+| 0.6 to 0.7 | Reworked app removal, Copilot installer handling, audits, safer wizard defaults |
+| 0.8 | Launcher loop fixed; Edge and Edge Update removal; Start menu cleanup; automatic report after first sign-in |
+| 1.0 | Defender found by location and verified; browser updaters off; Anti-cheat page; helper services |
+| 1.0.1 | Windows 11 hotfix: no more halting on a leftover app; Edge regional block; honest Defender handling with a Safe Mode step; Storm accent |
+
+Details for every version: `docs/RELEASE-NOTES.md`, `docs/CHANGES.md` and `docs/HOTFIX-1.0.1.md`.
+
+## Status
+
+Tested in repeated rounds on real Windows 10 and Windows 11 PCs; 89 automated checks pass. Version 1.0.1 itself has not been run
+on a PC yet, and the next step is a Windows 11 run. What is confirmed and what is not is recorded in `docs/TESTING-LOG.md` and
+`docs/KNOWN-ISSUES-AND-NEXT-STEPS.md`. Reviewers: `docs/FOR-REVIEWERS.md` lists every action, every bundled file with its checksum,
+all network use (only the browser you choose, and the NVIDIA tool if you say yes), and the security-sensitive parts.
+
+## Build from source
+
+```
+pip install pyyaml pillow
+python -m unittest discover -s tests
+python tools/assemble_playbook.py --out quietOS-Playbook.apbx
+```
+
+The assembled file is a zip with the password `malte`. The GitHub workflow in `.github/workflows` runs the checks, parses every
+script with the real PowerShell parser, and prints checksums.
+
+## Repository layout
+
 | Path | What |
 |---|---|
-| menu/ | The shipped app: quietOS-Menu.cmd (launcher), quietos.ps1 (entry), lib/*.ps1 (engine and menu) |
-| src/quietos/ | Python reference implementation of the same engine. It owns the tweak catalogue (tweaks.py) and its tests; tools/export_catalog.py turns it into menu/data/catalog.json |
-| resources/ | Scripts, component packages, power plan, NVIDIA profile, wallpaper, icon |
-| playbook/ | playbook.conf and Configuration/custom.yml (both generated by tools/gen_playbook.py) |
-| tools/ | Catalogue export, Atlas importer, playbook generator and assembler, a PowerShell sanity checker |
-| tests/ | Engine, playbook consistency, resources, menu static checks |
-| docs/ | TESTING.md, FOR-REVIEWERS.md, SIGNING.md, TWEAKS.md (generated) |
+| `menu/` | The shipped program: `quietOS-Menu.cmd` (launcher), `quietos.ps1` (entry point and commands), `lib/*.ps1` (engine and menu) |
+| `src/quietos/` | Reference implementation and the tweak catalogue (`tweaks.py`, `tweaks_more.py`) with its tests; `tools/export_catalog.py` turns the catalogue into `menu/data/catalog.json` |
+| `resources/` | Scripts, component packages, power plans, NVIDIA profile, wallpaper and icon |
+| `playbook/` | `playbook.conf` and `Configuration/custom.yml` (generated by `tools/gen_playbook.py`) |
+| `tools/` | Catalogue export, playbook generator and assembler, a PowerShell syntax checker |
+| `tests/` | Engine, playbook, resources and menu checks |
+| `docs/` | Release notes, test guide and log, reviewer notes, anti-cheat guide, tweak list |
 
-## Menu commands (what the playbook calls)
-quietos.ps1 -Cli status | list | opt KIND VALUE | apply-mode MODE [--dry-run] | defender status/remove/restore |
-updates normal/notify/paused [days] | updates window [hours] | baseline | after | maintain | install | browser NAME |
-revert-all | selftest [ti] | modern-audit | apps | report | verify
+Useful commands (run in an administrator PowerShell): `quietos.ps1 -Cli status`, `verify`, `report`, `anticheat`,
+`defender check`, `apply-mode <mode> preview`, `revert-all`, `selftest`.
 
 ## Licence
-GPLv3. See LICENSE and NOTICE.md (credits, and a security note about the certificate-trust entry used for the Defender package).
+
+GNU General Public License v3, see `LICENSE`. Some scripts, packages and tweak data come from other open-source projects and keep
+their own notices; they are listed in `NOTICE.md`.
