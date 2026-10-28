@@ -1,0 +1,2250 @@
+[
+ {
+  "id": "atlas_privacy_disable_activity_feed",
+  "name": "Disable Activity Feed",
+  "desc": "Disables Activity Feed in Task View for privacy and QoL",
+  "category": "Privacy",
+  "min_mode": "optimized",
+  "evidence": "documented",
+  "source": "Atlas: tweaks/privacy/disable-activity-feed.yml",
+  "ops": [
+   {
+    "t": "reg",
+    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+    "name": "EnableActivityFeed",
+    "type": "REG_DWORD",
+    "data": 0
+   }
+  ]
+ },
+ {
+  "id": "atlas_privacy_disable_app_launch_tracking",
+  "name": "Disable App Launch Tracking",
+  "desc": "Prevents Windows from automatically tracking applications you use the most for improved privacy",
+  "category": "Privacy",
+  "min_mode": "optimized",
+  "evidence": "documented",
+  "source": "Atlas: tweaks/privacy/disable-app-launch-tracking.yml",
+  "ops": [
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+    "name": "Start_TrackProgs",
+    "type": "REG_DWORD",
+    "data": 0
+   }
+  ]
+ },
+ {
+  "id": "atlas_privacy_disable_device_monitoring",
+  "name": "Disable Device Health Attestation Monitoring and Reporting",
+  "desc": "Disables Device Health Attestation Monitoring and Reporting on startup for privacy",
+  "category": "Privacy",
+  "min_mode": "optimized",
+  "evidence": "documented",
+  "source": "Atlas: tweaks/privacy/disable-device-monitoring.yml",
+  "ops": [
+   {
+    "t": "reg",
+    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\DeviceHealthAttestationService",
+    "name": "EnableDeviceHealthAttestationService",
+    "type": "REG_DWORD",
+    "data": 0
+   }
+  ]
+ },
+ {
+  "id": "atlas_privacy_disable_experimentation",
+  "name": "Disable Experimentation",
+  "desc": "Disallows Microsoft from using your computer as a test for certain features for privacy and stability",
+  "category": "Privacy",
+  "min_mode": "optimized",
+  "evidence": "documented",
+  "source": "Atlas: tweaks/privacy/disable-experimentation.yml",
+  "ops": [
+   {
+    "t": "reg",
+    "path": "HKLM\\SOFTWARE\\Microsoft\\PolicyManager\\default\\System\\AllowExperimentation",
+    "name": "Value",
+    "type": "REG_DWORD",
+    "data": 0
+   }
+  ]
+ },
+ {
+  "id": "atlas_privacy_disable_online_speech_recognition",
+  "name": "Disable Online Speech Recognition",
+  "desc": "Disables online speech recognition for privacy purposes",
+  "category": "Privacy",
+  "min_mode": "optimized",
+  "evidence": "documented",
+  "source": "Atlas: tweaks/privacy/disable-online-speech-recognition.yml",
+  "ops": [
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\Speech_OneCore\\Settings\\OnlineSpeechPrivacy",
+    "name": "HasAccepted",
+    "type": "REG_DWORD",
+    "data": 0
+   }
+  ]
+ },
+ {
+  "id": "atlas_privacy_disable_perf_track",
+  "name": "Disable Performance Track",
+  "desc": "Disables tracking of responsiveness events for privacy",
+  "category": "Privacy",
+  "min_mode": "optimized",
+  "evidence": "documented",
+  "source": "Atlas: tweaks/privacy/disable-perf-track.yml",
+  "ops": [
+   {
+    "t": "reg",
+    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WDI\\{9c5a40da-b965-4fc3-8781-88dd50a6299d}",
+    "name": "ScenarioExecutionEnabled",
+    "type": "REG_DWORD",
+    "data": 0
+   }
+  ]
+ },
+ {
+  "id": "atlas_privacy_disable_privacy_experience",
+  "name": "Disable OOBE Privacy Experience",
+  "desc": "Disables the OOBE (Out of Box Experience) privacy configuration that you might see on updates not to override current settings",
+  "category": "Privacy",
+  "min_mode": "optimized",
+  "evidence": "documented",
+  "source": "Atlas: tweaks/privacy/disable-privacy-experience.yml",
+  "ops": [
+   {
+    "t": "reg",
+    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\OOBE",
+    "name": "DisablePrivacyExperience",
+    "type": "REG_DWORD",
+    "data": 1
+   }
+  ]
+ },
+ {
+  "id": "atlas_privacy_disable_rsop_logging",
+  "name": "Disable Resultant Set of Policy (RSoP) Logging",
+  "desc": "Disables logging of Group Policy settings (RSoP) for privacy",
+  "category": "Privacy",
+  "min_mode": "optimized",
+  "evidence": "documented",
+  "source": "Atlas: tweaks/privacy/disable-rsop-logging.yml",
+  "ops": [
+   {
+    "t": "reg",
+    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+    "name": "RSoPLogging",
+    "type": "REG_DWORD",
+    "data": 0
+   }
+  ]
+ },
+ {
+  "id": "atlas_privacy_disable_speech_auto_updates",
+  "name": "Disable Automatic Updates Of Speech Data",
+  "desc": "Disables auto-updates of speech data, as it is not commonly used, and it is a potential privacy concern or an overall annoyance",
+  "category": "Privacy",
+  "min_mode": "optimized",
+  "evidence": "documented",
+  "source": "Atlas: tweaks/privacy/disable-speech-auto-updates.yml",
+  "ops": [
+   {
+    "t": "reg",
+    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Speech",
+    "name": "AllowSpeechModelUpdate",
+    "type": "REG_DWORD",
+    "data": 0
+   }
+  ]
+ },
+ {
+  "id": "atlas_privacy_disable_tailored_experiences",
+  "name": "Do Not Use Diagnostic Data For Tailored Experiences",
+  "desc": "Prevents Windows from using diagnostic data for tailored experiences for privacy, also labeled as \"Let Microsoft provide more tailored experiences with relevant tips and recommendations by using your diagnostic data\"",
+  "category": "Privacy",
+  "min_mode": "optimized",
+  "evidence": "documented",
+  "source": "Atlas: tweaks/privacy/disable-tailored-experiences.yml",
+  "ops": [
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Privacy",
+    "name": "TailoredExperiencesWithDiagnosticDataEnabled",
+    "type": "REG_DWORD",
+    "data": 0
+   },
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent",
+    "name": "DisableTailoredExperiencesWithDiagnosticData",
+    "type": "REG_DWORD",
+    "data": 1
+   }
+  ]
+ },
+ {
+  "id": "atlas_privacy_disable_user_tracking",
+  "name": "Disable Most Frequently Used Applications",
+  "desc": "Disables the most frequently used applications in the start menu for privacy",
+  "category": "Privacy",
+  "min_mode": "optimized",
+  "evidence": "documented",
+  "source": "Atlas: tweaks/privacy/disable-user-tracking.yml",
+  "ops": [
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer",
+    "name": "NoInstrumentation",
+    "type": "REG_DWORD",
+    "data": 1
+   }
+  ]
+ },
+ {
+  "id": "atlas_privacy_disable_web_lang_list_access",
+  "name": "Disable Website Access to Language List",
+  "desc": "Disables websites accessing the Windows language list for the best privacy, as it is a common fingerprinting technique to identify a user by their languages",
+  "category": "Privacy",
+  "min_mode": "optimized",
+  "evidence": "documented",
+  "source": "Atlas: tweaks/privacy/disable-web-lang-list-access.yml",
+  "ops": [
+   {
+    "t": "reg",
+    "path": "HKCU\\Control Panel\\International\\User Profile",
+    "name": "HttpAcceptLanguageOptOut",
+    "type": "REG_DWORD",
+    "data": 1
+   }
+  ]
+ },
+ {
+  "id": "atlas_privacy_disable_win_error_reporting",
+  "name": "Disable Windows Error Reporting",
+  "desc": "Disables Windows Error Reporting for privacy and QoL",
+  "category": "Privacy",
+  "min_mode": "optimized",
+  "evidence": "documented",
+  "source": "Atlas: tweaks/privacy/disable-win-error-reporting.yml",
+  "ops": [
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Error Reporting",
+    "name": "Disabled",
+    "type": "REG_DWORD",
+    "data": 1
+   },
+   {
+    "t": "reg",
+    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\PCHealth\\ErrorReporting",
+    "name": "DoReport",
+    "type": "REG_DWORD",
+    "data": 0
+   },
+   {
+    "t": "reg",
+    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Error Reporting",
+    "name": "Disabled",
+    "type": "REG_DWORD",
+    "data": 1
+   },
+   {
+    "t": "reg",
+    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Error Reporting",
+    "name": "DontShowUI",
+    "type": "REG_DWORD",
+    "data": 1
+   },
+   {
+    "t": "reg",
+    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\PCHealth\\ErrorReporting",
+    "name": "ShowUI",
+    "type": "REG_DWORD",
+    "data": 0
+   },
+   {
+    "t": "reg",
+    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Error Reporting",
+    "name": "LoggingDisabled",
+    "type": "REG_DWORD",
+    "data": 1
+   },
+   {
+    "t": "reg",
+    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Error Reporting",
+    "name": "DontSendAdditionalData",
+    "type": "REG_DWORD",
+    "data": 1
+   },
+   {
+    "t": "reg",
+    "path": "HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Component Based Servicing",
+    "name": "DisableWerReporting",
+    "type": "REG_DWORD",
+    "data": 1
+   },
+   {
+    "t": "reg",
+    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DeviceInstall\\Settings",
+    "name": "DisableSendGenericDriverNotFoundToWER",
+    "type": "REG_DWORD",
+    "data": 1
+   },
+   {
+    "t": "reg",
+    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DeviceInstall\\Settings",
+    "name": "DisableSendRequestAdditionalSoftwareToWER",
+    "type": "REG_DWORD",
+    "data": 1
+   }
+  ]
+ },
+ {
+  "id": "atlas_privacy_disallow_user_activity_upload",
+  "name": "Disallow Upload and Publish of User Activities",
+  "desc": "Disables the upload and publish of user activities for privacy",
+  "category": "Privacy",
+  "min_mode": "optimized",
+  "evidence": "documented",
+  "source": "Atlas: tweaks/privacy/disallow-user-activity-upload.yml",
+  "ops": [
+   {
+    "t": "reg",
+    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+    "name": "UploadUserActivities",
+    "type": "REG_DWORD",
+    "data": 0
+   },
+   {
+    "t": "reg",
+    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+    "name": "PublishUserActivities",
+    "type": "REG_DWORD",
+    "data": 0
+   }
+  ]
+ },
+ {
+  "id": "atlas_privacy_search_settings",
+  "name": "Configure Search on the Taskbar",
+  "desc": "Configures search for the optimal usability and privacy, such as disabling online features to make it more minimal and snappy",
+  "category": "Privacy",
+  "min_mode": "optimized",
+  "evidence": "documented",
+  "source": "Atlas: tweaks/privacy/search-settings.yml",
+  "ops": [
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Search",
+    "name": "BingSearchEnabled",
+    "type": "REG_DWORD",
+    "data": 0
+   },
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\SearchSettings",
+    "name": "IsAADCloudSearchEnabled",
+    "type": "REG_DWORD",
+    "data": 0
+   },
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\SearchSettings",
+    "name": "IsDeviceSearchHistoryEnabled",
+    "type": "REG_DWORD",
+    "data": 0
+   },
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\SearchSettings",
+    "name": "IsMSACloudSearchEnabled",
+    "type": "REG_DWORD",
+    "data": 0
+   },
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\SearchSettings",
+    "name": "SafeSearchMode",
+    "type": "REG_DWORD",
+    "data": 0
+   },
+   {
+    "t": "reg",
+    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search",
+    "name": "ConnectedSearchUseWeb",
+    "type": "REG_DWORD",
+    "data": 0
+   },
+   {
+    "t": "reg",
+    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search",
+    "name": "DisableWebSearch",
+    "type": "REG_DWORD",
+    "data": 1
+   },
+   {
+    "t": "reg",
+    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search",
+    "name": "AllowSearchToUseLocation",
+    "type": "REG_DWORD",
+    "data": 0
+   },
+   {
+    "t": "reg",
+    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search",
+    "name": "EnableDynamicContentInWSB",
+    "type": "REG_DWORD",
+    "data": 0
+   },
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer",
+    "name": "DisableSearchBoxSuggestions",
+    "type": "REG_DWORD",
+    "data": 1
+   },
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Search",
+    "name": "SearchboxTaskbarMode",
+    "type": "REG_DWORD",
+    "data": 1
+   }
+  ]
+ },
+ {
+  "id": "atlas_privacy_advertising_disable_advertising_info",
+  "name": "Disable Advertising ID",
+  "desc": "Disables Advertising ID for privacy",
+  "category": "Privacy",
+  "min_mode": "optimized",
+  "evidence": "documented",
+  "source": "Atlas: tweaks/privacy/advertising/disable-advertising-info.yml",
+  "ops": [
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo",
+    "name": "Enabled",
+    "type": "REG_DWORD",
+    "data": 0
+   },
+   {
+    "t": "reg",
+    "path": "HKLM\\Software\\Policies\\Microsoft\\Windows\\AdvertisingInfo",
+    "name": "DisabledByGroupPolicy",
+    "type": "REG_DWORD",
+    "data": 1
+   }
+  ]
+ },
+ {
+  "id": "atlas_privacy_advertising_disable_sync_provider_notifs",
+  "name": "Disable Sync Provider Notifications",
+  "desc": "Disables notifications within File Explorer from OneDrive or other sync providers to avoid advertisements",
+  "category": "Privacy",
+  "min_mode": "optimized",
+  "evidence": "documented",
+  "source": "Atlas: tweaks/privacy/advertising/disable-sync-provider-notifs.yml",
+  "ops": [
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+    "name": "ShowSyncProviderNotifications",
+    "type": "REG_DWORD",
+    "data": 0
+   }
+  ]
+ },
+ {
+  "id": "atlas_privacy_apps_disable_nvidia_telemetry",
+  "name": "Disable NVIDIA Control Panel Telemetry",
+  "desc": "Disables NVIDIA Control Panel telemetry for privacy",
+  "category": "Privacy",
+  "min_mode": "optimized",
+  "evidence": "documented",
+  "source": "Atlas: tweaks/privacy/apps/disable-nvidia-telemetry.yml",
+  "ops": [
+   {
+    "t": "reg",
+    "path": "HKCU\\Software\\NVIDIA Corporation\\NVControlPanel2\\Client",
+    "name": "OptInOrOutPreference",
+    "type": "REG_DWORD",
+    "data": 0
+   }
+  ]
+ },
+ {
+  "id": "atlas_privacy_apps_disable_office_telemetry",
+  "name": "Disable Office Telemetry",
+  "desc": "Disables Microsoft Office telemetry for privacy",
+  "category": "Privacy",
+  "min_mode": "optimized",
+  "evidence": "documented",
+  "source": "Atlas: tweaks/privacy/apps/disable-office-telemetry.yml",
+  "ops": [
+   {
+    "t": "reg",
+    "path": "HKCU\\Software\\Policies\\Microsoft\\office\\16.0\\common",
+    "name": "sendcustomerdata",
+    "type": "REG_DWORD",
+    "data": 0
+   },
+   {
+    "t": "reg",
+    "path": "HKCU\\Software\\Policies\\Microsoft\\office\\common\\clienttelemetry",
+    "name": "sendtelemetry",
+    "type": "REG_DWORD",
+    "data": 3
+   },
+   {
+    "t": "reg",
+    "path": "HKCU\\Software\\Policies\\Microsoft\\office\\16.0\\common",
+    "name": "qmenable",
+    "type": "REG_DWORD",
+    "data": 0
+   }
+  ]
+ },
+ {
+  "id": "atlas_privacy_cloud_disable_setting_sync",
+  "name": "Disable Settings Sync",
+  "desc": "Disables Settings Sync (labeled as 'Windows Backup' in Windows 10) for QoL and privacy",
+  "category": "Privacy",
+  "min_mode": "optimized",
+  "evidence": "documented",
+  "source": "Atlas: tweaks/privacy/cloud/disable-setting-sync.yml",
+  "ops": [
+   {
+    "t": "reg",
+    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\SettingSync",
+    "name": "DisableSettingSync",
+    "type": "REG_DWORD",
+    "data": 2
+   },
+   {
+    "t": "reg",
+    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\SettingSync",
+    "name": "DisableSettingSyncUserOverride",
+    "type": "REG_DWORD",
+    "data": 1
+   },
+   {
+    "t": "reg",
+    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\SettingSync",
+    "name": "DisableSyncOnPaidNetwork",
+    "type": "REG_DWORD",
+    "data": 1
+   },
+   {
+    "t": "reg",
+    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\SettingSync",
+    "name": "DisableWindowsSettingSync",
+    "type": "REG_DWORD",
+    "data": 2
+   },
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\SettingSync\\Groups\\Personalization",
+    "name": "Enabled",
+    "type": "REG_DWORD",
+    "data": 0
+   },
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\SettingSync\\Groups\\BrowserSettings",
+    "name": "Enabled",
+    "type": "REG_DWORD",
+    "data": 0
+   },
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\SettingSync\\Groups\\Credentials",
+    "name": "Enabled",
+    "type": "REG_DWORD",
+    "data": 0
+   },
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\SettingSync\\Groups\\Accessibility",
+    "name": "Enabled",
+    "type": "REG_DWORD",
+    "data": 0
+   },
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\SettingSync\\Groups\\Windows",
+    "name": "Enabled",
+    "type": "REG_DWORD",
+    "data": 0
+   },
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\SettingSync",
+    "name": "SyncPolicy",
+    "type": "REG_DWORD",
+    "data": 5
+   }
+  ]
+ },
+ {
+  "id": "atlas_privacy_cloud_disable_suggest_ways_to_finish_setup",
+  "name": "Disable Suggested Ways to Finish Setting Up Your Device",
+  "desc": "Disables suggested ways to finish setting up your device, as it will mostly anony you to use cloud features",
+  "category": "Privacy",
+  "min_mode": "optimized",
+  "evidence": "documented",
+  "source": "Atlas: tweaks/privacy/cloud/disable-suggest-ways-to-finish-setup.yml",
+  "ops": [
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\UserProfileEngagement",
+    "name": "ScoobeSystemSettingEnabled",
+    "type": "REG_DWORD",
+    "data": 0
+   }
+  ]
+ },
+ {
+  "id": "atlas_privacy_cloud_disallow_message_cloud_sync",
+  "name": "Disallow Message Service Cloud Sync",
+  "desc": "Disallows the Message service (which should be disabled anyways) from syncing with the cloud, as that potentially harms privacy",
+  "category": "Privacy",
+  "min_mode": "optimized",
+  "evidence": "documented",
+  "source": "Atlas: tweaks/privacy/cloud/disallow-message-cloud-sync.yml",
+  "ops": [
+   {
+    "t": "reg",
+    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Messaging",
+    "name": "AllowMessageSync",
+    "type": "REG_DWORD",
+    "data": 0
+   }
+  ]
+ },
+ {
+  "id": "atlas_privacy_telemetry_disable_activation_telemetry",
+  "name": "Disable Key Management System Telemetry",
+  "desc": "Turns off KMS client online AVS validation, which prevents from sending data to Microsoft regardless of its activation state, for privacy",
+  "category": "Privacy",
+  "min_mode": "optimized",
+  "evidence": "documented",
+  "source": "Atlas: tweaks/privacy/telemetry/disable-activation-telemetry.yml",
+  "ops": [
+   {
+    "t": "reg",
+    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows NT\\CurrentVersion\\Software Protection Platform",
+    "name": "NoGenTicket",
+    "type": "REG_DWORD",
+    "data": 1
+   }
+  ]
+ },
+ {
+  "id": "atlas_privacy_telemetry_disable_ceip",
+  "name": "Disable Customer Experience Improvement Program",
+  "desc": "Disables Customer Experience Improvement Program (CEIP) as it is related to telemetry, for privacy",
+  "category": "Privacy",
+  "min_mode": "optimized",
+  "evidence": "documented",
+  "source": "Atlas: tweaks/privacy/telemetry/disable-ceip.yml",
+  "ops": [
+   {
+    "t": "reg",
+    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\AppV\\CEIP",
+    "name": "CEIPEnable",
+    "type": "REG_DWORD",
+    "data": 0
+   },
+   {
+    "t": "reg",
+    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\SQMClient\\Windows",
+    "name": "CEIPEnable",
+    "type": "REG_DWORD",
+    "data": 0
+   }
+  ]
+ },
+ {
+  "id": "atlas_privacy_telemetry_disable_diagnostic_tracing",
+  "name": "Disable Diagnostic Tracing",
+  "desc": "Disables diagnostic tracing (system activities, events or errors) for privacy reasons",
+  "category": "Privacy",
+  "min_mode": "optimized",
+  "evidence": "documented",
+  "source": "Atlas: tweaks/privacy/telemetry/disable-diagnostic-tracing.yml",
+  "ops": [
+   {
+    "t": "reg",
+    "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Diagnostics\\Performance",
+    "name": "DisableDiagnosticTracing",
+    "type": "REG_DWORD",
+    "data": 1
+   }
+  ]
+ },
+ {
+  "id": "atlas_privacy_telemetry_disable_input_telemetry",
+  "name": "Disable Input Telemetry",
+  "desc": "Disables text, ink and handwriting telemetry for privacy",
+  "category": "Privacy",
+  "min_mode": "optimized",
+  "evidence": "documented",
+  "source": "Atlas: tweaks/privacy/telemetry/disable-input-telemetry.yml",
+  "ops": [
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\InputPersonalization",
+    "name": "RestrictImplicitInkCollection",
+    "type": "REG_DWORD",
+    "data": 1
+   },
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\InputPersonalization",
+    "name": "RestrictImplicitTextCollection",
+    "type": "REG_DWORD",
+    "data": 1
+   },
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\InputPersonalization\\TrainedDataStore",
+    "name": "HarvestContacts",
+    "type": "REG_DWORD",
+    "data": 0
+   },
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\Personalization\\Settings",
+    "name": "AcceptedPrivacyPolicy",
+    "type": "REG_DWORD",
+    "data": 0
+   },
+   {
+    "t": "reg",
+    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\TabletPC",
+    "name": "PreventHandwritingDataSharing",
+    "type": "REG_DWORD",
+    "data": 1
+   },
+   {
+    "t": "reg",
+    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\HandwritingErrorReports",
+    "name": "PreventHandwritingErrorReports",
+    "type": "REG_DWORD",
+    "data": 1
+   },
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\Input\\Settings",
+    "name": "InsightsEnabled",
+    "type": "REG_DWORD",
+    "data": 0
+   },
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\Input\\TIPC",
+    "name": "Enabled",
+    "type": "REG_DWORD",
+    "data": 0
+   },
+   {
+    "t": "reg",
+    "path": "HKLM\\SOFTWARE\\Microsoft\\Input\\TIPC",
+    "name": "Enabled",
+    "type": "REG_DWORD",
+    "data": 0
+   }
+  ]
+ },
+ {
+  "id": "atlas_privacy_telemetry_disallow_data_collection",
+  "name": "Disallow Telemetry and Data Collection",
+  "desc": "Disallows telemetry and data collection to improve privacy",
+  "category": "Privacy",
+  "min_mode": "optimized",
+  "evidence": "documented",
+  "source": "Atlas: tweaks/privacy/telemetry/disallow-data-collection.yml",
+  "ops": [
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Diagnostics\\DiagTrack",
+    "name": "ShowedToastAtLevel",
+    "type": "REG_DWORD",
+    "data": 1
+   },
+   {
+    "t": "reg",
+    "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\DataCollection",
+    "name": "AllowTelemetry",
+    "type": "REG_DWORD",
+    "data": 0
+   },
+   {
+    "t": "reg",
+    "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\DataCollection",
+    "name": "MaxTelemetryAllowed",
+    "type": "REG_DWORD",
+    "data": 0
+   },
+   {
+    "t": "reg",
+    "path": "HKLM\\Software\\Policies\\Microsoft\\Windows\\DataCollection",
+    "name": "AllowTelemetry",
+    "type": "REG_DWORD",
+    "data": 0
+   },
+   {
+    "t": "reg",
+    "path": "HKLM\\SOFTWARE\\Wow6432Node\\Microsoft\\Windows\\CurrentVersion\\Policies\\DataCollection",
+    "name": "AllowTelemetry",
+    "type": "REG_DWORD",
+    "data": 0
+   },
+   {
+    "t": "reg",
+    "path": "HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Diagnostics\\DiagTrack\\EventTranscriptKey",
+    "name": "EnableEventTranscript",
+    "type": "REG_DWORD",
+    "data": 0
+   },
+   {
+    "t": "reg",
+    "path": "HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Diagnostics\\DiagTrack\\EventTranscriptKey",
+    "name": "MiniTraceSlotEnabled",
+    "type": "REG_DWORD",
+    "data": 0
+   },
+   {
+    "t": "reg",
+    "path": "HKLM\\Software\\Policies\\Microsoft\\Windows\\DataCollection",
+    "name": "AllowDeviceNameInTelemetry",
+    "type": "REG_DWORD",
+    "data": 0
+   },
+   {
+    "t": "reg",
+    "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\WMI\\Autologger\\Diagtrack-Listener",
+    "name": "Start",
+    "type": "REG_DWORD",
+    "data": 0
+   }
+  ]
+ },
+ {
+  "id": "atlas_debloat_config_content_delivery",
+  "name": "Configure Content Delivery Manager",
+  "desc": "Configures Content Delivery Manager not to download applications like Candy Crush Soda and turns off suggested content (tips/tricks/facts/suggestions/ads) for QoL and privacy.",
+  "category": "Privacy",
+  "min_mode": "optimized",
+  "evidence": "documented",
+  "source": "Atlas: tweaks/debloat/config-content-delivery.yml",
+  "ops": [
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+    "name": "ContentDeliveryAllowed",
+    "type": "REG_DWORD",
+    "data": 0
+   },
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+    "name": "FeatureManagementEnabled",
+    "type": "REG_DWORD",
+    "data": 0
+   },
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+    "name": "SubscribedContentEnabled",
+    "type": "REG_DWORD",
+    "data": 0
+   },
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+    "name": "RemediationRequired",
+    "type": "REG_DWORD",
+    "data": 0
+   },
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+    "name": "OemPreInstalledAppsEnabled",
+    "type": "REG_DWORD",
+    "data": 0
+   },
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+    "name": "PreInstalledAppsEnabled",
+    "type": "REG_DWORD",
+    "data": 0
+   },
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+    "name": "PreInstalledAppsEverEnabled",
+    "type": "REG_DWORD",
+    "data": 0
+   },
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+    "name": "SilentInstalledAppsEnabled",
+    "type": "REG_DWORD",
+    "data": 0
+   },
+   {
+    "t": "reg",
+    "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\SystemSettings\\AccountNotifications",
+    "name": "EnableAccountNotifications",
+    "type": "REG_DWORD",
+    "data": 0
+   },
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+    "name": "SubscribedContent-310093Enabled",
+    "type": "REG_DWORD",
+    "data": 0
+   },
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+    "name": "SubscribedContent-338393Enabled",
+    "type": "REG_DWORD",
+    "data": 0
+   },
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+    "name": "SubscribedContent-353694Enabled",
+    "type": "REG_DWORD",
+    "data": 0
+   },
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+    "name": "SubscribedContent-353696Enabled",
+    "type": "REG_DWORD",
+    "data": 0
+   },
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+    "name": "SystemPaneSuggestionsEnabled",
+    "type": "REG_DWORD",
+    "data": 0
+   },
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+    "name": "SubscribedContent-338387Enabled",
+    "type": "REG_DWORD",
+    "data": 0
+   },
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+    "name": "RotatingLockScreenOverlayEnabled",
+    "type": "REG_DWORD",
+    "data": 0
+   },
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+    "name": "SubscribedContent-338388Enabled",
+    "type": "REG_DWORD",
+    "data": 0
+   },
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+    "name": "SubscribedContent-338389Enabled",
+    "type": "REG_DWORD",
+    "data": 0
+   },
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+    "name": "SoftLandingEnabled",
+    "type": "REG_DWORD",
+    "data": 0
+   }
+  ]
+ },
+ {
+  "id": "atlas_debloat_disable_scheduled_tasks",
+  "name": "Disable Scheduled Tasks",
+  "desc": "Disables scheduled tasks to prevent automatic tasks from running at startup, consuming resources and collecting user data",
+  "category": "Privacy",
+  "min_mode": "optimized",
+  "evidence": "documented",
+  "source": "Atlas: tweaks/debloat/disable-scheduled-tasks.yml",
+  "ops": [
+   {
+    "t": "task",
+    "path": "\\Microsoft\\Windows\\Application Experience\\PcaPatchDbTask"
+   },
+   {
+    "t": "task",
+    "path": "\\Microsoft\\Windows\\AppxDeploymentClient\\UCPD velocity"
+   },
+   {
+    "t": "task",
+    "path": "\\Microsoft\\Windows\\DiskDiagnostic\\Microsoft-Windows-DiskDiagnosticDataCollector"
+   },
+   {
+    "t": "task",
+    "path": "\\Microsoft\\Windows\\Customer Experience Improvement Program\\Consolidator"
+   },
+   {
+    "t": "task",
+    "path": "\\Microsoft\\Windows\\Customer Experience Improvement Program\\UsbCeip"
+   },
+   {
+    "t": "task",
+    "path": "\\Microsoft\\Windows\\Flighting\\FeatureConfig\\UsageDataReporting"
+   },
+   {
+    "t": "reg",
+    "path": "HKLM\\System\\CurrentControlSet\\Control\\Ubpm",
+    "name": "CriticalMaintenance_UsageDataReporting",
+    "delete": true
+   }
+  ]
+ },
+ {
+  "id": "atlas_qol_disable_tips",
+  "name": "Disable Tips",
+  "desc": "Disables tips for QoL and privacy",
+  "category": "Annoyances",
+  "min_mode": "optimized",
+  "evidence": "preference",
+  "source": "Atlas: tweaks/qol/disable-tips.yml",
+  "ops": [
+   {
+    "t": "reg",
+    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent",
+    "name": "DisableSoftLanding",
+    "type": "REG_DWORD",
+    "data": 1
+   }
+  ]
+ },
+ {
+  "id": "atlas_qol_disable_settings_tips",
+  "name": "Disable Settings Tips",
+  "desc": "Disables Settings tips for QoL, as most of the time, they only get in the way",
+  "category": "Annoyances",
+  "min_mode": "optimized",
+  "evidence": "preference",
+  "source": "Atlas: tweaks/qol/disable-settings-tips.yml",
+  "ops": [
+   {
+    "t": "reg",
+    "path": "HKLM\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Settings\\AllowOnlineTips",
+    "name": "value",
+    "type": "REG_DWORD",
+    "data": 0
+   },
+   {
+    "t": "reg",
+    "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer",
+    "name": "AllowOnlineTips",
+    "type": "REG_DWORD",
+    "data": 0
+   }
+  ]
+ },
+ {
+  "id": "atlas_qol_disable_windows_feedback",
+  "name": "Disable Windows Feedback",
+  "desc": "Disables Windows Feedback for QoL",
+  "category": "Annoyances",
+  "min_mode": "optimized",
+  "evidence": "preference",
+  "source": "Atlas: tweaks/qol/disable-windows-feedback.yml",
+  "ops": [
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\Siuf\\Rules",
+    "name": "NumberOfSIUFInPeriod",
+    "type": "REG_DWORD",
+    "data": 0
+   },
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\Siuf\\Rules",
+    "name": "PeriodInNanoSeconds",
+    "delete": true
+   },
+   {
+    "t": "reg",
+    "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\DataCollection",
+    "name": "DoNotShowFeedbackNotifications",
+    "type": "REG_DWORD",
+    "data": 1
+   }
+  ]
+ },
+ {
+  "id": "atlas_qol_disable_windows_spotlight",
+  "name": "Disable Windows Spotlight",
+  "desc": "Windows Spotlight provides lockscreen messages like 'Like what you see?', and are disabled for QoL and privacy",
+  "category": "Annoyances",
+  "min_mode": "optimized",
+  "evidence": "preference",
+  "source": "Atlas: tweaks/qol/disable-windows-spotlight.yml",
+  "ops": [
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent",
+    "name": "DisableWindowsSpotlightFeatures",
+    "type": "REG_DWORD",
+    "data": 1
+   },
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent",
+    "name": "DisableWindowsSpotlightWindowsWelcomeExperience",
+    "type": "REG_DWORD",
+    "data": 1
+   },
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent",
+    "name": "DisableWindowsSpotlightOnActionCenter",
+    "type": "REG_DWORD",
+    "data": 1
+   },
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent",
+    "name": "DisableWindowsSpotlightOnSettings",
+    "type": "REG_DWORD",
+    "data": 1
+   },
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent",
+    "name": "DisableThirdPartySuggestions",
+    "type": "REG_DWORD",
+    "data": 1
+   },
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\HideDesktopIcons\\NewStartPanelt",
+    "name": "{2cc5ca98-6485-489a-920e-b3e88a6ccce3}",
+    "type": "REG_DWORD",
+    "data": 1
+   }
+  ]
+ },
+ {
+  "id": "atlas_qol_disable_win11_settings_banner",
+  "name": "Disable Windows 11 Settings Banner",
+  "desc": "Disables the Windows 11 Settings banner (ValueBanner), which normally displays 'advertisements' such as Microsoft 365 on non-Enterprise editions",
+  "category": "Annoyances",
+  "min_mode": "optimized",
+  "evidence": "preference",
+  "source": "Atlas: tweaks/qol/disable-win11-settings-banner.yml",
+  "ops": [
+   {
+    "t": "reg",
+    "path": "HKLM\\SOFTWARE\\Microsoft\\WindowsRuntime\\ActivatableClassId\\ValueBanner.IdealStateFeatureControlProvider",
+    "name": "ActivationType",
+    "type": "REG_DWORD",
+    "data": 0,
+    "builds": [
+     ">=22000"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "atlas_qol_shell_no_recommendations_start_menu",
+  "name": "Disable Recommendations in the Start Menu",
+  "desc": "Do not show recommendations for tips, shortcuts, new apps, and more in the Start Menu",
+  "category": "Annoyances",
+  "min_mode": "optimized",
+  "evidence": "preference",
+  "source": "Atlas: tweaks/qol/shell/no-recommendations-start-menu.yml",
+  "ops": [
+   {
+    "t": "reg",
+    "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+    "name": "Start_IrisRecommendations",
+    "type": "REG_DWORD",
+    "data": 0,
+    "builds": [
+     ">=22000"
+    ]
+   },
+   {
+    "t": "reg",
+    "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+    "name": "Start_AccountNotifications",
+    "type": "REG_DWORD",
+    "data": 0
+   }
+  ]
+ },
+ {
+  "id": "atlas_qol_taskbar_disable_copilot",
+  "name": "Disable Microsoft Copilot",
+  "desc": "Disables Microsoft Copilot as it depends on Edge, as well it collecting data and not being used by most users",
+  "category": "Annoyances",
+  "min_mode": "optimized",
+  "evidence": "documented",
+  "source": "Atlas: tweaks/qol/taskbar/disable-copilot.yml",
+  "builds": [
+   ">=22000"
+  ],
+  "ops": [
+   {
+    "t": "reg",
+    "path": "HKCU\\Software\\Policies\\Microsoft\\Windows\\WindowsCopilot",
+    "name": "TurnOffWindowsCopilot",
+    "type": "REG_DWORD",
+    "data": 1
+   }
+  ]
+ },
+ {
+  "id": "atlas_qol_taskbar_disable_windows_chat",
+  "name": "Disable Windows Chat",
+  "desc": "Disables Windows Chat as it's not commonly used",
+  "category": "Annoyances",
+  "min_mode": "optimized",
+  "evidence": "documented",
+  "source": "Atlas: tweaks/qol/taskbar/disable-windows-chat.yml",
+  "builds": [
+   ">=22000"
+  ],
+  "ops": [
+   {
+    "t": "reg",
+    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Chat",
+    "name": "ChatIcon",
+    "type": "REG_DWORD",
+    "data": 3
+   },
+   {
+    "t": "reg",
+    "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+    "name": "TaskbarMn",
+    "type": "REG_DWORD",
+    "data": 0
+   }
+  ]
+ },
+ {
+  "id": "atlas_qol_taskbar_hide_meet_now",
+  "name": "Hide 'Meet Now' on Taskbar",
+  "desc": "Hides 'Meet Now' on the taskbar for QoL and privacy (as it is an online feature)",
+  "category": "Annoyances",
+  "min_mode": "optimized",
+  "evidence": "preference",
+  "source": "Atlas: tweaks/qol/taskbar/hide-meet-now.yml",
+  "ops": [
+   {
+    "t": "reg",
+    "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer",
+    "name": "HideSCAMeetNow",
+    "type": "REG_DWORD",
+    "data": 1
+   }
+  ]
+ },
+ {
+  "id": "atlas_qol_taskbar_disable_news_and_interests",
+  "name": "Disable News and Interests",
+  "desc": "Disables News and Interests on the taskbar for privacy (lots of third party connections) and QoL",
+  "category": "Annoyances",
+  "min_mode": "optimized",
+  "evidence": "documented",
+  "source": "Atlas: tweaks/qol/taskbar/disable-news-and-interests.yml",
+  "ops": [
+   {
+    "t": "reg",
+    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Feeds",
+    "name": "EnableFeeds",
+    "type": "REG_DWORD",
+    "data": 0
+   },
+   {
+    "t": "reg",
+    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Dsh",
+    "name": "AllowNewsAndInterests",
+    "type": "REG_DWORD",
+    "data": 0
+   }
+  ]
+ },
+ {
+  "id": "atlas_qol_taskbar_end_task",
+  "name": "Add 'End task' to the taskbar",
+  "desc": "Adds 'End task' as a right-click option on taskbar for QoL",
+  "category": "Taskbar",
+  "min_mode": "optimized",
+  "evidence": "documented",
+  "source": "Atlas: tweaks/qol/taskbar/end-task.yml",
+  "builds": [
+   ">22000"
+  ],
+  "ops": [
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarDeveloperSettings",
+    "name": "TaskbarEndTask",
+    "type": "REG_DWORD",
+    "data": 1
+   }
+  ]
+ },
+ {
+  "id": "atlas_qol_taskbar_disable_cloud_optimized_content",
+  "name": "Disable Cloud Optimized Content on Taskbar",
+  "desc": "Disables cloud optimized content in the taskbar for QoL, which pins items dependent on things like having linked phone or Xbox Live - seems to break Windows Spotlight",
+  "category": "Annoyances",
+  "min_mode": "optimized",
+  "evidence": "preference",
+  "source": "Atlas: tweaks/qol/taskbar/disable-cloud-optimized-content.yml",
+  "ops": [
+   {
+    "t": "reg",
+    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent",
+    "name": "DisableCloudOptimizedContent",
+    "type": "REG_DWORD",
+    "data": 1
+   }
+  ]
+ },
+ {
+  "id": "atlas_qol_startup_shutdown_disable_startup_delay",
+  "name": "Disable Startup Delay",
+  "desc": "Disables the startup delay of startup applications",
+  "category": "Performance",
+  "min_mode": "optimized",
+  "evidence": "claimed",
+  "source": "Atlas: tweaks/qol/startup-shutdown/disable-startup-delay.yml",
+  "ops": [
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Serialize",
+    "name": "StartupDelayInMSec",
+    "type": "REG_DWORD",
+    "data": 0
+   }
+  ]
+ },
+ {
+  "id": "atlas_qol_shell_disable_menu_delay",
+  "name": "Disable Menu Hover Delay",
+  "desc": "Makes hovering over sub-menus in menus instant, instead of having a slight delay on hover",
+  "category": "Performance",
+  "min_mode": "optimized",
+  "evidence": "preference",
+  "source": "Atlas: tweaks/qol/shell/disable-menu-delay.yml",
+  "ops": [
+   {
+    "t": "reg",
+    "path": "HKCU\\Control Panel\\Desktop",
+    "name": "MenuShowDelay",
+    "type": "REG_SZ",
+    "data": "0"
+   }
+  ]
+ },
+ {
+  "id": "atlas_qol_windows_update_disable_auto_reboot",
+  "name": "Disable WU Auto-Reboot",
+  "desc": "Disables Windows Update from automatically restarting your computer when there's pending updates.",
+  "category": "Windows Update",
+  "min_mode": "optimized",
+  "evidence": "documented",
+  "source": "Atlas: tweaks/qol/windows-update/disable-auto-reboot.yml",
+  "ops": [
+   {
+    "t": "reg",
+    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate",
+    "name": "AUPowerManagement",
+    "type": "REG_DWORD",
+    "data": 0
+   },
+   {
+    "t": "reg",
+    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU",
+    "name": "NoAutoRebootWithLoggedOnUsers",
+    "type": "REG_DWORD",
+    "data": 1
+   }
+  ]
+ },
+ {
+  "id": "atlas_qol_windows_update_disable_delivery_optimization",
+  "name": "Disable Delivery Optimization",
+  "desc": "Disables Delivery Optimization to make sure that no bandwidth is used in the background for peer-to-peer Windows Updates",
+  "category": "Windows Update",
+  "min_mode": "optimized",
+  "evidence": "documented",
+  "source": "Atlas: tweaks/qol/windows-update/disable-delivery-optimization.yml",
+  "ops": [
+   {
+    "t": "reg",
+    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DeliveryOptimization",
+    "name": "DODownloadMode",
+    "type": "REG_DWORD",
+    "data": 0
+   }
+  ]
+ },
+ {
+  "id": "atlas_qol_windows_update_disable_insider",
+  "name": "Restrict Windows Insider",
+  "desc": "Forcefully restricts Windows Insider from being enabled to prevent extra data collection, tweaks being reverted and general instability.",
+  "category": "Windows Update",
+  "min_mode": "optimized",
+  "evidence": "documented",
+  "source": "Atlas: tweaks/qol/windows-update/disable-insider.yml",
+  "ops": [
+   {
+    "t": "reg",
+    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate",
+    "name": "ManagePreviewBuilds",
+    "type": "REG_DWORD",
+    "data": 1
+   },
+   {
+    "t": "reg",
+    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate",
+    "name": "ManagePreviewBuildsPolicyValue",
+    "type": "REG_DWORD",
+    "data": 0
+   },
+   {
+    "t": "reg",
+    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\PreviewBuilds",
+    "name": "AllowBuildPreview",
+    "type": "REG_DWORD",
+    "data": 0
+   },
+   {
+    "t": "reg",
+    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\PreviewBuilds",
+    "name": "EnableConfigFlighting",
+    "type": "REG_DWORD",
+    "data": 0
+   },
+   {
+    "t": "reg",
+    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\PreviewBuilds",
+    "name": "EnableExperimentation",
+    "type": "REG_DWORD",
+    "data": 0
+   },
+   {
+    "t": "reg",
+    "path": "HKLM\\SOFTWARE\\Microsoft\\WindowsSelfHost\\UI\\Visibility",
+    "name": "HideInsiderPage",
+    "type": "REG_DWORD",
+    "data": 1
+   }
+  ]
+ },
+ {
+  "id": "atlas_qol_windows_update_disable_msrt_telemetry",
+  "name": "Disable MSRT telemetry",
+  "desc": "Disables MSRT's (Malicious Software Removal Tool) telemetry features",
+  "category": "Windows Update",
+  "min_mode": "optimized",
+  "evidence": "documented",
+  "source": "Atlas: tweaks/qol/windows-update/disable-msrt-telemetry.yml",
+  "ops": [
+   {
+    "t": "reg",
+    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\MRT",
+    "name": "DontReportInfectionInformation",
+    "type": "REG_DWORD",
+    "data": 1
+   },
+   {
+    "t": "reg",
+    "path": "HKLM\\SOFTWARE\\Microsoft\\RemovalTools\\MpGears",
+    "name": "HeartbeatTrackingIndex",
+    "type": "REG_DWORD",
+    "data": 0
+   },
+   {
+    "t": "reg",
+    "path": "HKLM\\SOFTWARE\\Microsoft\\RemovalTools\\MpGears",
+    "name": "SpyNetReportingLocation",
+    "type": "REG_MULTI_SZ",
+    "data": [
+     ""
+    ]
+   }
+  ]
+ },
+ {
+  "id": "atlas_qol_windows_update_disable_nagging",
+  "name": "Disable WU Nagging",
+  "desc": "Disables Windows Update from nagging you in any way possible, e.g. about restarting your computer.",
+  "category": "Windows Update",
+  "min_mode": "optimized",
+  "evidence": "preference",
+  "source": "Atlas: tweaks/qol/windows-update/disable-nagging.yml",
+  "ops": [
+   {
+    "t": "reg",
+    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU",
+    "name": "NoAUAsDefaultShutdownOption",
+    "type": "REG_DWORD",
+    "data": 1
+   },
+   {
+    "t": "reg",
+    "path": "HKLM\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings",
+    "name": "HideMCTLink",
+    "type": "REG_DWORD",
+    "data": 1
+   }
+  ]
+ },
+ {
+  "id": "atlas_performance_config_mmcss",
+  "name": "Configure the Multimedia Class Scheduler Service",
+  "desc": "Configures MMCSS for the best performance",
+  "category": "Performance",
+  "min_mode": "optimized",
+  "evidence": "documented",
+  "source": "Atlas: tweaks/performance/config-mmcss.yml",
+  "ops": [
+   {
+    "t": "reg",
+    "path": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile",
+    "name": "SystemResponsiveness",
+    "type": "REG_DWORD",
+    "data": 10
+   }
+  ]
+ },
+ {
+  "id": "atlas_performance_respect_power_modes_search",
+  "name": "Respect Power Modes Windows Search Indexing",
+  "desc": "Respects current power mode for indexing to prevent battery drainage",
+  "category": "Performance",
+  "min_mode": "optimized",
+  "evidence": "documented",
+  "source": "Atlas: tweaks/performance/respect-power-modes-search.yml",
+  "ops": [
+   {
+    "t": "reg",
+    "path": "HKLM\\Software\\Microsoft\\Windows Search\\Gather\\Windows\\SystemIndex",
+    "name": "RespectPowerModes",
+    "type": "REG_DWORD",
+    "data": 1
+   }
+  ]
+ },
+ {
+  "id": "atlas_networking_shares_restrict_anonymous_access",
+  "name": "Restrict Anonymous Access",
+  "desc": "Restricts anonymous access to named pipes and shares to prevent unauthorized system access",
+  "category": "Security hardening",
+  "min_mode": "optimized",
+  "evidence": "documented",
+  "source": "Atlas: tweaks/networking/shares/restrict-anonymous-access.yml",
+  "ops": [
+   {
+    "t": "reg",
+    "path": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\LanManServer\\Parameters",
+    "name": "RestrictNullSessAccess",
+    "type": "REG_DWORD",
+    "data": 1
+   }
+  ]
+ },
+ {
+  "id": "atlas_networking_shares_restrict_anonymous_enumeration",
+  "name": "Restrict Anonymous Enumeration of Shares",
+  "desc": "Restricts anonymous enumeration of shares",
+  "category": "Security hardening",
+  "min_mode": "optimized",
+  "evidence": "documented",
+  "source": "Atlas: tweaks/networking/shares/restrict-anonymous-enumeration.yml",
+  "ops": [
+   {
+    "t": "reg",
+    "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Lsa",
+    "name": "RestrictAnonymous",
+    "type": "REG_DWORD",
+    "data": 1
+   }
+  ]
+ },
+ {
+  "id": "atlas_security_block_anonymous_enum_sam",
+  "name": "Blocks Anonymous Enumeration of SAM Accounts",
+  "desc": "Blocks the anonymous enumeration of SAM accounts to prevent the ability to list the potential points of attack to the system",
+  "category": "Security hardening",
+  "min_mode": "optimized",
+  "evidence": "documented",
+  "source": "Atlas: tweaks/security/block-anonymous-enum-sam.yml",
+  "ops": [
+   {
+    "t": "reg",
+    "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Lsa",
+    "name": "RestrictAnonymousSAM",
+    "type": "REG_DWORD",
+    "data": 1
+   }
+  ]
+ },
+ {
+  "id": "atlas_security_disable_remote_assistance",
+  "name": "Disable Remote Assistance",
+  "desc": "As Remote Assistance is an unused and a potential vulnerable feature, it is disabled",
+  "category": "Security hardening",
+  "min_mode": "optimized",
+  "evidence": "documented",
+  "source": "Atlas: tweaks/security/disable-remote-assistance.yml",
+  "ops": [
+   {
+    "t": "reg",
+    "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Remote Assistance",
+    "name": "fAllowFullControl",
+    "type": "REG_DWORD",
+    "data": 0
+   },
+   {
+    "t": "reg",
+    "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Remote Assistance",
+    "name": "fAllowToGetHelp",
+    "type": "REG_DWORD",
+    "data": 0
+   }
+  ]
+ },
+ {
+  "id": "atlas_privacy_disable_pca",
+  "name": "Disable Program Compatibility Assistant (PCA)",
+  "desc": "Disables PCA for QoL and privacy",
+  "category": "Privacy",
+  "min_mode": "gaming",
+  "evidence": "documented",
+  "source": "Atlas: tweaks/privacy/disable-pca.yml",
+  "ops": [
+   {
+    "t": "reg",
+    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat",
+    "name": "AITEnable",
+    "type": "REG_DWORD",
+    "data": 0
+   },
+   {
+    "t": "reg",
+    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat",
+    "name": "AllowTelemetry",
+    "type": "REG_DWORD",
+    "data": 0
+   },
+   {
+    "t": "reg",
+    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat",
+    "name": "DisableEngine",
+    "type": "REG_DWORD",
+    "data": 1
+   },
+   {
+    "t": "reg",
+    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat",
+    "name": "DisableInventory",
+    "type": "REG_DWORD",
+    "data": 1
+   },
+   {
+    "t": "reg",
+    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat",
+    "name": "DisablePCA",
+    "type": "REG_DWORD",
+    "data": 1
+   },
+   {
+    "t": "reg",
+    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat",
+    "name": "DisableUAR",
+    "type": "REG_DWORD",
+    "data": 1
+   }
+  ]
+ },
+ {
+  "id": "atlas_performance_disable_background_apps",
+  "name": "Disable Background Apps",
+  "desc": "Disables background apps so there's minimal resources used in the background",
+  "category": "Performance",
+  "min_mode": "gaming",
+  "evidence": "claimed",
+  "source": "Atlas: tweaks/performance/disable-background-apps.yml",
+  "ops": [
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\BackgroundAccessApplications",
+    "name": "GlobalUserDisabled",
+    "type": "REG_DWORD",
+    "data": 1
+   },
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Search",
+    "name": "BackgroundAppGlobalToggle",
+    "type": "REG_DWORD",
+    "data": 0
+   }
+  ]
+ },
+ {
+  "id": "atlas_performance_system_win32_priority_separation",
+  "name": "Prioritize Foreground Applications",
+  "desc": "Prioritizes foreground applications for process scheduling by setting Win32PrioritySeparation to 26 hex, meaning a short quantum, variable, high foreground boost",
+  "category": "Performance",
+  "min_mode": "gaming",
+  "evidence": "claimed",
+  "source": "Atlas: tweaks/performance/system/win32-priority-separation.yml",
+  "ops": [
+   {
+    "t": "reg",
+    "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\PriorityControl",
+    "name": "Win32PrioritySeparation",
+    "type": "REG_DWORD",
+    "data": 38
+   }
+  ]
+ },
+ {
+  "id": "atlas_performance_config_automatic_maintenance",
+  "name": "Configure Automatic Maintenance",
+  "desc": "Configure the 'Automatic Maintenance' feature in Windows",
+  "category": "Performance",
+  "min_mode": "gaming",
+  "evidence": "claimed",
+  "source": "Atlas: tweaks/performance/config-automatic-maintenance.yml",
+  "ops": [
+   {
+    "t": "reg",
+    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Task Scheduler\\Maintenance",
+    "name": "WakeUp",
+    "type": "REG_DWORD",
+    "data": 0
+   }
+  ]
+ },
+ {
+  "id": "atlas_networking_shares_disable_smb_bandwidth_throttling",
+  "name": "Disable SMB Bandwidth Throttling",
+  "desc": "Disables SMB bandwidth throttling for improved performance",
+  "category": "Performance",
+  "min_mode": "gaming",
+  "evidence": "claimed",
+  "source": "Atlas: tweaks/networking/shares/disable-smb-bandwidth-throttling.yml",
+  "ops": [
+   {
+    "t": "reg",
+    "path": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\LanmanWorkstation\\Parameters",
+    "name": "DisableBandwidthThrottling",
+    "type": "REG_DWORD",
+    "data": 1
+   }
+  ]
+ },
+ {
+  "id": "atlas_qol_disable_mouse_accel",
+  "name": "Disable Mouse Acceleration",
+  "desc": "Disables mouse acceleration (also called 'Enhance Pointer Precision') for 1:1 mouse movement, which is what most gamers would want",
+  "category": "Gaming",
+  "min_mode": "gaming",
+  "evidence": "preference",
+  "source": "Atlas: tweaks/qol/disable-mouse-accel.yml",
+  "ops": [
+   {
+    "t": "reg",
+    "path": "HKCU\\Control Panel\\Mouse",
+    "name": "MouseSpeed",
+    "type": "REG_SZ",
+    "data": "0"
+   },
+   {
+    "t": "reg",
+    "path": "HKCU\\Control Panel\\Mouse",
+    "name": "MouseThreshold1",
+    "type": "REG_SZ",
+    "data": "0"
+   },
+   {
+    "t": "reg",
+    "path": "HKCU\\Control Panel\\Mouse",
+    "name": "MouseThreshold2",
+    "type": "REG_SZ",
+    "data": "0"
+   }
+  ]
+ },
+ {
+  "id": "atlas_qol_disable_dynamic_lighting",
+  "name": "Disable Dynamic Lighting",
+  "desc": "Disables Dynamic Lighting by default",
+  "category": "Gaming",
+  "min_mode": "gaming",
+  "evidence": "preference",
+  "source": "Atlas: tweaks/qol/disable-dynamic-lighting.yml",
+  "builds": [
+   ">=22000"
+  ],
+  "ops": [
+   {
+    "t": "reg",
+    "path": "HKCU\\Software\\Microsoft\\Lighting",
+    "name": "AmbientLightingEnabled",
+    "type": "REG_DWORD",
+    "data": 0
+   }
+  ]
+ },
+ {
+  "id": "atlas_qol_startup_shutdown_decrease_shutdown_time",
+  "name": "Decrease Shutdown Time",
+  "desc": "Makes it so that Windows is less tolerable to hung apps, and tries to kill them as fast as possible on shutdown",
+  "category": "Performance",
+  "min_mode": "gaming",
+  "evidence": "claimed",
+  "source": "Atlas: tweaks/qol/startup-shutdown/decrease-shutdown-time.yml",
+  "ops": [
+   {
+    "t": "reg",
+    "path": "HKCU\\Control Panel\\Desktop",
+    "name": "HungAppTimeout",
+    "type": "REG_SZ",
+    "data": "2000"
+   },
+   {
+    "t": "reg",
+    "path": "HKCU\\Control Panel\\Desktop",
+    "name": "WaitToKillAppTimeOut",
+    "type": "REG_SZ",
+    "data": "2000"
+   },
+   {
+    "t": "reg",
+    "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control",
+    "name": "WaitToKillServiceTimeout",
+    "type": "REG_SZ",
+    "data": "2000"
+   }
+  ]
+ },
+ {
+  "id": "atlas_qol_system_disable_wpbt",
+  "name": "Disable Windows Platform Binary Table Execution (WPBT)",
+  "desc": "Disables WPBT with an undocumented Registry value, which is an ACPI table in your firmware to execute a program each boot of Windows such as unwanted OEM bloatware.",
+  "category": "Security hardening",
+  "min_mode": "gaming",
+  "evidence": "documented",
+  "source": "Atlas: tweaks/qol/system/disable-wpbt.yml",
+  "ops": [
+   {
+    "t": "reg",
+    "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager",
+    "name": "DisableWpbtExecution",
+    "type": "REG_DWORD",
+    "data": 1
+   }
+  ]
+ },
+ {
+  "id": "atlas_qol_visual_effects",
+  "name": "Configure Visual Effects",
+  "desc": "Configures the visual effects in Windows for the optimal responsiveness, performance and QoL",
+  "category": "Performance",
+  "min_mode": "extreme",
+  "evidence": "claimed",
+  "source": "Atlas: tweaks/qol/visual-effects.yml",
+  "ops": [
+   {
+    "t": "reg",
+    "path": "HKCU\\Control Panel\\Desktop",
+    "name": "FontSmoothing",
+    "type": "REG_SZ",
+    "data": "2"
+   },
+   {
+    "t": "reg",
+    "path": "HKCU\\Control Panel\\Desktop",
+    "name": "UserPreferencesMask",
+    "type": "REG_BINARY",
+    "data": "9012038010000000"
+   },
+   {
+    "t": "reg",
+    "path": "HKCU\\Control Panel\\Desktop",
+    "name": "DragFullWindows",
+    "type": "REG_SZ",
+    "data": "1"
+   },
+   {
+    "t": "reg",
+    "path": "HKCU\\Control Panel\\Desktop\\WindowMetrics",
+    "name": "MinAnimate",
+    "type": "REG_SZ",
+    "data": "0"
+   },
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+    "name": "ListviewAlphaSelect",
+    "type": "REG_DWORD",
+    "data": 1
+   },
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+    "name": "IconsOnly",
+    "type": "REG_DWORD",
+    "data": 0
+   },
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+    "name": "TaskbarAnimations",
+    "type": "REG_DWORD",
+    "data": 0
+   },
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+    "name": "ListviewShadow",
+    "type": "REG_DWORD",
+    "data": 1
+   },
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\VisualEffects",
+    "name": "VisualFXSetting",
+    "type": "REG_DWORD",
+    "data": 3
+   },
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\DWM",
+    "name": "EnableAeroPeek",
+    "type": "REG_DWORD",
+    "data": 0
+   },
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\DWM",
+    "name": "AlwaysHibernateThumbnails",
+    "type": "REG_DWORD",
+    "data": 0
+   }
+  ]
+ },
+ {
+  "id": "atlas_qol_explorer_show_files",
+  "name": "Configure Explorer to Show All Files with File Extensions",
+  "desc": "Configures Explorer to show all files with file extensions such as system files, hidden files, etc. This is for QoL and also security.",
+  "category": "Explorer",
+  "min_mode": null,
+  "evidence": "preference",
+  "source": "Atlas: tweaks/qol/explorer/show-files.yml",
+  "ops": [
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+    "name": "Hidden",
+    "type": "REG_DWORD",
+    "data": 1
+   },
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+    "name": "HideFileExt",
+    "type": "REG_DWORD",
+    "data": 0
+   }
+  ]
+ },
+ {
+  "id": "atlas_qol_explorer_open_to_this_pc",
+  "name": "Open File Explorer to This PC",
+  "desc": "Configures File Explorer to open to This PC instead of Quick Access for QoL",
+  "category": "Explorer",
+  "min_mode": null,
+  "evidence": "preference",
+  "source": "Atlas: tweaks/qol/explorer/open-to-this-pc.yml",
+  "ops": [
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+    "name": "LaunchTo",
+    "type": "REG_DWORD",
+    "data": 1
+   }
+  ]
+ },
+ {
+  "id": "atlas_qol_explorer_enable_long_paths",
+  "name": "Enable Long Paths",
+  "desc": "Disables the default path length limit.",
+  "category": "Explorer",
+  "min_mode": null,
+  "evidence": "preference",
+  "source": "Atlas: tweaks/qol/explorer/enable-long-paths.yml",
+  "ops": [
+   {
+    "t": "reg",
+    "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\FileSystem",
+    "name": "LongPathsEnabled",
+    "type": "REG_DWORD",
+    "data": 1
+   }
+  ]
+ },
+ {
+  "id": "atlas_qol_explorer_classic_search",
+  "name": "Revert to Classic Search",
+  "desc": "Reverts to the much faster and stable old search box in File Explorer",
+  "category": "Explorer",
+  "min_mode": null,
+  "evidence": "preference",
+  "source": "Atlas: tweaks/qol/explorer/classic-search.yml",
+  "ops": [
+   {
+    "t": "reg",
+    "path": "HKLM\\SOFTWARE\\Classes\\CLSID\\{1d64637d-31e9-4b06-9124-e83fb178ac6e}\\TreatAs",
+    "name": "",
+    "type": "REG_SZ",
+    "data": "{64bc32b5-4eec-4de7-972d-bd8bd0324537}"
+   },
+   {
+    "t": "reg",
+    "path": "HKLM\\SOFTWARE\\Classes\\WOW6432Node\\CLSID\\{1d64637d-31e9-4b06-9124-e83fb178ac6e}\\TreatAs",
+    "name": "",
+    "type": "REG_SZ",
+    "data": "{64bc32b5-4eec-4de7-972d-bd8bd0324537}"
+   },
+   {
+    "t": "reg",
+    "path": "HKLM\\SOFTWARE\\WOW6432Node\\Classes\\CLSID\\{1d64637d-31e9-4b06-9124-e83fb178ac6e}\\TreatAs",
+    "name": "",
+    "type": "REG_SZ",
+    "data": "{64bc32b5-4eec-4de7-972d-bd8bd0324537}"
+   }
+  ]
+ },
+ {
+  "id": "atlas_qol_explorer_hide_frequently_used_items",
+  "name": "Hide Recent Items",
+  "desc": "Hide recent items in Quick Access and other places for privacy and QoL",
+  "category": "Explorer",
+  "min_mode": null,
+  "evidence": "preference",
+  "source": "Atlas: tweaks/qol/explorer/hide-frequently-used-items.yml",
+  "ops": [
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer",
+    "name": "ShowFrequent",
+    "type": "REG_DWORD",
+    "data": 0
+   },
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer",
+    "name": "ShowRecent",
+    "type": "REG_DWORD",
+    "data": 0
+   },
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+    "name": "Start_TrackDocs",
+    "type": "REG_DWORD",
+    "data": 0
+   },
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer",
+    "name": "ClearRecentDocsOnExit",
+    "type": "REG_DWORD",
+    "data": 1
+   },
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer",
+    "name": "NoRecentDocsHistory",
+    "type": "REG_DWORD",
+    "data": 1
+   },
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer",
+    "name": "NoRemoteDestinations",
+    "type": "REG_DWORD",
+    "data": 1
+   }
+  ]
+ },
+ {
+  "id": "atlas_qol_taskbar_set_to_left",
+  "name": "Set Taskbar to Align Left",
+  "desc": "Sets taskbar to align left instead of centered",
+  "category": "Taskbar",
+  "min_mode": null,
+  "evidence": "preference",
+  "source": "Atlas: tweaks/qol/taskbar/set-to-left.yml",
+  "builds": [
+   ">=22000"
+  ],
+  "ops": [
+   {
+    "t": "reg",
+    "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+    "name": "TaskbarAl",
+    "type": "REG_DWORD",
+    "data": 0
+   }
+  ]
+ },
+ {
+  "id": "atlas_qol_taskbar_hide_task_view",
+  "name": "Disable Task View on Taskbar",
+  "desc": "Disables the Task View button on the taskbar for QoL, as it can be accessed with Win + Tab anyways",
+  "category": "Taskbar",
+  "min_mode": null,
+  "evidence": "preference",
+  "source": "Atlas: tweaks/qol/taskbar/hide-task-view.yml",
+  "ops": [
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\MultiTaskingView\\AllUpView",
+    "name": "Enabled",
+    "delete": true
+   },
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+    "name": "ShowTaskViewButton",
+    "type": "REG_DWORD",
+    "data": 0
+   }
+  ]
+ },
+ {
+  "id": "atlas_qol_taskbar_disable_desktop_peek",
+  "name": "Disable Show Desktop Peek on Taskbar",
+  "desc": "Disables the 'Show Desktop' peek feature on the taskbar, as most of the time people accidentally trigger it, so it is disabled here for QoL",
+  "category": "Taskbar",
+  "min_mode": null,
+  "evidence": "preference",
+  "source": "Atlas: tweaks/qol/taskbar/disable-desktop-peek.yml",
+  "ops": [
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+    "name": "DisablePreviewDesktop",
+    "type": "REG_DWORD",
+    "data": 1
+   }
+  ]
+ },
+ {
+  "id": "atlas_qol_shell_disable_aero_shake",
+  "name": "Disable Aero Shake",
+  "desc": "Disables Aero Shake, which is where you shake a window and all other Windows minimise, as most of the time it is accidentally triggered",
+  "category": "Explorer",
+  "min_mode": null,
+  "evidence": "preference",
+  "source": "Atlas: tweaks/qol/shell/disable-aero-shake.yml",
+  "ops": [
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+    "name": "DisallowShaking",
+    "type": "REG_DWORD",
+    "data": 1
+   }
+  ]
+ },
+ {
+  "id": "atlas_qol_disable_store_auto_updates",
+  "name": "Disable Automatic Updates for Apps in Store",
+  "desc": "Disables automatic updates for apps in Store so that the user has more control",
+  "category": "Annoyances",
+  "min_mode": null,
+  "evidence": "preference",
+  "source": "Atlas: tweaks/qol/disable-store-auto-updates.yml",
+  "ops": [
+   {
+    "t": "reg",
+    "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\WindowsStore\\WindowsUpdate",
+    "name": "AutoDownload",
+    "type": "REG_DWORD",
+    "data": 2
+   }
+  ]
+ },
+ {
+  "id": "atlas_qol_disable_spell_checking",
+  "name": "Disable Spell Checking",
+  "desc": "Disables spell checking for QoL",
+  "category": "Annoyances",
+  "min_mode": null,
+  "evidence": "preference",
+  "source": "Atlas: tweaks/qol/disable-spell-checking.yml",
+  "ops": [
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\TabletTip\\1.7",
+    "name": "EnableAutocorrection",
+    "type": "REG_DWORD",
+    "data": 0
+   },
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\TabletTip\\1.7",
+    "name": "EnableDoubleTapSpace",
+    "type": "REG_DWORD",
+    "data": 0
+   },
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\TabletTip\\1.7",
+    "name": "EnablePredictionSpaceInsertion",
+    "type": "REG_DWORD",
+    "data": 0
+   },
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\TabletTip\\1.7",
+    "name": "EnableSpellchecking",
+    "type": "REG_DWORD",
+    "data": 0
+   },
+   {
+    "t": "reg",
+    "path": "HKCU\\SOFTWARE\\Microsoft\\TabletTip\\1.7",
+    "name": "EnableTextPrediction",
+    "type": "REG_DWORD",
+    "data": 0
+   }
+  ]
+ }
+]

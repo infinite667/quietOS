@@ -1,0 +1,104 @@
+"""
+quietOS theme: dark mode, near-black accent, quietOS wallpaper.
+
+Registry parts are normal reg operations (so they snapshot/revert like everything else).
+The 'theme' operation copies the wallpaper, writes the .theme file and refreshes the desktop.
+Exact accent/title-bar behaviour differs a little between builds; validate on each build.
+"""
+import os
+import shutil
+from pathlib import Path
+
+from . import paths
+
+ACCENT_ABGR = 0xFF0F0D0B      # near-black #0b0d0f in AABBGGRR order
+ACCENT_ARGB_HEX = "0XC40B0D0F"
+
+THEMES_KEY = r"HKCU\Software\Microsoft\Windows\CurrentVersion\Themes"
+PERS = r"HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"
+EXPLORER_ACCENT = r"HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Accent"
+DWM = r"HKCU\Software\Microsoft\Windows\DWM"
+REG_OPS = [
+    # Like ReviOS: dark mode only. No accent colour is forced, so the taskbar keeps Windows' standard dark look.
+    {"t": "reg", "path": PERS, "name": "AppsUseLightTheme", "type": "REG_DWORD", "data": 0},
+    {"t": "reg", "path": PERS, "name": "SystemUsesLightTheme", "type": "REG_DWORD", "data": 0},
+    {"t": "reg", "path": PERS, "name": "ColorPrevalence", "type": "REG_DWORD", "data": 0},
+    {"t": "reg", "path": DWM, "name": "ColorPrevalence", "type": "REG_DWORD", "data": 0},
+    # Clean up the near-black accent that an earlier quietOS build wrote (only if it still holds that exact value).
+    {"t": "regfix", "path": DWM, "name": "AccentColor", "if_equals": ACCENT_ABGR},
+    {"t": "regfix", "path": EXPLORER_ACCENT, "name": "AccentColorMenu", "if_equals": ACCENT_ABGR},
+    {"t": "regfix", "path": EXPLORER_ACCENT, "name": "StartColorMenu", "if_equals": ACCENT_ABGR},
+    {"t": "reg", "path": r"HKCU\Control Panel\Desktop", "name": "WallpaperStyle", "type": "REG_SZ", "data": "10"},
+    {"t": "reg", "path": r"HKCU\Control Panel\Desktop", "name": "TileWallpaper", "type": "REG_SZ", "data": "0"},
+]
+
+THEME_TEMPLATE = """[Theme]
+DisplayName=quietOS
+ThemeId={{8E1B3F7A-71E7-4A00-8000-717E70000003}}
+[Control Panel\\Desktop]
+Wallpaper={wallpaper}
+Pattern=
+MultimonBackgrounds=0
+PicturePosition=4
+WindowsSpotlight=0
+[VisualStyles]
+Path=%windir%\\resources\\themes\\Aero\\Aero.msstyles
+ColorStyle=NormalColor
+Size=NormalSize
+SystemMode=Dark
+AppMode=Dark
+VisualStyleVersion=10
+[MasterThemeSelector]
+MTSM=RJSPBS
+"""
+
+
+def _windir():
+    return Path(os.environ.get("QUIETOS_WINDIR") or os.environ.get("SystemRoot", r"C:\Windows"))
+
+
+def wallpaper_dest():
+    return _windir() / "Web" / "Wallpaper" / "quietOS" / "quietOS.png"
+
+
+def theme_dest():
+    return _windir() / "Resources" / "Themes" / "quietOS.theme"
+
+
+def _refresh(path):
+    """Tell Windows to reload the wallpaper and colours (Windows only, best effort)."""
+    if os.environ.get("QUIETOS_NO_REFRESH"):
+        return
+    try:
+        import ctypes
+        ctypes.windll.user32.SystemParametersInfoW(0x0014, 0, str(path), 3)
+        ctypes.windll.user32.SendMessageTimeoutW(0xFFFF, 0x001A, 0, "ImmersiveColorSet", 2, 5000, None)
+    except Exception:
+        pass
+
+
+def apply_op(op, ctx):
+    cur = ctx.system.reg_read(r"HKCU\Control Panel\Desktop", "Wallpaper")
+    cur_theme = ctx.system.reg_read(THEMES_KEY, "CurrentTheme")
+    snap = {"prev_wallpaper": cur[1] if cur else None, "prev_theme": cur_theme[1] if cur_theme else None}
+    src = paths.res("theme", "quietOS.png")
+    dst = wallpaper_dest()
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(src, dst)
+    theme_dest().parent.mkdir(parents=True, exist_ok=True)
+    theme_dest().write_text(THEME_TEMPLATE.format(wallpaper=str(dst)), encoding="utf-16")
+    ctx.system.reg_write(r"HKCU\Control Panel\Desktop", "Wallpaper", "REG_SZ", str(dst))
+    ctx.system.reg_write(THEMES_KEY, "CurrentTheme", "REG_SZ", str(theme_dest()))
+    _refresh(dst)
+    return snap
+
+
+def revert_op(op, snap, ctx):
+    prev = snap.get("prev_wallpaper")
+    if prev is not None:
+        ctx.system.reg_write(r"HKCU\Control Panel\Desktop", "Wallpaper", "REG_SZ", prev)
+    if snap.get("prev_theme") is not None:
+        ctx.system.reg_write(THEMES_KEY, "CurrentTheme", "REG_SZ", snap["prev_theme"])
+    else:
+        ctx.system.reg_delete_value(THEMES_KEY, "CurrentTheme")
+    _refresh(prev or "")

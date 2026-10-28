@@ -1,0 +1,320 @@
+---
+title: quietOS
+description: Root playbook file for quietOS
+actions:
+  - !writeStatus: {status: 'Installing quietOS (copying the menu and its scripts)'}
+  - !powerShell:
+    command: |
+      $dst = Join-Path $env:ProgramFiles 'quietOS'
+      if (Test-Path $dst) { Remove-Item $dst -Recurse -Force }
+      Copy-Item -Path '.\quietOS' -Destination $dst -Recurse -Force
+      if (!(Test-Path (Join-Path $dst 'quietos.ps1'))) { exit 1 }
+    exeDir: true
+    wait: true
+    weight: 5
+    handleExitCodes: { "!0": halt }
+  # creates the Start Menu shortcut and the maintenance tasks
+  - !powerShell:
+    command: |
+      & (Join-Path $env:ProgramFiles 'quietOS\quietos.ps1') -Cli install
+    wait: true
+    runas: currentUserElevated
+  - !writeStatus: {status: 'Taking a baseline measurement'}
+  - !powerShell:
+    command: |
+      & (Join-Path $env:ProgramFiles 'quietOS\quietos.ps1') -Cli baseline
+    wait: true
+    runas: currentUserElevated
+  - !writeStatus: {status: 'Recording your choices'}
+  - !powerShell:
+    command: |
+      & (Join-Path $env:ProgramFiles 'quietOS\quietos.ps1') -Cli wizard-reset
+    wait: true
+    runas: currentUserElevated
+  - !powerShell:
+    command: |
+      & (Join-Path $env:ProgramFiles 'quietOS\quietos.ps1') -Cli wizard-keep edge
+    wait: true
+    runas: currentUserElevated
+  - !powerShell:
+    command: |
+      & (Join-Path $env:ProgramFiles 'quietOS\quietos.ps1') -Cli wizard-keep onedrive
+    wait: true
+    runas: currentUserElevated
+  - !powerShell:
+    command: |
+      & (Join-Path $env:ProgramFiles 'quietOS\quietos.ps1') -Cli wizard-keep outlook
+    wait: true
+    runas: currentUserElevated
+  - !powerShell:
+    command: |
+      & (Join-Path $env:ProgramFiles 'quietOS\quietos.ps1') -Cli wizard-keep teams
+    wait: true
+    runas: currentUserElevated
+  - !powerShell:
+    command: |
+      & (Join-Path $env:ProgramFiles 'quietOS\quietos.ps1') -Cli wizard-keep devhome-phone
+    wait: true
+    runas: currentUserElevated
+  - !powerShell:
+    command: |
+      & (Join-Path $env:ProgramFiles 'quietOS\quietos.ps1') -Cli wizard-keep ai
+    wait: true
+    runas: currentUserElevated
+  - !powerShell:
+    command: |
+      & (Join-Path $env:ProgramFiles 'quietOS\quietos.ps1') -Cli wizard-keep photos
+    wait: true
+    runas: currentUserElevated
+  - !powerShell:
+    command: |
+      & (Join-Path $env:ProgramFiles 'quietOS\quietos.ps1') -Cli wizard-keep snipping
+    wait: true
+    runas: currentUserElevated
+  - !powerShell:
+    command: |
+      & (Join-Path $env:ProgramFiles 'quietOS\quietos.ps1') -Cli wizard-keep small-tools
+    wait: true
+    runas: currentUserElevated
+  - !powerShell:
+    command: |
+      & (Join-Path $env:ProgramFiles 'quietOS\quietos.ps1') -Cli wizard-keep xbox-apps
+    wait: true
+    runas: currentUserElevated
+  - !powerShell:
+    command: |
+      & (Join-Path $env:ProgramFiles 'quietOS\quietos.ps1') -Cli wizard-keep xbox-overlays
+    wait: true
+    runas: currentUserElevated
+  - !powerShell:
+    command: |
+      & (Join-Path $env:ProgramFiles 'quietOS\quietos.ps1') -Cli wizard-keep xbox-services
+    wait: true
+    runas: currentUserElevated
+  - !powerShell:
+    command: |
+      & (Join-Path $env:ProgramFiles 'quietOS\quietos.ps1') -Cli wizard-keep edge-gameassist
+    wait: true
+    runas: currentUserElevated
+  - !powerShell:
+    command: |
+      & (Join-Path $env:ProgramFiles 'quietOS\quietos.ps1') -Cli opt defender removed
+    wait: true
+    runas: currentUserElevated
+    option: 'defender-remove'
+  - !powerShell:
+    command: |
+      & (Join-Path $env:ProgramFiles 'quietOS\quietos.ps1') -Cli opt defender present
+    wait: true
+    runas: currentUserElevated
+    option: 'defender-keep'
+  - !powerShell:
+    command: |
+      & (Join-Path $env:ProgramFiles 'quietOS\quietos.ps1') -Cli opt updates normal
+    wait: true
+    runas: currentUserElevated
+    option: 'updates-normal'
+  - !powerShell:
+    command: |
+      & (Join-Path $env:ProgramFiles 'quietOS\quietos.ps1') -Cli opt updates notify
+    wait: true
+    runas: currentUserElevated
+    option: 'updates-notify'
+  - !powerShell:
+    command: |
+      & (Join-Path $env:ProgramFiles 'quietOS\quietos.ps1') -Cli opt updates paused
+    wait: true
+    runas: currentUserElevated
+    option: 'updates-paused'
+  - !powerShell:
+    command: |
+      & (Join-Path $env:ProgramFiles 'quietOS\quietos.ps1') -Cli opt mitigations auto
+    wait: true
+    runas: currentUserElevated
+    option: 'mitigations-auto'
+  - !powerShell:
+    command: |
+      & (Join-Path $env:ProgramFiles 'quietOS\quietos.ps1') -Cli opt mitigations keep
+    wait: true
+    runas: currentUserElevated
+    option: 'mitigations-keep'
+  - !powerShell:
+    command: |
+      & (Join-Path $env:ProgramFiles 'quietOS\quietos.ps1') -Cli opt mitigations off
+    wait: true
+    runas: currentUserElevated
+    option: 'mitigations-off'
+  - !powerShell:
+    command: |
+      & (Join-Path $env:ProgramFiles 'quietOS\quietos.ps1') -Cli opt remove-mode edge
+    wait: true
+    runas: currentUserElevated
+    option: 'remove-edge'
+  - !powerShell:
+    command: |
+      & (Join-Path $env:ProgramFiles 'quietOS\quietos.ps1') -Cli opt remove-mode onedrive
+    wait: true
+    runas: currentUserElevated
+    option: 'remove-onedrive'
+  - !powerShell:
+    command: |
+      & (Join-Path $env:ProgramFiles 'quietOS\quietos.ps1') -Cli opt remove-mode outlook
+    wait: true
+    runas: currentUserElevated
+    option: 'remove-outlook'
+  - !powerShell:
+    command: |
+      & (Join-Path $env:ProgramFiles 'quietOS\quietos.ps1') -Cli opt remove-mode teams
+    wait: true
+    runas: currentUserElevated
+    option: 'remove-teams'
+  - !powerShell:
+    command: |
+      & (Join-Path $env:ProgramFiles 'quietOS\quietos.ps1') -Cli opt remove-mode devhome-phone
+    wait: true
+    runas: currentUserElevated
+    option: 'remove-devhome-phone'
+  - !powerShell:
+    command: |
+      & (Join-Path $env:ProgramFiles 'quietOS\quietos.ps1') -Cli opt remove-mode ai
+    wait: true
+    runas: currentUserElevated
+    option: 'remove-ai'
+  - !powerShell:
+    command: |
+      & (Join-Path $env:ProgramFiles 'quietOS\quietos.ps1') -Cli opt remove-mode photos
+    wait: true
+    runas: currentUserElevated
+    option: 'remove-photos'
+  - !powerShell:
+    command: |
+      & (Join-Path $env:ProgramFiles 'quietOS\quietos.ps1') -Cli opt remove-mode snipping
+    wait: true
+    runas: currentUserElevated
+    option: 'remove-snipping'
+  - !powerShell:
+    command: |
+      & (Join-Path $env:ProgramFiles 'quietOS\quietos.ps1') -Cli opt remove-mode small-tools
+    wait: true
+    runas: currentUserElevated
+    option: 'remove-small-tools'
+  - !powerShell:
+    command: |
+      & (Join-Path $env:ProgramFiles 'quietOS\quietos.ps1') -Cli opt remove-mode xbox-apps
+    wait: true
+    runas: currentUserElevated
+    option: 'remove-xbox-apps'
+  - !powerShell:
+    command: |
+      & (Join-Path $env:ProgramFiles 'quietOS\quietos.ps1') -Cli opt remove-mode xbox-overlays
+    wait: true
+    runas: currentUserElevated
+    option: 'remove-xbox-overlays'
+  - !powerShell:
+    command: |
+      & (Join-Path $env:ProgramFiles 'quietOS\quietos.ps1') -Cli opt remove-mode xbox-services
+    wait: true
+    runas: currentUserElevated
+    option: 'remove-xbox-services'
+  - !powerShell:
+    command: |
+      & (Join-Path $env:ProgramFiles 'quietOS\quietos.ps1') -Cli opt remove-mode edge-gameassist
+    wait: true
+    runas: currentUserElevated
+    option: 'remove-edge-gameassist'
+  - !writeStatus: {status: 'Applying normal mode: machine-wide settings (this takes a while)', option: 'mode-normal'}
+  # no runas: AME runs this as TrustedInstaller, so protected settings can be written directly
+  - !powerShell:
+    command: |
+      & (Join-Path $env:ProgramFiles 'quietOS\quietos.ps1') -Cli apply-mode normal system
+    wait: true
+    option: 'mode-normal'
+    weight: 90
+  - !writeStatus: {status: 'Applying normal mode: your user settings', option: 'mode-normal'}
+  - !powerShell:
+    command: |
+      & (Join-Path $env:ProgramFiles 'quietOS\quietos.ps1') -Cli apply-mode normal user
+    wait: true
+    runas: currentUserElevated
+    option: 'mode-normal'
+    weight: 10
+    handleExitCodes: { "!0": halt }
+  - !writeStatus: {status: 'Applying optimized mode: machine-wide settings (this takes a while)', option: 'mode-optimized'}
+  # no runas: AME runs this as TrustedInstaller, so protected settings can be written directly
+  - !powerShell:
+    command: |
+      & (Join-Path $env:ProgramFiles 'quietOS\quietos.ps1') -Cli apply-mode optimized system
+    wait: true
+    option: 'mode-optimized'
+    weight: 90
+  - !writeStatus: {status: 'Applying optimized mode: your user settings', option: 'mode-optimized'}
+  - !powerShell:
+    command: |
+      & (Join-Path $env:ProgramFiles 'quietOS\quietos.ps1') -Cli apply-mode optimized user
+    wait: true
+    runas: currentUserElevated
+    option: 'mode-optimized'
+    weight: 10
+    handleExitCodes: { "!0": halt }
+  - !writeStatus: {status: 'Applying gaming mode: machine-wide settings (this takes a while)', option: 'mode-gaming'}
+  # no runas: AME runs this as TrustedInstaller, so protected settings can be written directly
+  - !powerShell:
+    command: |
+      & (Join-Path $env:ProgramFiles 'quietOS\quietos.ps1') -Cli apply-mode gaming system
+    wait: true
+    option: 'mode-gaming'
+    weight: 90
+  - !writeStatus: {status: 'Applying gaming mode: your user settings', option: 'mode-gaming'}
+  - !powerShell:
+    command: |
+      & (Join-Path $env:ProgramFiles 'quietOS\quietos.ps1') -Cli apply-mode gaming user
+    wait: true
+    runas: currentUserElevated
+    option: 'mode-gaming'
+    weight: 10
+    handleExitCodes: { "!0": halt }
+  - !writeStatus: {status: 'Applying extreme mode: machine-wide settings (this takes a while)', option: 'mode-extreme'}
+  # no runas: AME runs this as TrustedInstaller, so protected settings can be written directly
+  - !powerShell:
+    command: |
+      & (Join-Path $env:ProgramFiles 'quietOS\quietos.ps1') -Cli apply-mode extreme system
+    wait: true
+    option: 'mode-extreme'
+    weight: 90
+  - !writeStatus: {status: 'Applying extreme mode: your user settings', option: 'mode-extreme'}
+  - !powerShell:
+    command: |
+      & (Join-Path $env:ProgramFiles 'quietOS\quietos.ps1') -Cli apply-mode extreme user
+    wait: true
+    runas: currentUserElevated
+    option: 'mode-extreme'
+    weight: 10
+    handleExitCodes: { "!0": halt }
+  - !writeStatus: {status: 'Installing your browser', option: 'browser-brave'}
+  - !powerShell:
+    command: |
+      & (Join-Path $env:ProgramFiles 'quietOS\quietos.ps1') -Cli browser brave
+    wait: true
+    runas: currentUserElevated
+    option: 'browser-brave'
+    weight: 40
+  - !writeStatus: {status: 'Installing your browser', option: 'browser-chrome'}
+  - !powerShell:
+    command: |
+      & (Join-Path $env:ProgramFiles 'quietOS\quietos.ps1') -Cli browser chrome
+    wait: true
+    runas: currentUserElevated
+    option: 'browser-chrome'
+    weight: 40
+  - !writeStatus: {status: 'Installing your browser', option: 'browser-firefox'}
+  - !powerShell:
+    command: |
+      & (Join-Path $env:ProgramFiles 'quietOS\quietos.ps1') -Cli browser firefox
+    wait: true
+    runas: currentUserElevated
+    option: 'browser-firefox'
+    weight: 40
+  - !writeStatus: {status: 'Refreshing the desktop'}
+  - !taskKill: {name: "explorer", errorAction: Ignore}
+  - !run: {exe: "explorer.exe", runas: "currentUser", wait: false}
+  - !writeStatus: {status: 'Done. Restart to finish.'}

@@ -1,0 +1,170 @@
+=====================================================================================================
+PROMPT TO CONTINUE THE quietOS PROJECT  (paste this whole file into a new chat with Claude or ChatGPT,
+and attach quietOS-0.5-full-package.zip, or at least docs/ and the repo zip)
+=====================================================================================================
+
+You are taking over an ongoing software project from another AI assistant. You have not seen the earlier
+conversation, so everything you need is below and in the attached package. Read this prompt fully, then read the
+files listed in section 9 before answering. Your first reply should follow section 11.
+
+-----------------------------------------------------------------------------------------------------
+1. THE PROJECT IN ONE PARAGRAPH
+-----------------------------------------------------------------------------------------------------
+"quietOS" (lowercase q) is a playbook for AME Wizard (Ameliorated) that makes Windows 10 and Windows 11 (x64, English)
+quieter and faster: fewer processes, less RAM, less background activity, more privacy, while keeping compatibility.
+It competes with Atlas OS, ReviOS and SapphireOS playbooks. After the playbook runs, a plain console menu ("quietOS Menu",
+a desktop shortcut with the quietOS icon) lets the user change everything afterwards. Slogan chosen by the user:
+"The quieter we become, the more we perform." Licence: GPLv3. The user tests everything themselves on Windows (VM or PC).
+
+Supported builds: Windows 10 19044, 19045; Windows 11 22631, 26100, 26200, 26300 (26H2). Home vs Pro policy gaps are acceptable.
+Anti-cheat compatibility is assumed to be as good as Atlas/ReviOS (not verified).
+
+-----------------------------------------------------------------------------------------------------
+2. THE USER AND HOW TO WORK WITH THEM
+-----------------------------------------------------------------------------------------------------
+- Writes by speech dictation, so expect typos and misheard names ("RevOS" = ReviOS, "AtlasS" = Atlas, "Sapphire OS", "Ghost Spectre").
+  Interpret generously; ask only when something is truly ambiguous.
+- Based in Munich. Technical enough to run AME, read logs and report exact log lines, but wants plain-language explanations and
+  concrete step-by-step instructions, not theory.
+- Wants things delivered as files (playbook, zip, docs), not only described.
+- Likes creative branding but dislikes fluff. Wants honest status: what is tested, what is not.
+- The user reports real results from their own machine. Treat those reports as the ground truth. Ask for the newest log
+  (C:\ProgramData\quietOS\logs\quietos-*.log), the verify file and the process report when something looks wrong.
+
+-----------------------------------------------------------------------------------------------------
+3. HARD RULES (do not break these)
+-----------------------------------------------------------------------------------------------------
+1. Never help evade, bypass or disable AME Wizard's checks (it once flagged an earlier build as "intentionally malicious").
+   Do not change identity, obfuscate, hide or disguise files to avoid detection. The answer is transparency, readable scripts,
+   and contacting the AME team with docs/FOR-REVIEWERS.md. Scripts live openly in Program Files\quietOS; the only hidden thing is
+   the undo-data folder C:\ProgramData\quietOS\.state (hidden+system attributes, admin/SYSTEM ACL), which the menu lists openly.
+2. Never claim something works unless the user confirmed it on real Windows. You (probably) cannot run Windows or PowerShell.
+   Say "untested" plainly. Never promise a process or RAM number; numbers must be measured (menu H, then R, process report).
+3. Do not copy code from SapphireOS (no licence stated). Atlas files bundled in resources/ are GPLv3 and byte-identical to Atlas's
+   (hashes in docs/FOR-REVIEWERS.md). ReviOS is CC BY-SA 4.0. Using public names (service names, task paths, AppX names, policy keys)
+   is fine; copying scripts is not.
+4. Do not add risky "performance" tweaks without flagging them: UAC off, disabling the Themes service, write-cache buffering off,
+   renaming StartMenuExperienceHost/SearchHost, EventSystem/VaultSvc/UsoSvc off, memory tweaks that raise RAM use. These were considered and refused.
+5. Keep all .ps1 files pure ASCII (Windows PowerShell 5.1 reads BOM-less files as ANSI). The launcher .cmd must be CRLF.
+6. The user must be able to read and audit every script. No compiled code in the playbook, no Python, no install-time downloads.
+
+-----------------------------------------------------------------------------------------------------
+4. ARCHITECTURE
+-----------------------------------------------------------------------------------------------------
+Repo layout (see README.md in the repo):
+  menu/                  THE SHIPPED APP (PowerShell): quietOS-Menu.cmd (launcher, asks for admin), quietos.ps1 (entry + -Cli commands),
+                         lib/system.ps1 (registry helpers, logging, TrustedInstaller helper), state.ps1 (state + snapshots), ops.ps1 (operations),
+                         features.ps1 (power plans, theme, NVIDIA, packages, Defender, Windows Update), extras.ps1 (hardware, metrics, browser,
+                         install, process report), engine.ps1 (modes, plans, apply/undo, passes), verify.ps1 (Verify, Fix, auto-repair),
+                         ui.ps1 (menu), selftest.ps1.
+  src/quietos/           Python REFERENCE implementation + THE TWEAK CATALOGUE (tweaks.py, tweaks_more.py, data/atlas_tweaks.json) and its tests.
+                         tools/export_catalog.py turns the catalogue into menu/data/catalog.json (single source of truth).
+  resources/             RunAsTI.cmd, RemoveEdge.ps1, OneDriveRemove.cmd, qos-package.ps1 (Atlas-derived), Atlas NoDefender/NoTelemetry CABs,
+                         quietOS-Ultra.pow, quietOS.nip (NVIDIA profile), wallpaper + icon.
+  playbook/              playbook.conf + Configuration/custom.yml, GENERATED by tools/gen_playbook.py.
+  tools/                 export_catalog.py, import_atlas.py, gen_playbook.py, assemble_playbook.py (builds the .apbx; zip password "malte"),
+                         lint_ps.py (PowerShell sanity checker), make_wallpaper.py, make_icon.py.
+  tests/                 52 tests: engine (simulated Windows), playbook, resources, menu static checks.
+  docs/                  CHANGES, TESTING-LOG, TESTING, KNOWN-ISSUES-AND-NEXT-STEPS, FOR-REVIEWERS, SAPPHIRE-NOTES, SIGNING, TWEAKS (generated).
+  .github/workflows/     build.yml (tests, real PowerShell parser on Windows, optional NVIDIA Profile Inspector, 7-Zip pack). NEVER RUN YET.
+
+Build and check:   pip install pyyaml pillow
+                   python -m unittest discover -s tests
+                   python tools/export_catalog.py ; python tools/gen_playbook.py
+                   python tools/assemble_playbook.py --out quietOS-Playbook.apbx
+                   python tools/lint_ps.py menu/quietos.ps1 menu/lib/*.ps1
+
+Workflow when changing a tweak: edit the Python catalogue -> export_catalog -> tests -> assemble. Any new operation type needs
+Python (src/quietos/ops.py), PowerShell (menu/lib/ops.ps1 dispatch for apply AND revert, plus Get-OpScope) and a test.
+
+Playbook flow (Configuration/custom.yml, flavor "menu"):
+  1 copy Executables\quietOS to %ProgramFiles%\quietOS (halts on failure)
+  2 quietos.ps1 -Cli install   (shortcuts, two scheduled tasks as SYSTEM: maintenance at logon, one-time first measurement)
+  3 -Cli baseline   4 -Cli opt <kind> <value> (records wizard choices)   5 -Cli apply-mode <mode> system  (NO runas: AME runs as TrustedInstaller)
+  6 -Cli apply-mode <mode> user (runas currentUserElevated)   7 -Cli browser <name> (optional)   8 restart Explorer
+Operations that need the logged-in user (HKCU, theme, Edge/OneDrive scripts, NVIDIA) are deferred in the system pass and completed in the
+user pass. App removal ('appx') runs in the SYSTEM pass; the user pass removes the account's own leftover copies and verifies.
+Re-running the playbook auto-repairs earlier failures (Invoke-AutoRepair); the menu's Save does not.
+
+Modes (tweak counts: normal 1, optimized 61, gaming 91, extreme 106, 130 tweaks in total):
+  Normal    dark theme + wallpaper only.
+  Optimized privacy/ad policies, safe app removal, safe services, quietOS Power Plan. Defender stays.
+  Gaming    (default) + Edge, OneDrive, Outlook, Teams, Copilot removal, Defender removed (needs Tamper Protection off), updates paused
+            (90 days, page hidden), quietOS Ultra power plan, VBS off, mitigations off only on older CPUs, NVIDIA profile (only with NVIDIA GPU,
+            skipped on hybrid laptops), plus the 0.3 stable additions (background-apps policy, Widgets/CrossDevice removal, diagnostics services, tasks).
+  Extreme   + service-host split off, extra services (printing, file-sharing server, clipboard history, RDP host, font cache...), search indexer,
+            SysMain on SSD-only, Recall removal, AI host components, BitLocker/TPM/disk-scan/Defender tasks, automatic maintenance off.
+  Optional only (never part of a mode): Xbox apps/services, Photos, Snipping Tool, small tools, Bluetooth, VPN/proxy, SMB client, time sync, reserved storage.
+Every tweak has an evidence tag (documented / claimed / preference / reasoned) and an undo type; originals are snapshotted for undo.
+Defender: Atlas NoDefender CAB as TrustedInstaller on build >= 26100 (leaves a test-root certificate entry, disclosed), policy method on older builds;
+Tamper Protection must be off; restart required. Updates: Normal / Notify only (AUOptions=2) / Paused (hides the Settings page) / 6-hour update window.
+Wizard pages: mode radio; keep pages (Edge, OneDrive, Outlook, Teams, Dev Home+Phone Link, AI) and remove pages (Photos, Snipping Tool, small tools,
+Xbox apps/services); browser (Brave/Chrome/Firefox/none, vendor installer with signature+publisher check). Mapping: src/quietos/cli.py KEEP_MAP/REMOVE_MAP.
+
+-----------------------------------------------------------------------------------------------------
+5. FACTS LEARNED ABOUT AME (do not relearn them the hard way)
+-----------------------------------------------------------------------------------------------------
+- Root file Configuration/custom.yml is accepted. Package is a zip with password "malte".
+- A !powerShell action WITHOUT runas runs as TrustedInstaller/SYSTEM. WITH "runas: currentUserElevated" it is the logged-in user, elevated.
+- Atlas's RunAsTI.cmd helper does NOT answer under AME (it caused 15-minute stalls). Inside AME's default context no helper is needed.
+  Outside AME (the menu) the helper is probed once for 45 s and, if dead, protected writes are skipped quickly with a clear log line.
+- Single-line commands with double quotes get mangled: use a block scalar (command: |) and single quotes only.
+- Wizard limits: radio page with a top line max 3 options; checkbox page max 4 options.
+- Atlas and Sapphire remove apps with native !appx {name: 'X*', type: family} running as TrustedInstaller; Sapphire's appx task declares privilege: TrustedInstaller.
+- SapphireOS's long service list is mostly drivers (no process effect). The process count only drops when whole svchost groups empty
+  or host-process apps (Widgets, CrossDevice, Copilot, AI hosts) are removed.
+
+FACTS ABOUT WINDOWS POWERSHELL 5.1 (the menu targets it):
+- ASCII-only files. Get-Date -UFormat %s is wrong, use DateTimeOffset. Native stderr is terminating under ErrorActionPreference Stop (use Invoke-Native).
+- ConvertTo-Json needs -Depth; ConvertFrom-Json max 2 MB; `return , @()` wraps empty arrays; avoid quotes nested in quotes.
+- Windows will not remove a running Store app (0x80073D02): stop its processes first.
+
+-----------------------------------------------------------------------------------------------------
+6. WHAT HAS BEEN DONE (full history in docs/CHANGES.md)
+-----------------------------------------------------------------------------------------------------
+0.1  Python app + GUI, 108 tweaks, four modes. AME validation errors fixed. Then AME flagged the playbook "intentionally malicious" (cause unknown);
+     the user agreed not to bypass; the app was replaced.
+0.2  PowerShell menu, no compiled code. Reviewer notes. 0.2.1 first real run stalled on the TrustedInstaller helper -> two-pass design.
+     0.2.2 taskbar was blue -> ReviOS-style dark theme, ColorPrevalence=0, cleanup of old accent values.
+0.3  Sapphire review: 130 tweaks, Gaming 91, Extreme 106; process report. User on Windows 10 with NVIDIA/AMD software and normal autostart: about 75 processes.
+0.4  Copilot was not removed (silent failure) -> robust removal, Verify/Fix, Copilot policy, Edge/OneDrive checks.
+0.5  Xbox, Copilot, Cortana, Skype still present -> app removal moved to the TrustedInstaller pass, leftovers step, Start cache refresh,
+     auto-repair on re-run, honest end-of-log summary, wider lists.
+
+-----------------------------------------------------------------------------------------------------
+7. TESTING STATUS (full table in docs/TESTING-LOG.md)
+-----------------------------------------------------------------------------------------------------
+Confirmed by the user: the playbook loads and runs in AME; after the two-pass fix the run no longer stalls and the wallpaper applies;
+Windows 10 sits at about 75 processes with 0.3. NOT yet confirmed: 0.5 app removal, Windows 11 behaviour after the first run, the dark taskbar fix,
+self-test, Defender removal, update pause, browser install, NVIDIA profile, undo-all, the GitHub workflow, any contact with the AME team.
+
+-----------------------------------------------------------------------------------------------------
+8. WHAT TO DO NEXT (docs/KNOWN-ISSUES-AND-NEXT-STEPS.md has the full list)
+-----------------------------------------------------------------------------------------------------
+1. Ask the user to re-run 0.5 and send the end of the newest log (it ends with either "All the apps you asked to remove are gone." or
+   "APPS THAT ARE STILL INSTALLED" plus reasons). Fix whatever remains.
+2. Ask for the process report after Extreme (menu H then R) and target the remaining svchost groups and host processes with data, not guesses.
+3. Collect results for the unconfirmed items in section 7.
+4. Prepare for contacting the AME team (docs/FOR-REVIEWERS.md, hashes, source). Consider code signing (docs/SIGNING.md).
+5. Optional: wizard options for the 0.3 extras, bundle NVIDIA Profile Inspector via CI, regenerate the outdated PDFs.
+
+-----------------------------------------------------------------------------------------------------
+9. FILES TO READ FIRST (in this order)
+-----------------------------------------------------------------------------------------------------
+docs/CHANGES.md, docs/TESTING-LOG.md, docs/KNOWN-ISSUES-AND-NEXT-STEPS.md, docs/FOR-REVIEWERS.md, README.md, src/quietos/tweaks.py,
+src/quietos/tweaks_more.py, menu/quietos.ps1, menu/lib/engine.ps1, menu/lib/ops.ps1, menu/lib/verify.ps1, tools/gen_playbook.py, tests/.
+The appendix file appendix/early-session-transcript.txt is the raw log of the first part of the original conversation (Python era, repo analysis of
+Atlas and ReviOS, AME errors). It is long; search it instead of reading it all.
+
+-----------------------------------------------------------------------------------------------------
+10. IF YOU CANNOT RUN CODE
+-----------------------------------------------------------------------------------------------------
+You can still read and edit the files and reason about them. Then say clearly which parts you could not execute, keep the static checks green by
+reasoning (ASCII, balanced braces, every called function defined), and hand the user a short test checklist. If you can run Python, run the tests.
+
+-----------------------------------------------------------------------------------------------------
+11. YOUR FIRST REPLY
+-----------------------------------------------------------------------------------------------------
+In a few short paragraphs: confirm you read the package, say in two sentences what quietOS is and what version it is at, name the three biggest
+unknowns (0.5 app removal, Windows 11, AME review), and ask the user for exactly one thing first: the end of the newest quietOS log after
+re-running the 0.5 playbook (or the process report if they prefer). Do not start changing code before you have it, unless the user asks for something specific.
