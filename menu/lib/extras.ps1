@@ -230,6 +230,11 @@ function Get-ProcessReport {
     foreach ($s in @($running | Where-Object { -not $svPids.ContainsKey([string]$_.ProcessId) } | Sort-Object Name)) {
         [void]$lines.Add('  ' + ([string]$s.Name).PadRight(34) + [string]$s.PathName)
     }
+    [void]$lines.Add('')
+    try { foreach ($l in @(Get-ExpectedGoneReport)) { [void]$lines.Add($l) } } catch { [void]$lines.Add('expected-gone check failed: ' + $_.Exception.Message) }
+    [void]$lines.Add('')
+    [void]$lines.Add('ANTI-CHEAT REQUIREMENTS   (Vanguard Pre-Check and FACEIT; BIOS items cannot be changed from Windows)')
+    try { foreach ($l in @(Get-AntiCheatLines (Get-AntiCheatStatus))) { [void]$lines.Add($l) } } catch { [void]$lines.Add('anti-cheat check failed: ' + $_.Exception.Message) }
     return @($lines)
 }
 
@@ -330,4 +335,67 @@ function Save-ModernAudit {
     $path = Join-Path $script:LogDir ('modern-audit-' + (Get-Date -Format 'yyyyMMdd-HHmmss') + '.txt')
     Set-Content -Path $path -Value @($lines) -Encoding UTF8
     return @{ Path = $path; Lines = @($lines) }
+}
+
+# ------------------------------------------------------------------ anti-cheat requirements (read only)
+# Riot Vanguard Pre-Check: Windows 11 25H2+, UEFI + Secure Boot, TPM 2.0, IOMMU, VBS, HVCI.
+# FACEIT: Windows 11 (since 14 Oct 2026), Secure Boot, TPM 2.0, IOMMU + VBS.
+function Get-AntiCheatStatus {
+    $rows = New-Object System.Collections.ArrayList
+    $build = Get-Build
+    [void]$rows.Add(@{ Name = 'Windows 11 25H2 or newer'; Ok = ($build -ge 26200); Detail = ('build ' + $build); Fix = 'Windows 10 cannot meet this. FACEIT needs Windows 11 since 14 October 2026; Vanguard Pre-Check needs 25H2 (build 26200) or newer.' })
+    $uefi = $true; $sb = $false
+    try { $sb = [bool](Confirm-SecureBootUEFI) } catch { $uefi = $false }
+    [void]$rows.Add(@{ Name = 'UEFI boot mode'; Ok = $uefi; Detail = $(if ($uefi) { 'UEFI' } else { 'legacy BIOS, or not detectable' }); Fix = 'Needs UEFI firmware and a GPT disk (the Windows tool MBR2GPT can convert the disk).' })
+    [void]$rows.Add(@{ Name = 'Secure Boot'; Ok = $sb; Detail = $(if ($sb) { 'on' } else { 'off' }); Fix = 'BIOS/UEFI setting: Security > Secure Boot > Enabled (install the default keys).' })
+    $tpm = $null
+    try { $tpm = Get-CimInstance -Namespace 'root\cimv2\Security\MicrosoftTpm' -ClassName Win32_Tpm -ErrorAction Stop | Select-Object -First 1 } catch { }
+    $tpmOk = [bool]($tpm -and ([string]$tpm.SpecVersion -like '2.0*'))
+    [void]$rows.Add(@{ Name = 'TPM 2.0'; Ok = $tpmOk; Detail = $(if ($tpm) { 'spec ' + [string]$tpm.SpecVersion } else { 'not found' }); Fix = 'BIOS/UEFI setting: enable fTPM (AMD) or PTT (Intel).' })
+    $dg = $null
+    try { $dg = Get-CimInstance -Namespace 'root\Microsoft\Windows\DeviceGuard' -ClassName Win32_DeviceGuard -ErrorAction Stop } catch { }
+    $vbs = [bool]($dg -and ([int]$dg.VirtualizationBasedSecurityStatus -eq 2))
+    $hvci = [bool]($dg -and (@($dg.SecurityServicesRunning) -contains 2))
+    $dma = [bool]($dg -and (@($dg.AvailableSecurityProperties) -contains 3))
+    $virt = $false
+    try {
+        $virt = [bool](Get-CimInstance Win32_Processor | Select-Object -First 1).VirtualizationFirmwareEnabled
+        if ([bool](Get-CimInstance Win32_ComputerSystem).HypervisorPresent) { $virt = $true }
+    }
+    catch { }
+    if ($vbs) { $virt = $true }
+    [void]$rows.Add(@{ Name = 'CPU virtualization'; Ok = $virt; Detail = $(if ($virt) { 'on' } else { 'off' }); Fix = 'BIOS/UEFI setting: SVM Mode (AMD) or Intel Virtualization Technology. VBS needs it.' })
+    [void]$rows.Add(@{ Name = 'Virtualization-based security (VBS)'; Ok = $vbs; Detail = $(if ($vbs) { 'running' } else { 'not running' }); Fix = 'Switch on "Memory Integrity (HVCI) and VBS" below, then restart.' })
+    [void]$rows.Add(@{ Name = 'Memory Integrity (HVCI)'; Ok = $hvci; Detail = $(if ($hvci) { 'running' } else { 'not running' }); Fix = 'Switch on "Memory Integrity (HVCI) and VBS" below, then restart. A driver that is not compatible can block it: Windows Security > Core isolation lists it.' })
+    [void]$rows.Add(@{ Name = 'IOMMU / DMA protection'; Ok = $dma; Detail = $(if ($dma) { 'available to Windows' } else { 'not reported' }); Fix = 'BIOS/UEFI setting: IOMMU (AMD) or VT-d (Intel), and Kernel DMA Protection if listed.' })
+    $ts = $false
+    try { $ts = [bool]((Invoke-Native 'bcdedit.exe' @('/enum', '{current}')).Out -match '(?im)^\s*testsigning\s+Yes') } catch { }
+    [void]$rows.Add(@{ Name = 'Test-signing mode off'; Ok = (-not $ts); Detail = $(if ($ts) { 'ON (anti-cheats refuse this)' } else { 'off' }); Fix = 'Run in an administrator prompt: bcdedit /set testsigning off, then restart.' })
+    $bl = Get-RegValue 'HKLM\SYSTEM\CurrentControlSet\Control\CI\Config' 'VulnerableDriverBlocklistEnable'
+    $blOk = ((-not $bl) -or ([int]$bl.Data -ne 0))
+    [void]$rows.Add(@{ Name = 'Vulnerable-driver blocklist'; Ok = $blOk; Detail = $(if ($bl) { 'set to ' + $bl.Data } else { 'Windows default' }); Fix = 'Switch on "Microsoft vulnerable-driver blocklist" below.' })
+    foreach ($pair in @(@('vgc', 'Riot Vanguard service (vgc)'), @('FACEIT', 'FACEIT anti-cheat service'))) {
+        $sv = Get-Service -Name $pair[0] -ErrorAction SilentlyContinue
+        [void]$rows.Add(@{ Name = $pair[1]; Info = $true; Ok = $true; Detail = $(if ($sv) { [string]$sv.Status } else { 'not installed' }); Fix = '' })
+    }
+    return @($rows)
+}
+function Show-AntiCheatRows($Rows) {
+    foreach ($r in @($Rows)) {
+        $label = ([string]$r['Name']).PadRight(38)
+        if ($r['Info']) { Write-Host ('   [i]   ' + $label + [string]$r['Detail']) -ForegroundColor DarkGray; continue }
+        if ($r['Ok']) { Write-Host ('   [OK]  ' + $label + [string]$r['Detail']) -ForegroundColor Green }
+        else {
+            Write-Host ('   [NO]  ' + $label + [string]$r['Detail']) -ForegroundColor Red
+            Write-Host ('           -> ' + [string]$r['Fix']) -ForegroundColor DarkYellow
+        }
+    }
+}
+function Get-AntiCheatLines($Rows) {
+    $out = @()
+    foreach ($r in @($Rows)) {
+        $tag = if ($r['Info']) { '[i]  ' } elseif ($r['Ok']) { '[OK] ' } else { '[NO] ' }
+        $out += ('  ' + $tag + ([string]$r['Name']).PadRight(38) + [string]$r['Detail'] + $(if ((-not $r['Info']) -and (-not $r['Ok'])) { '   -> ' + [string]$r['Fix'] } else { '' }))
+    }
+    return @($out)
 }

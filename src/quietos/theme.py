@@ -48,6 +48,55 @@ DESKTOP_ICON_OPS = [
     for guid, flag in DESKTOP_ICONS.items()
 ]
 
+
+# --- 1.0.1: the "Storm" accent colour --------------------------------------------------------------------------------
+# On Windows 11 the taskbar can stay white when the accent colour is the default blue, even with dark mode on. Picking the
+# dark preset "Storm" (#4C4A48, Personalization > Colors) fixes it. This writes what Windows writes when you pick it.
+STORM = (0x4C, 0x4A, 0x48)                      # R, G, B of the preset named "Storm"
+
+
+def _abgr(rgb, a=0xFF):
+    r, g, b = rgb
+    return (a << 24) | (b << 16) | (g << 8) | r
+
+
+def _argb(rgb, a):
+    r, g, b = rgb
+    return (a << 24) | (r << 16) | (g << 8) | b
+
+
+def _lighter(rgb, k):
+    return tuple(round(c + (255 - c) * k) for c in rgb)
+
+
+def _darker(rgb, k):
+    return tuple(round(c * k) for c in rgb)
+
+
+def _palette_hex(accent):
+    """Eight swatches as Windows stores them: three lighter, the accent, three darker, one complement (R,G,B,0 each)."""
+    colours = [_lighter(accent, 0.65), _lighter(accent, 0.45), _lighter(accent, 0.22), accent,
+               _darker(accent, 0.75), _darker(accent, 0.55), _darker(accent, 0.35), (0x7A, 0x75, 0x74)]
+    return "".join("%02X%02X%02X00" % c for c in colours)
+
+
+STORM_PALETTE_HEX = _palette_hex(STORM)         # 32 bytes
+STORM_ABGR = _abgr(STORM)
+STORM_START_ABGR = _abgr(_darker(STORM, 0.75))
+STORM_ARGB = _argb(STORM, 0xC4)
+
+ACCENT_OPS = [
+    {"t": "reg", "path": EXPLORER_ACCENT, "name": "AccentColorMenu", "type": "REG_DWORD", "data": STORM_ABGR},
+    {"t": "reg", "path": EXPLORER_ACCENT, "name": "StartColorMenu", "type": "REG_DWORD", "data": STORM_START_ABGR},
+    {"t": "reg", "path": EXPLORER_ACCENT, "name": "AccentPalette", "type": "REG_BINARY", "data": STORM_PALETTE_HEX},
+    {"t": "reg", "path": DWM, "name": "AccentColor", "type": "REG_DWORD", "data": STORM_ABGR},
+    {"t": "reg", "path": DWM, "name": "ColorizationColor", "type": "REG_DWORD", "data": STORM_ARGB},
+    {"t": "reg", "path": DWM, "name": "ColorizationAfterglow", "type": "REG_DWORD", "data": STORM_ARGB},
+    {"t": "reg", "path": r"HKCU\Control Panel\Desktop", "name": "AutoColorization", "type": "REG_DWORD", "data": 0},
+    # tell Windows and Explorer to re-read the colours now (no restart needed)
+    {"t": "ps", "apply": "Send-ColorRefresh"},
+]
+
 THEME_TEMPLATE = """[Theme]
 DisplayName=quietOS
 ThemeId={{8E1B3F7A-71E7-4A00-8000-717E70000003}}
@@ -70,7 +119,13 @@ MTSM=RJSPBS
 
 
 def _windir():
-    return Path(os.environ.get("QUIETOS_WINDIR") or os.environ.get("SystemRoot", r"C:\Windows"))
+    env = os.environ.get("QUIETOS_WINDIR")
+    if env:
+        return Path(env)
+    if os.name != "nt":                      # tests on Linux: never create a relative "C:\\Windows" folder
+        import tempfile
+        return Path(tempfile.gettempdir()) / "quietos-fake-windows"
+    return Path(os.environ.get("SystemRoot", r"C:\Windows"))
 
 
 def wallpaper_dest():

@@ -2,6 +2,7 @@
 Operations. Every operation type has an apply(op, ctx) -> snapshot and a revert(op, snap, ctx).
 The snapshot is a small JSON-able dict with whatever is needed to put things back.
 """
+import fnmatch
 import re
 
 from . import paths
@@ -209,6 +210,55 @@ def task_revert(op, snap, ctx):
         return
     tp, tn = _task_split(op["path"])
     _run_ps_retry_ti(ctx, f"Enable-ScheduledTask -TaskPath {_q(tp)} -TaskName {_q(tn)} | Out-Null")
+
+
+# ----------------------------------------------------------------------- services and tasks matched by name pattern
+# (versioned updater names such as GoogleUpdaterService147.0.7690.0, vendor helpers like Nahimic*)
+def _name_like(name, patterns):
+    return any(fnmatch.fnmatchcase(name.lower(), str(p).lower()) for p in patterns)
+
+
+def svcmatch_apply(op, ctx):
+    changed = {}
+    target = int(op["start"])
+    for name in ctx.system.reg_subkeys(r"HKLM\SYSTEM\CurrentControlSet\Services"):
+        if not _name_like(name, op["patterns"]):
+            continue
+        path = SVC_KEY % name
+        cur = ctx.system.reg_read(path, "Start")
+        if cur is None or cur[1] == target:
+            continue
+        _reg_write(ctx, path, "Start", "REG_DWORD", target)
+        changed[name] = cur[1]
+        if target == 4:
+            ctx.system.run(["sc.exe", "stop", name], timeout=30)
+    return {"changed": changed}
+
+
+def svcmatch_revert(op, snap, ctx):
+    for name, orig in snap.get("changed", {}).items():
+        _reg_write(ctx, SVC_KEY % name, "Start", "REG_DWORD", orig)
+
+
+def taskmatch_apply(op, ctx):
+    pats = "@(" + ",".join(_q(p) for p in op["patterns"]) + ")"
+    script = (f"$pats = {pats}\n"
+              "foreach ($t in @(Get-ScheduledTask -ErrorAction SilentlyContinue)) {\n"
+              "  foreach ($x in $pats) { if ($t.TaskName -like $x) {\n"
+              "    if ($t.State.ToString() -ne 'Disabled') {\n"
+              "      Disable-ScheduledTask -TaskPath $t.TaskPath -TaskName $t.TaskName | Out-Null\n"
+              "      Write-Output ('DISABLED:' + $t.TaskPath + $t.TaskName) }\n"
+              "    break } } }")
+    rc, out = _run_ps_retry_ti(ctx, script)
+    if rc != 0:
+        raise OpError(f"scheduled tasks {op['patterns']}: {out[-200:]}")
+    return {"disabled": [ln[len("DISABLED:"):].strip() for ln in out.splitlines() if ln.startswith("DISABLED:")]}
+
+
+def taskmatch_revert(op, snap, ctx):
+    for full in snap.get("disabled", []):
+        tp, tn = _task_split(full)
+        _run_ps_retry_ti(ctx, f"Enable-ScheduledTask -TaskPath {_q(tp)} -TaskName {_q(tn)} | Out-Null")
 
 
 # ----------------------------------------------------------------------- apps
@@ -426,6 +476,8 @@ OPS = {
     "regfix": (regfix_apply, regfix_revert),
     "svc": (svc_apply, svc_revert),
     "task": (task_apply, task_revert),
+    "svcmatch": (svcmatch_apply, svcmatch_revert),
+    "taskmatch": (taskmatch_apply, taskmatch_revert),
     "appx": (appx_apply, appx_revert),
     "copilot_desktop": (copilot_desktop_apply, copilot_desktop_revert),
     "ps": (ps_apply, ps_revert),

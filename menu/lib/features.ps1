@@ -64,7 +64,8 @@ function Set-QuietPlan([string]$Plan, [bool]$Laptop) {
         if (-not $made) { throw 'could not create the power plan' }
     }
     [void](Invoke-Native 'powercfg.exe' @('/changename', $guid, $name, $desc))
-    $rows = if ($Plan -eq 'quiet') { $script:QuietAc } else { $script:UltraAc }
+    $rows = $script:UltraAc
+    if ($Plan -eq 'quiet') { $rows = $script:QuietAc }
     foreach ($row in $rows) { [void](Invoke-Native 'powercfg.exe' @('/setacvalueindex', $guid, [string]$row[0], [string]$row[1], [string]$row[2])) }
     $r = Invoke-Native 'powercfg.exe' @('/setactive', $guid)
     if ($r.Code -ne 0) { throw ('powercfg /setactive failed: ' + $r.Out) }
@@ -109,20 +110,36 @@ MTSM=RJSPBS
 
 function Get-WinDir { if ($env:QUIETOS_WINDIR) { return $env:QUIETOS_WINDIR } return $env:SystemRoot }
 
-function Update-Desktop([string]$Wallpaper) {
-    if ($env:QUIETOS_NO_REFRESH) { return }
-    try {
-        if (-not ('QuietOS.Native' -as [type])) {
-            Add-Type -Namespace QuietOS -Name Native -MemberDefinition @'
+function Initialize-NativeType {
+    if ('QuietOS.Native' -as [type]) { return }
+    Add-Type -Namespace QuietOS -Name Native -MemberDefinition @'
 [System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode, SetLastError = true)]
 public static extern bool SystemParametersInfo(int uAction, int uParam, string lpvParam, int fuWinIni);
 [System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode, SetLastError = true)]
 public static extern System.IntPtr SendMessageTimeout(System.IntPtr hWnd, uint Msg, System.UIntPtr wParam, string lParam, uint fuFlags, uint uTimeout, out System.UIntPtr lpdwResult);
 '@
-        }
+}
+
+function Update-Desktop([string]$Wallpaper) {
+    if ($env:QUIETOS_NO_REFRESH) { return }
+    try {
+        Initialize-NativeType
         [void][QuietOS.Native]::SystemParametersInfo(20, 0, $Wallpaper, 3)
         $res = [UIntPtr]::Zero
         [void][QuietOS.Native]::SendMessageTimeout([IntPtr]0xFFFF, 26, [UIntPtr]::Zero, 'ImmersiveColorSet', 2, 5000, [ref]$res)
+    }
+    catch { }
+}
+
+# Tell Windows and Explorer that the colours changed (the accent colour was written to the registry), so the taskbar redraws now.
+function Send-ColorRefresh {
+    if ($env:QUIETOS_NO_REFRESH) { return }
+    try {
+        Initialize-NativeType
+        $res = [UIntPtr]::Zero
+        foreach ($topic in @('ImmersiveColorSet', 'WindowsThemeElement')) {
+            [void][QuietOS.Native]::SendMessageTimeout([IntPtr]0xFFFF, 26, [UIntPtr]::Zero, $topic, 2, 5000, [ref]$res)
+        }
     }
     catch { }
 }
@@ -304,7 +321,8 @@ function Op-PackageApply($op) {
     return @{ cabs = @($op['cabs']) }
 }
 function Op-PackageRevert($op, $snap) {
-    $names = if ($snap['cabs']) { @($snap['cabs']) } else { @($op['cabs']) }
+    $names = @($op['cabs'])
+    if ($snap['cabs']) { $names = @($snap['cabs']) }
     $r = Uninstall-QuietPackages $names
     if ($r.Code -ne 0) { throw ('package uninstall failed: ' + $r.Out) }
 }
@@ -320,6 +338,9 @@ $script:DefExtraOps = @(
     , @{ t = 'reg'; path = 'HKLM\SOFTWARE\Policies\Microsoft\Windows Defender Security Center\Family options'; name = 'UILockdown'; type = 'REG_DWORD'; data = 1 }
     , @{ t = 'reg'; path = 'HKLM\SOFTWARE\Policies\Microsoft\Windows Defender Security Center\Device performance and health'; name = 'UILockdown'; type = 'REG_DWORD'; data = 1 }
     , @{ t = 'reg'; path = 'HKLM\SOFTWARE\Policies\Microsoft\Windows Defender Security Center\Account protection'; name = 'UILockdown'; type = 'REG_DWORD'; data = 1 }
+    , @{ t = 'svc'; name = 'SecurityHealthService'; start = 4 }
+    , @{ t = 'reg'; path = 'HKLM\SOFTWARE\Policies\Microsoft\Windows\System'; name = 'EnableSmartScreen'; type = 'REG_DWORD'; data = 0 }
+    , @{ t = 'reg'; path = 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer'; name = 'SmartScreenEnabled'; type = 'REG_SZ'; data = 'Off' }
 )
 $script:DefPolicyOps = @(
     , @{ t = 'reg'; path = 'HKLM\SOFTWARE\Policies\Microsoft\Windows Defender'; name = 'DisableAntiSpyware'; type = 'REG_DWORD'; data = 1 }
@@ -329,6 +350,18 @@ $script:DefPolicyOps = @(
     , @{ t = 'svc'; name = 'WdNisDrv'; start = 4 }
     , @{ t = 'svc'; name = 'WdNisSvc'; start = 4 }
     , @{ t = 'svc'; name = 'Sense'; start = 4 }
+    , @{ t = 'svc'; name = 'MDCoreSvc'; start = 4 }
+    , @{ t = 'svc'; name = 'WdBoot'; start = 4 }
+    , @{ t = 'svc'; name = 'SgrmBroker'; start = 4 }
+    , @{ t = 'svc'; name = 'webthreatdefsvc'; start = 4 }
+    , @{ t = 'svc'; name = 'webthreatdefusersvc'; start = 4 }
+    , @{ t = 'reg'; path = 'HKLM\SOFTWARE\Policies\Microsoft\Windows Defender'; name = 'DisableRoutinelyTakingAction'; type = 'REG_DWORD'; data = 1 }
+    , @{ t = 'reg'; path = 'HKLM\SOFTWARE\Policies\Microsoft\Windows Defender\Real-Time Protection'; name = 'DisableBehaviorMonitoring'; type = 'REG_DWORD'; data = 1 }
+    , @{ t = 'reg'; path = 'HKLM\SOFTWARE\Policies\Microsoft\Windows Defender\Real-Time Protection'; name = 'DisableOnAccessProtection'; type = 'REG_DWORD'; data = 1 }
+    , @{ t = 'reg'; path = 'HKLM\SOFTWARE\Policies\Microsoft\Windows Defender\Real-Time Protection'; name = 'DisableIOAVProtection'; type = 'REG_DWORD'; data = 1 }
+    , @{ t = 'reg'; path = 'HKLM\SOFTWARE\Policies\Microsoft\Windows Defender\Real-Time Protection'; name = 'DisableScanOnRealtimeEnable'; type = 'REG_DWORD'; data = 1 }
+    , @{ t = 'reg'; path = 'HKLM\SOFTWARE\Policies\Microsoft\Windows Defender\Spynet'; name = 'SpynetReporting'; type = 'REG_DWORD'; data = 0 }
+    , @{ t = 'reg'; path = 'HKLM\SOFTWARE\Policies\Microsoft\Windows Defender\Spynet'; name = 'SubmitSamplesConsent'; type = 'REG_DWORD'; data = 2 }
 )
 
 function Test-TamperOn {
@@ -353,12 +386,75 @@ function Undo-OpList($OpList, $Snaps) {
     }
 }
 
+# ---- Defender, 0.9/1.0: find every Defender service by name AND by where its program lives (so new components such as the
+#      Core Service, AI Platform or Session Helper are caught whatever they are called), verify each change by reading it
+#      back, and repair it on a re-run if Windows or an update put it back.
+function Get-DefenderServiceNames {
+    $names = New-Object 'System.Collections.Generic.HashSet[string]' -ArgumentList ([StringComparer]::OrdinalIgnoreCase)
+    foreach ($n in @('WinDefend', 'WdNisSvc', 'WdFilter', 'WdNisDrv', 'WdBoot', 'Sense', 'MdCoreSvc', 'MDDlpSvc', 'SgrmBroker', 'webthreatdefsvc', 'webthreatdefusersvc', 'SecurityHealthService')) { [void]$names.Add($n) }
+    foreach ($sub in (Get-RegSubKeys $script:ServicesRoot)) {
+        $img = Get-RegValue ($script:ServicesRoot + '\' + $sub) 'ImagePath'
+        if ($img -and ([string]$img.Data -match '(?i)\\Windows Defender( Advanced Threat Protection)?\\|\\drivers\\wd\\')) { [void]$names.Add($sub) }
+    }
+    return @($names)
+}
+function Get-DefenderLeftovers {
+    $out = @()
+    foreach ($n in (Get-DefenderServiceNames)) {
+        $cur = Get-RegValue ($script:ServicesRoot + '\' + $n) 'Start'
+        if ($cur -and ([int]$cur.Data -ne 4)) { $out += ($n + ' (start type ' + $cur.Data + ')') }
+    }
+    return @($out)
+}
+function Test-SafeMode { return [bool]$env:SAFEBOOT_OPTION }
+
+# Windows protects the core Defender services (WinDefend, WdFilter, WdNisSvc ...) in a normal boot; the registry write is
+# refused even for TrustedInstaller. Try the registry, then the Service Control Manager, and read the result back.
+function Set-ServiceStartHard([string]$Name, [int]$Start) {
+    $p = $script:ServicesRoot + '\' + $Name
+    try { Set-RegValueDirect $p 'Start' 'REG_DWORD' $Start } catch { }
+    $back = Get-RegValue $p 'Start'
+    if ($back -and ([int]$back.Data -eq $Start)) { return $true }
+    $word = 'disabled'
+    switch ($Start) { 0 { $word = 'boot' } 1 { $word = 'system' } 2 { $word = 'auto' } 3 { $word = 'demand' } }
+    [void](Invoke-Native 'sc.exe' @('config', $Name, 'start=', $word))
+    $back = Get-RegValue $p 'Start'
+    return [bool]($back -and ([int]$back.Data -eq $Start))
+}
+
+function Disable-DefenderServices {
+    $changed = @{}
+    $failed = @()
+    foreach ($n in (Get-DefenderServiceNames)) {
+        $p = $script:ServicesRoot + '\' + $n
+        $cur = Get-RegValue $p 'Start'
+        if (($null -eq $cur) -or ([int]$cur.Data -eq 4)) { continue }
+        if (Set-ServiceStartHard $n 4) {
+            $changed[$n] = [int]$cur.Data
+            Write-Log ('    ' + $n + ': start type ' + $cur.Data + ' -> 4 (disabled)') 'dim'
+        }
+        else { $failed += ($n + ': Windows refused (start type stays ' + $cur.Data + ')') }
+        [void](Invoke-Native 'sc.exe' @('stop', $n))
+    }
+    return @{ Changed = $changed; Failed = $failed }
+}
+
+function Test-BitLockerOn {
+    try { return [bool]((Invoke-Native 'manage-bde.exe' @('-status', 'C:')).Out -match 'Protection On') } catch { return $false }
+}
+function Set-SafeBoot([bool]$On) {
+    if ($On) { $r = Invoke-Native 'bcdedit.exe' @('/set', '{current}', 'safeboot', 'minimal') }
+    else { $r = Invoke-Native 'bcdedit.exe' @('/deletevalue', '{current}', 'safeboot') }
+    return ($r.Code -eq 0)
+}
+
 function Remove-Defender {
-    if (Test-TamperOn) {
+    $safe = Test-SafeMode
+    if ((Test-TamperOn) -and (-not $safe)) {
         return @{ Ok = $false; Msg = 'Tamper Protection is on. Open Windows Security > Virus & threat protection > Manage settings, turn Tamper Protection (and real-time protection) off, then try again.' }
     }
     $method = Get-DefenderMethod
-    Write-Log ('  Defender removal method: ' + $method) 'dim'
+    Write-Log ('  Defender removal method: ' + $method + $(if ($safe) { ' (Safe Mode)' } else { '' })) 'dim'
     $mainSnaps = @()
     if ($method -eq 'package') {
         $r = Install-QuietPackages @($script:DefPkg)
@@ -366,11 +462,52 @@ function Remove-Defender {
     }
     else { $mainSnaps = Invoke-OpList $script:DefPolicyOps }
     $extraSnaps = Invoke-OpList $script:DefExtraOps
-    $script:State['snapshots']['defender'] = @{ main = @($mainSnaps); extra = @($extraSnaps) }
-    $script:State['defender'] = @{ state = 'removed'; method = $method; pending_restart = $true; ts = (Get-UnixTime) }
-    Add-Event 'defender removed' @{ method = $method }
+    $dis = Disable-DefenderServices
+    # keep the snapshot taken on the first attempt (it holds the real original values); only add what is new
+    $old = $script:State['snapshots']['defender']
+    if ($old) {
+        $dyn = @{}
+        if ($old['dyn']) { foreach ($k in @($old['dyn'].Keys)) { $dyn[$k] = $old['dyn'][$k] } }
+        foreach ($k in @($dis['Changed'].Keys)) { if (-not $dyn.ContainsKey($k)) { $dyn[$k] = $dis['Changed'][$k] } }
+        $old['dyn'] = $dyn
+    }
+    else { $script:State['snapshots']['defender'] = @{ main = @($mainSnaps); extra = @($extraSnaps); dyn = $dis['Changed'] } }
+    $core = Get-RegValue ($script:ServicesRoot + '\WinDefend') 'Start'
+    $coreOk = ($null -eq $core) -or ([int]$core.Data -eq 4)
+    if (($method -eq 'package') -or $coreOk) {
+        # package method: the component package removes Defender at the next restart; the services may still exist until then
+        $script:State['defender'] = @{ state = 'removed'; method = $method; pending_restart = $true; ts = (Get-UnixTime); needs_safemode = $false }
+        Add-Event 'defender removed' @{ method = $method; failed = @($dis['Failed']).Count }
+        Save-State
+        $msg = 'Defender removal staged. Restart to finish.'
+        if (@($dis['Failed']).Count -gt 0) { $msg += ' (' + @($dis['Failed']).Count + ' component(s) could not be changed now; the restart or Safe Mode finishes them.)' }
+        return @{ Ok = $true; Msg = $msg }
+    }
+    # policy method and Windows refused the core service: do NOT claim it is removed
+    $script:State['defender'] = @{ state = 'present'; method = $null; pending_restart = $false; ts = (Get-UnixTime); needs_safemode = $true }
+    Add-Event 'defender needs safe mode' @{ failed = @($dis['Failed']).Count }
     Save-State
-    return @{ Ok = $true; Msg = 'Defender removal staged. Restart to finish.' }
+    return @{ Ok = $false; Msg = ('Windows protects the core Defender services in normal mode and refused the change (WinDefend stays at start type ' + $core.Data + '). The other Defender settings were applied. To finish: restart into Safe Mode, open quietOS Menu, press D, and choose "Finish Defender removal" (about two minutes).') }
+}
+
+# a re-run when Defender is recorded as removed: put back anything that drifted (Windows update, repair, first boot after a failed write)
+function Repair-Defender {
+    $left = @(Get-DefenderLeftovers)
+    if ($left.Count -eq 0) { return }
+    if (Test-TamperOn) { Write-Log ('Defender is recorded as removed but ' + $left.Count + ' service(s) are active again and Tamper Protection is on. Turn it off and run quietOS again.') 'warn'; return }
+    Write-Log ('Defender is recorded as removed, but these services are not disabled: ' + ($left -join ', ') + '. Repairing.') 'warn'
+    if ((Get-DefenderMethod) -ne 'package') { [void](Invoke-OpList $script:DefPolicyOps) }
+    [void](Invoke-OpList $script:DefExtraOps)
+    $dis = Disable-DefenderServices
+    $snap = $script:State['snapshots']['defender']
+    if ($snap) {
+        if (-not $snap['dyn']) { $snap['dyn'] = @{} }
+        foreach ($k in @($dis['Changed'].Keys)) { if (-not $snap['dyn'].ContainsKey($k)) { $snap['dyn'][$k] = $dis['Changed'][$k] } }
+    }
+    foreach ($f in @($dis['Failed'])) { Write-Log ('    still not changed: ' + $f) 'warn' }
+    $script:State['defender']['pending_restart'] = $true
+    $script:State['defender']['ts'] = (Get-UnixTime)
+    Save-State
 }
 
 function Restore-Defender {
@@ -384,6 +521,12 @@ function Restore-Defender {
     elseif ($snap) { Undo-OpList $script:DefPolicyOps $snap['main'] }
     if ($snap -and $snap['extra']) { Undo-OpList $script:DefExtraOps $snap['extra'] }
     else { Set-RegValueDirect $script:RunKey 'SecurityHealth' 'REG_EXPAND_SZ' '%windir%\system32\SecurityHealthSystray.exe' }
+    if ($snap -and $snap['dyn']) {
+        foreach ($n in @($snap['dyn'].Keys)) {
+            try { Set-RegValueSafe ($script:ServicesRoot + '\' + $n) 'Start' 'REG_DWORD' ([int]$snap['dyn'][$n]) }
+            catch { Write-Log ('    warning: could not restore service ' + $n + ': ' + $_.Exception.Message) 'warn' }
+        }
+    }
     $script:State['snapshots'].Remove('defender')
     $script:State['defender'] = @{ state = 'present'; method = $null; pending_restart = $true; ts = (Get-UnixTime) }
     Add-Event 'defender restored'

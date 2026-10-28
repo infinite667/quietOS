@@ -250,7 +250,7 @@ def yml(flavor="python"):
             y.append(run_action(f"apply-mode {mode} system", option=name, weight=90, runas=False, halt=False,
                                 comment="no runas: AME runs this as TrustedInstaller, so protected settings can be written directly"))
             y.append(status(f"Applying {mode} mode: your user settings", option=name))
-            y.append(run_action(f"apply-mode {mode} user", option=name, weight=10, halt=True))
+            y.append(run_action(f"apply-mode {mode} user", option=name, weight=10, halt=False))
         else:
             y.append(status(f"Applying {mode} mode (this takes a while)", option=name))
             y.append(run_action(MODE_COMMANDS[name], option=name, weight=100))

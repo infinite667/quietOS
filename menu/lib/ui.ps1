@@ -50,6 +50,16 @@ function Switch-DraftTweak([string]$Id) {
     $inMode = Test-InMode $script:ById[$Id] $d['mode']
     $inc = @($d['include']); $exc = @($d['exclude'])
     $wanted = (Get-DraftWanted).Contains($Id)
+    if (-not $wanted) {
+        # the user's last choice wins: switch off any active tweak that conflicts with this one
+        foreach ($other in $script:Tweaks) {
+            $oid = [string]$other['id']
+            if (($oid -ne $Id) -and ((Get-List $other['conflicts']) -contains $Id) -and (Get-DraftWanted).Contains($oid)) {
+                $inc = @($inc | Where-Object { $_ -ne $oid })
+                if (Test-InMode $other $d['mode']) { $exc = @($exc + $oid | Select-Object -Unique) }
+            }
+        }
+    }
     if ($wanted) { $inc = @($inc | Where-Object { $_ -ne $Id }); if ($inMode) { $exc = @($exc + $Id | Select-Object -Unique) } }
     else { $exc = @($exc | Where-Object { $_ -ne $Id }); if (-not $inMode) { $inc = @($inc + $Id | Select-Object -Unique) } }
     $d['include'] = @($inc); $d['exclude'] = @($exc)
@@ -87,6 +97,8 @@ function Show-Banner {
     $mode = if ($script:State['mode']) { [string]$script:State['mode'] } else { 'not applied yet' }
     Write-Host ('  ' + $hw['os'] + '  build ' + $hw['build'] + '   |   applied mode: ' + $mode + '   |   Defender: ' + $d['state'] + '   |   Updates: ' + $u['state']) -ForegroundColor Gray
     Write-Host $line -ForegroundColor DarkGray
+    if (Test-SafeMode) { Write-Host '  SAFE MODE: press D to finish the Defender removal, then choose 3 there to leave Safe Mode.' -ForegroundColor Green }
+    elseif ($script:State['defender']['needs_safemode']) { Write-Host '  Defender: Windows refused the core change in normal mode. Press D to finish it in Safe Mode.' -ForegroundColor Yellow }
 }
 function Show-Pending {
     $c = Get-DraftChanges
@@ -136,7 +148,7 @@ function Show-Main {
     }
     Write-Host ''
     Write-Host '  OTHER   ' -NoNewline -ForegroundColor Cyan
-    Write-Host 'R restore    V verify    A app audit    F modern audit    H hardware    P preview    S save/apply    Q quit' -ForegroundColor White
+    Write-Host 'R restore    V verify    D Defender    A app audit    F modern audit    H hardware    P preview    S save/apply    Q quit' -ForegroundColor White
     Show-Pending
 }
 
@@ -144,10 +156,18 @@ function Show-Category([string]$Cat) {
     $items = @($script:Tweaks | Where-Object { [string]$_['category'] -eq $Cat })
     $page = 0
     $pages = [int][math]::Ceiling($items.Count / [double]$script:PageSize)
+    $acRows = $null
     while ($true) {
         Show-Banner
         Write-Host ''
         Write-Host ('  ' + $Cat.ToUpper() + '   (page ' + ($page + 1) + ' of ' + $pages + ')   [X] on   * = unsaved change') -ForegroundColor Cyan
+        if ($Cat -eq 'Anti-cheat') {
+            if ($null -eq $acRows) { Write-Host '  Checking this PC...' -ForegroundColor DarkGray; $acRows = @(Get-AntiCheatStatus) }
+            Write-Host '  WHAT THE ANTI-CHEATS CHECK   (read only; BIOS items cannot be changed from Windows)' -ForegroundColor White
+            Show-AntiCheatRows $acRows
+            Write-Host '  Riot Vanguard Pre-Check: Windows 11 25H2+, Secure Boot, TPM 2.0, IOMMU, VBS, HVCI.   FACEIT: Windows 11, Secure Boot, TPM 2.0, IOMMU, VBS.' -ForegroundColor DarkGray
+            Write-Host '  The switches below turn on what Windows can change. While on, they replace the default VBS-off / mitigations-off tweaks.' -ForegroundColor Yellow
+        }
         if ($Cat -eq 'Experimental') { Write-Host '  Extreme defaults these ON; in Optimized/Gaming they are optional. App removals require reinstall for undo.' -ForegroundColor Yellow }
         $wanted = Get-DraftWanted
         $start = $page * $script:PageSize
@@ -165,6 +185,7 @@ function Show-Category([string]$Cat) {
         }
         Write-Host ''
         Write-Host '  Type a number to switch it on or off.   N next page   P previous page   B back   S save and apply   I info on an item (I 3)' -ForegroundColor DarkGray
+        if ($Cat -eq 'Anti-cheat') { Write-Host '  A switch all anti-cheat settings on   R re-check this PC' -ForegroundColor DarkGray }
         Show-Pending
         $c = Read-Choice
         if ($c -match '^\d+$') {
@@ -184,6 +205,8 @@ function Show-Category([string]$Cat) {
         }
         else {
             switch ($c.ToUpper()) {
+                'A' { if ($Cat -eq 'Anti-cheat') { foreach ($it in $items) { $x = [string]$it['id']; if (-not (Get-DraftWanted).Contains($x)) { Switch-DraftTweak $x } } } }
+                'R' { if ($Cat -eq 'Anti-cheat') { $acRows = $null } }
                 'N' { if ($page -lt ($pages - 1)) { $page++ } }
                 'P' { if ($page -gt 0) { $page-- } }
                 'B' { return }
@@ -337,6 +360,60 @@ function Show-Verify {
     else { Wait-Enter }
 }
 
+function Show-Defender {
+    while ($true) {
+        Show-Banner
+        $d = $script:State['defender']
+        Write-Host ''
+        Write-Host '  WINDOWS DEFENDER' -ForegroundColor Cyan
+        Write-Host ('   Recorded state: ' + $d['state'] + '     Tamper Protection on: ' + (Test-TamperOn) + '     In Safe Mode now: ' + (Test-SafeMode))
+        $left = @(Get-DefenderLeftovers)
+        if ($left.Count -eq 0) { Write-Host '   Every Defender service is disabled.' -ForegroundColor Green }
+        else { foreach ($l in $left) { Write-Host ('   still active: ' + $l) -ForegroundColor Red } }
+        Write-Host ''
+        Write-Host '   Windows protects the core Defender services (WinDefend, WdFilter, ...) while it runs normally: even an' -ForegroundColor Gray
+        Write-Host '   administrator or TrustedInstaller is refused. In Safe Mode that protection is not loaded, so the change works.' -ForegroundColor Gray
+        Write-Host '   You only need this once. On Windows 11 build 26100 and newer the component package usually does it at the restart.' -ForegroundColor Gray
+        if ($d['needs_safemode']) { Write-Host '   quietOS tried and Windows refused. Use the steps below.' -ForegroundColor Yellow }
+        if (Test-SafeMode) { Write-Host '   YOU ARE IN SAFE MODE: choose 2 now, then 3 to leave Safe Mode.' -ForegroundColor Green }
+        Write-Host ''
+        Write-Host '   1  Restart into Safe Mode now' -ForegroundColor White
+        Write-Host '   2  Finish Defender removal   (run this IN Safe Mode)' -ForegroundColor White
+        Write-Host '   3  Leave Safe Mode and restart normally' -ForegroundColor White
+        Write-Host '   B  back' -ForegroundColor White
+        switch ((Read-Choice).ToUpper()) {
+            'B' { return }
+            '1' {
+                Write-Host ''
+                if (Test-BitLockerOn) { Write-Host '  BitLocker is on: Windows may ask for your recovery key after this restart. Have it ready.' -ForegroundColor Yellow }
+                Write-Host '  After the restart sign in, open quietOS Menu, press D, choose 2, then 3.' -ForegroundColor Gray
+                if (Confirm-Yes '  Restart into Safe Mode now?') {
+                    if (Set-SafeBoot $true) { Start-Process 'shutdown.exe' -ArgumentList '/r /t 10'; Write-Host '  Restarting in 10 seconds...' -ForegroundColor Green; Wait-Enter }
+                    else { Write-Host '  Could not set Safe Mode (bcdedit refused).' -ForegroundColor Red; Wait-Enter }
+                }
+            }
+            '2' {
+                Write-Host ''
+                $r = Remove-Defender
+                if ($r.Ok) { Write-Host ('  ' + $r.Msg) -ForegroundColor Green } else { Write-Host ('  ' + $r.Msg) -ForegroundColor Red }
+                if ($r.Ok -and (Test-SafeMode) -and (Confirm-Yes '  Leave Safe Mode and restart now?')) {
+                    if (Set-SafeBoot $false) { Start-Process 'shutdown.exe' -ArgumentList '/r /t 10'; Write-Host '  Restarting in 10 seconds...' -ForegroundColor Green }
+                    else { Write-Host '  Could not leave Safe Mode automatically. Run: bcdedit /deletevalue {current} safeboot' -ForegroundColor Red }
+                }
+                Wait-Enter
+            }
+            '3' {
+                Write-Host ''
+                if (Confirm-Yes '  Leave Safe Mode and restart now?') {
+                    if (Set-SafeBoot $false) { Start-Process 'shutdown.exe' -ArgumentList '/r /t 10'; Write-Host '  Restarting in 10 seconds...' -ForegroundColor Green }
+                    else { Write-Host '  Could not change it. Run: bcdedit /deletevalue {current} safeboot' -ForegroundColor Red }
+                    Wait-Enter
+                }
+            }
+        }
+    }
+}
+
 # ------------------------------------------------------------------ main loop
 function Start-Menu {
     $script:Interactive = $true
@@ -373,6 +450,7 @@ function Start-Menu {
                 'R' { Show-Restore }
                 'H' { Show-Hardware }
                 'V' { Show-Verify }
+                'D' { Show-Defender }
                 'F' { $rep = Save-ModernAudit; Write-Host ''; foreach ($line in @($rep.Lines | Select-Object -First 70)) { Write-Host $line }; Write-Host ('  Full audit: ' + $rep.Path) -ForegroundColor Cyan; Wait-Enter }
                 'A' { $rep = Save-AppxAudit; Write-Host ''; foreach ($line in @($rep.Lines | Select-Object -First 60)) { Write-Host $line }; Write-Host ('  Full audit: ' + $rep.Path) -ForegroundColor Cyan; Wait-Enter }
                 'Q' {

@@ -1,4 +1,4 @@
-# quietOS 0.6.0 tweak list
+# quietOS 1.0.1 tweak list
 
 Generated from the tweak catalogue. Modes include everything from the modes below them.
 
@@ -20,6 +20,14 @@ Generated from the tweak catalogue. Modes include everything from the modes belo
 | Disable Automatic Updates for Apps in Store | optional only | preference | reversible | Atlas: tweaks/qol/disable-store-auto-updates.yml |
 | Disable Spell Checking | optional only | preference | reversible | Atlas: tweaks/qol/disable-spell-checking.yml |
 
+## Anti-cheat
+
+| Tweak | From mode | Evidence | Undo | Source |
+|---|---|---|---|---|
+| Memory Integrity (HVCI) and virtualization-based security ON | optional only | documented | restart | quietOS (candidates informed by a SapphireOS review; written from documented names) |
+| Microsoft vulnerable-driver blocklist ON | optional only | documented | restart | quietOS (candidates informed by a SapphireOS review; written from documented names) |
+| Keep CPU (Spectre / Meltdown) mitigations ON | optional only | documented | restart | quietOS (candidates informed by a SapphireOS review; written from documented names) |
+
 ## Appearance
 
 | Tweak | From mode | Evidence | Undo | Source |
@@ -27,6 +35,11 @@ Generated from the tweak catalogue. Modes include everything from the modes belo
 | quietOS dark theme and wallpaper | normal | preference | reversible | quietOS |
 | Classic right-click menu (Windows 11) | optional only | preference | reversible | quietOS |
 | Turn off transparency effects | optional only | preference | reversible | quietOS |
+| Hide Windows 10 News and interests weather on taskbar | optimized | documented | reversible | Microsoft Learn: Policy CSP Feeds/FeedsEnabled; Microsoft Support News and interests |
+| Hide Windows 11 Widgets weather on taskbar | optimized | documented | reversible | Microsoft Learn: Taskbar policy settings, Allow widgets; Microsoft Support Widgets |
+| Windows 10: clear the Start menu tiles (Productivity, Explore) | optimized | claimed | hard | quietOS (candidates informed by a SapphireOS review; written from documented names) |
+| Start menu: hide 'recently added' and 'most used' lists | optimized | documented | reversible | quietOS (candidates informed by a SapphireOS review; written from documented names) |
+| Windows 11: Start without the Recommended section | optimized | claimed | reversible | quietOS (candidates informed by a SapphireOS review; written from documented names) |
 
 ## Bloatware
 
@@ -50,7 +63,7 @@ Generated from the tweak catalogue. Modes include everything from the modes belo
 
 | Tweak | From mode | Evidence | Undo | Source |
 |---|---|---|---|---|
-| Remove Microsoft Edge | gaming | preference | reinstall | quietOS |
+| Remove Microsoft Edge and Edge Update | gaming | preference | reinstall | quietOS |
 | Remove OneDrive | gaming | preference | reinstall | quietOS |
 | Remove the Recall optional feature | extreme | reasoned | restart | quietOS |
 | Turn off reserved storage (optional) | optional only | documented | reversible | quietOS (candidates informed by a SapphireOS review; written from documented names) |
@@ -63,7 +76,7 @@ Generated from the tweak catalogue. Modes include everything from the modes belo
 | Remove CrossDeviceResume AppX when present (Extreme; experimental) | extreme | reasoned | reinstall | ReviOS 26.10 release notes (feature existence only; package identity unverified) |
 | Disable Windows AI Fabric service (Extreme; experimental) | extreme | reasoned | restart | ReviOS 26.10 release notes and quietOS service inventory |
 | Remove removable Windows FabricAI AppX (Extreme; experimental) | extreme | reasoned | reinstall | ReviOS 26.10 release notes; package identity remains unverified on real Windows |
-| Uninstall Microsoft Copilot desktop MSI (Extreme; guarded) | extreme | reasoned | reinstall | quietOS 0.5.1 Copilot uninstall-entry audit; original guardrail implementation |
+| Remove verified Copilot desktop MSI; report non-MSI (Extreme) | extreme | reasoned | reinstall | quietOS 0.5.1 Copilot uninstall-entry audit; original guardrail implementation |
 
 ## Explorer
 
@@ -101,6 +114,7 @@ Generated from the tweak catalogue. Modes include everything from the modes belo
 | Disable SMB Bandwidth Throttling | gaming | claimed | reversible | Atlas: tweaks/networking/shares/disable-smb-bandwidth-throttling.yml |
 | Decrease Shutdown Time | gaming | claimed | reversible | Atlas: tweaks/qol/startup-shutdown/decrease-shutdown-time.yml |
 | Configure Visual Effects | extreme | claimed | reversible | Atlas: tweaks/qol/visual-effects.yml |
+| Edge: no startup boost and no background mode | optimized | documented | reversible | quietOS |
 | Stop apps running in the background (policy) | gaming | documented | reversible | quietOS (candidates informed by a SapphireOS review; written from documented names) |
 | Turn off automatic maintenance and fault-tolerant heap (Extreme) | extreme | claimed | reversible | quietOS (candidates informed by a SapphireOS review; written from documented names) |
 
@@ -189,7 +203,7 @@ Generated from the tweak catalogue. Modes include everything from the modes belo
 | More telemetry, feedback and background scheduled tasks | gaming | claimed | reversible | quietOS (candidates informed by a SapphireOS review; written from documented names) |
 | More services (Extreme) | extreme | claimed | restart | quietOS (candidates informed by a SapphireOS review; written from documented names) |
 | Disable printing services (Extreme) | extreme | claimed | restart | quietOS (candidates informed by a SapphireOS review; written from documented names) |
-| Disable the file-sharing server (Extreme) | extreme | claimed | restart | quietOS (candidates informed by a SapphireOS review; written from documented names) |
+| Disable the file-sharing server (optional) | optional only | claimed | restart | quietOS (candidates informed by a SapphireOS review; written from documented names) |
 | Disable clipboard history service (Extreme) | extreme | claimed | restart | quietOS (candidates informed by a SapphireOS review; written from documented names) |
 | Disable sensor services on desktops (Extreme) | extreme | claimed | restart | quietOS (candidates informed by a SapphireOS review; written from documented names) |
 | Maintenance, BitLocker, TPM, disk-scan and Defender tasks (Extreme) | extreme | claimed | reversible | quietOS (candidates informed by a SapphireOS review; written from documented names) |
@@ -197,6 +211,9 @@ Generated from the tweak catalogue. Modes include everything from the modes belo
 | Disable VPN, IP helper and proxy auto-detect services (optional) | optional only | claimed | restart | quietOS (candidates informed by a SapphireOS review; written from documented names) |
 | Disable the SMB client (optional) | optional only | claimed | restart | quietOS (candidates informed by a SapphireOS review; written from documented names) |
 | Disable time synchronisation (optional) | optional only | claimed | restart | quietOS (candidates informed by a SapphireOS review; written from documented names) |
+| NVIDIA telemetry container service | gaming | claimed | restart | quietOS (candidates informed by a SapphireOS review; written from documented names) |
+| Browser auto-updaters off (update from inside the browser) | gaming | documented | reversible | quietOS (candidates informed by a SapphireOS review; written from documented names) |
+| PC-maker helper services (Extreme) | extreme | claimed | restart | quietOS (candidates informed by a SapphireOS review; written from documented names) |
 
 ## Taskbar
 
@@ -224,3 +241,4 @@ Generated from the tweak catalogue. Modes include everything from the modes belo
 | Disable Xbox services | optional only | preference | restart | quietOS |
 | Remove Xbox apps | optional only | preference | reinstall | quietOS |
 | Remove Xbox Game Bar and capture overlays | optional only | preference | reinstall | quietOS |
+

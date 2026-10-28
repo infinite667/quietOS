@@ -247,27 +247,121 @@ class ClassicMenuTests(unittest.TestCase):
 
 class ThemeTests(unittest.TestCase):
     ACC = r"HKCU\Software\Microsoft\Windows\DWM"
+    EXP = r"HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Accent"
     PERS = r"HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"
 
-    def test_no_accent_is_forced_and_the_old_one_is_cleaned_up(self):
+    def test_storm_accent_is_written_and_the_taskbar_does_not_use_the_accent(self):
+        from quietos import theme
         eng, sysx, _ = make()
-        sysx.reg_write(self.ACC, "AccentColor", "REG_DWORD", 0xFF0F0D0B)          # what an earlier build wrote
-        sysx.reg_write(self.PERS, "ColorPrevalence", "REG_DWORD", 1)              # the cause of the blue taskbar
+        sysx.reg_write(self.ACC, "AccentColor", "REG_DWORD", 0xFFD77800)          # Windows' default blue
+        sysx.reg_write(self.PERS, "ColorPrevalence", "REG_DWORD", 1)
         eng.apply_mode("normal")
-        self.assertEqual(sysx.reg_read(self.PERS, "ColorPrevalence")[1], 0)
-        self.assertIsNone(sysx.reg_read(self.ACC, "AccentColor"))
+        self.assertEqual(sysx.reg_read(self.PERS, "ColorPrevalence")[1], 0)       # no accent colour on Start and the taskbar
         self.assertEqual(sysx.reg_read(self.PERS, "AppsUseLightTheme")[1], 0)
         self.assertEqual(sysx.reg_read(self.PERS, "SystemUsesLightTheme")[1], 0)
+        self.assertEqual(sysx.reg_read(self.ACC, "AccentColor")[1], theme.STORM_ABGR)
+        self.assertEqual(sysx.reg_read(self.EXP, "AccentColorMenu")[1], theme.STORM_ABGR)
+        self.assertEqual(sysx.reg_read(self.ACC, "ColorizationColor")[1], theme.STORM_ARGB)
+        self.assertEqual(sysx.reg_read(r"HKCU\Control Panel\Desktop", "AutoColorization")[1], 0)
 
-    def test_a_custom_accent_the_user_chose_is_left_alone(self):
-        eng, sysx, _ = make()
-        sysx.reg_write(self.ACC, "AccentColor", "REG_DWORD", 0xFF123456)
-        eng.apply_mode("normal")
-        self.assertEqual(sysx.reg_read(self.ACC, "AccentColor")[1], 0xFF123456)
+    def test_storm_is_the_windows_preset_and_the_palette_is_32_bytes(self):
+        from quietos import theme
+        self.assertEqual(theme.STORM, (0x4C, 0x4A, 0x48))                         # the preset named "Storm", #4C4A48
+        self.assertEqual(len(theme.STORM_PALETTE_HEX), 64)                        # 8 swatches x 4 bytes
+        self.assertEqual(theme.STORM_PALETTE_HEX[24:32], "4C4A4800")              # the accent itself is the 4th swatch
+        self.assertEqual(theme.STORM_ABGR, 0xFF484A4C)                            # AABBGGRR
 
-    def test_undo_brings_the_old_values_back(self):
+    def test_accent_values_come_after_the_theme_is_activated(self):
+        ops = tweaks.BY_ID["theme_dark"]["ops"]
+        kinds = [o["t"] for o in ops]
+        storm = next(i for i, o in enumerate(ops) if o["t"] == "reg" and o.get("name") == "AccentColorMenu")
+        self.assertLess(kinds.index("theme"), storm)
+        self.assertEqual(ops[[o.get("name") for o in ops].index("AccentPalette")]["type"], "REG_BINARY")
+
+    def test_the_old_near_black_accent_from_0_2_1_is_still_cleaned_up(self):
         eng, sysx, _ = make()
         sysx.reg_write(self.ACC, "AccentColor", "REG_DWORD", 0xFF0F0D0B)
         eng.apply_mode("normal")
+        from quietos import theme
+        self.assertEqual(sysx.reg_read(self.ACC, "AccentColor")[1], theme.STORM_ABGR)
+
+    def test_undo_brings_the_previous_accent_back(self):
+        eng, sysx, _ = make()
+        sysx.reg_write(self.ACC, "AccentColor", "REG_DWORD", 0xFF123456)
+        eng.apply_mode("normal")
         eng.revert_all()
-        self.assertEqual(sysx.reg_read(self.ACC, "AccentColor")[1], 0xFF0F0D0B)
+        self.assertEqual(sysx.reg_read(self.ACC, "AccentColor")[1], 0xFF123456)
+
+
+class V10Tests(unittest.TestCase):
+    SVC = r"HKLM\SYSTEM\CurrentControlSet\Services\%s"
+    DG = r"HKLM\SYSTEM\CurrentControlSet\Control\DeviceGuard"
+    MM = r"HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management"
+
+    def _services(self, sysx, names, start=2):
+        for n in names:
+            sysx.reg_write(self.SVC % n, "Start", "REG_DWORD", start)
+
+    def test_browser_updaters_become_start_on_demand_not_disabled(self):
+        eng, sysx, _ = make()
+        self._services(sysx, ["GoogleUpdaterService147.0.7690.0", "GoogleUpdaterInternalService147.0.7690.0",
+                              "gupdate", "gupdatem", "brave", "bravem", "SomethingElse", "BraveElevationService"])
+        eng.apply_mode("gaming")
+        for n in ("GoogleUpdaterService147.0.7690.0", "GoogleUpdaterInternalService147.0.7690.0", "gupdate", "gupdatem", "brave", "bravem"):
+            self.assertEqual(sysx.reg_read(self.SVC % n, "Start")[1], 3, n)        # 3 = manual: in-browser updates still work
+        for n in ("SomethingElse", "BraveElevationService"):
+            self.assertEqual(sysx.reg_read(self.SVC % n, "Start")[1], 2, n)        # nothing else is touched
+        self.assertEqual(sysx.reg_read(r"HKLM\SOFTWARE\Policies\Google\Update", "UpdateDefault")[1], 2)
+        self.assertEqual(sysx.reg_read(r"HKLM\SOFTWARE\Policies\Google\Update", "AutoUpdateCheckPeriodMinutes")[1], 0)
+        self.assertEqual(sysx.reg_read(r"HKLM\SOFTWARE\Policies\Mozilla\Firefox", "AppAutoUpdate")[1], 0)
+
+    def test_browser_updaters_are_restored_on_undo(self):
+        eng, sysx, _ = make()
+        self._services(sysx, ["GoogleUpdaterService9.9", "brave"], start=2)
+        eng.apply_mode("gaming")
+        eng.apply_mode("optimized")
+        self.assertEqual(sysx.reg_read(self.SVC % "brave", "Start")[1], 2)
+        self.assertEqual(sysx.reg_read(self.SVC % "GoogleUpdaterService9.9", "Start")[1], 2)
+
+    def test_browser_updaters_are_not_in_optimized_but_are_in_gaming_and_extreme(self):
+        self.assertNotIn("browser_updaters_manual", tweaks.effective_ids("optimized"))
+        self.assertIn("browser_updaters_manual", tweaks.effective_ids("gaming"))
+        self.assertIn("browser_updaters_manual", tweaks.effective_ids("extreme"))
+
+    def test_vendor_helpers_only_in_extreme(self):
+        self.assertNotIn("svc_vendor_helpers", tweaks.effective_ids("gaming"))
+        self.assertIn("svc_vendor_helpers", tweaks.effective_ids("extreme"))
+        eng, sysx, _ = make()
+        self._services(sysx, ["NahimicService", "A-Volute Nahimic", "RtkAudioUniversalService", "AudioSrv", "LenovoFnAndFunctionKeys"])
+        eng.apply_mode("extreme")
+        for n in ("NahimicService", "A-Volute Nahimic", "RtkAudioUniversalService"):
+            self.assertEqual(sysx.reg_read(self.SVC % n, "Start")[1], 3, n)
+        for n in ("AudioSrv", "LenovoFnAndFunctionKeys"):
+            self.assertEqual(sysx.reg_read(self.SVC % n, "Start")[1], 2, n)       # Windows audio and the Lenovo Fn keys stay
+
+    def test_anticheat_tweaks_are_never_part_of_a_mode(self):
+        ac = {t["id"] for t in tweaks.TWEAKS if t["category"] == "Anti-cheat"}
+        self.assertEqual(ac, {"ac_memory_integrity", "ac_driver_blocklist", "ac_cpu_mitigations"})
+        for m in tweaks.MODES:
+            self.assertTrue(ac.isdisjoint(tweaks.effective_ids(m)), m)
+
+    def test_conflicts_point_at_real_tweaks_and_the_anticheat_one_wins(self):
+        for t in tweaks.TWEAKS:
+            for c in t.get("conflicts", []):
+                self.assertIn(c, tweaks.BY_ID)
+        g = tweaks.effective_ids("gaming")
+        self.assertIn("vbs_off", g)
+        both = tweaks.effective_ids("gaming", {"include": ["ac_memory_integrity", "ac_cpu_mitigations"]})
+        self.assertNotIn("vbs_off", both)
+        self.assertNotIn("mitigations_off", both)
+
+    def test_turning_anticheat_on_undoes_vbs_off_and_turning_it_off_restores_the_default(self):
+        eng, sysx, _ = make()
+        sysx.reg_write(self.DG, "EnableVirtualizationBasedSecurity", "REG_DWORD", 1)      # the Windows default on this PC
+        eng.apply_mode("gaming")
+        self.assertEqual(sysx.reg_read(self.DG, "EnableVirtualizationBasedSecurity")[1], 0)   # default Gaming: VBS off
+        eng.apply_mode("gaming", include=["ac_memory_integrity"])
+        self.assertEqual(sysx.reg_read(self.DG, "EnableVirtualizationBasedSecurity")[1], 1)   # anti-cheat ready
+        self.assertEqual(sysx.reg_read(self.DG + r"\Scenarios\HypervisorEnforcedCodeIntegrity", "Enabled")[1], 1)
+        eng.apply_mode("gaming", include=[])
+        self.assertEqual(sysx.reg_read(self.DG, "EnableVirtualizationBasedSecurity")[1], 0)   # back to the Gaming default

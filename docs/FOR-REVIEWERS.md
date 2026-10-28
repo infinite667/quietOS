@@ -46,12 +46,40 @@ The playbook never changes anything outside these steps. The full list of change
 names its source (most are imported from Atlas's task files by `tools/import_atlas.py`).
 
 ## Network access
-- Browser installer: only if the user chooses one in the wizard (step 6).
-- NVIDIA Profile Inspector (MIT): only if the user turns the NVIDIA profile on in the menu and answers "y" to a prompt. The
-  playbook itself never downloads it.
+- Browser installer: only if the user chooses one in the wizard. It is installed first, before anything is removed, and a failed install stops the playbook.
+- NVIDIA Profile Inspector (MIT): only if the user turns the NVIDIA profile on in the menu and answers "y" to a prompt. The playbook itself never downloads it.
+- Undoing the Edge removal from the menu runs Atlas's `RemoveEdge.ps1 -InstallEdge`, which downloads Edge from Microsoft. Only on request.
 - Nothing else. No telemetry, no uploads. Measurements and the restore data stay in `C:\ProgramData\quietOS`.
 
+### Correction (0.8)
+Versions 0.1 to 0.5 said there were no other downloads. That was wrong. Those versions removed Edge by calling Atlas's bundled
+`RemoveEdge.ps1` (he3als EdgeRemover 1.9.5) with `-UninstallEdge`, and that branch of the script downloads a third-party program
+(ShadowWhisperer's `Remove-Edge.exe`) from GitHub and runs it hidden. 0.7 replaced it with a small local script; 0.8 replaced that
+with `quietOS-RemoveEdge.ps1`, which uses only Edge's own installed, Microsoft-signed `setup.exe`, makes no network request, and
+never prompts. The old script stays in `resources/scripts/` only for the undo path (`-InstallEdge`), and a test fails if any
+tweak ever calls its `-UninstallEdge` branch again.
+
 ## Security-sensitive parts (disclosed on purpose)
+- **Edge removal and Edge Update.** `quietOS-RemoveEdge.ps1` stops Edge and its updater, sets the updater's own `HKLM\SOFTWARE\Microsoft\EdgeUpdateDev\AllowUninstall`
+  value, runs Edge's signed `setup.exe --uninstall --system-level --force-uninstall`, and removes `MicrosoftEdge*` startup entries.
+  The tweak also disables the `edgeupdate`, `edgeupdatem` and `MicrosoftEdgeElevationService` services and sets Microsoft's documented
+  Edge Update policies that block installing and updating **Edge Stable only** (WebView2 is not blocked and is kept). Because the updater is
+  disabled, the WebView2 runtime stops auto-updating through it; this is a deliberate trade-off.
+- **Edge region policy (1.0.1).** If Microsoft's own Edge setup answers exit code 93 ("not allowed"), the script backs up `C:\Windows\System32\IntegratedServicesRegionPolicySet.json`
+  to `C:\ProgramData\quietOS`, sets the policy "Edge is uninstallable" to enabled for the device region (text edit limited to that policy block, then checked with ConvertFrom-Json), takes ownership of the file if needed and returns it
+  to TrustedInstaller, runs Microsoft's setup again, and restores the original file once Edge is gone. No downloads.
+- **Safe Mode helper (1.0.1).** Menu key D can run `bcdedit /set {current} safeboot minimal` and restart, only after the user confirms (with a BitLocker warning), and `bcdedit /deletevalue {current} safeboot` to leave it. Nothing sets Safe Mode automatically.
+  If Windows refuses a Defender service write, `sc.exe config <service> start= disabled` is tried as a second route.
+- **Defender (1.0).** Defender services are disabled by setting their start type to 4. They are found by name and by whether their program path contains `\Windows Defender\`,
+  `\Windows Defender Advanced Threat Protection\` or `\drivers\wd\`; every write is read back. Windows Firewall (`MpsSvc`) is not matched. SmartScreen is switched off by policy as part of the same step.
+- **Browser updaters (1.0).** Documented update policies for Google Update, Brave Update and Firefox (automatic checks off, manual allowed); updater services (`GoogleUpdater*`, `gupdate`, `gupdatem`, `brave`, `bravem`)
+  set to start type 3 (manual), not disabled; scheduled tasks matching `GoogleUpdater*`, `GoogleUpdateTask*`, `BraveSoftwareUpdate*`, `Firefox Background Update*`, `Firefox Default Browser Agent*` disabled.
+- **Anti-cheat switches (1.0).** Optional, never part of a mode: Memory Integrity / VBS (`HKLM\SYSTEM\CurrentControlSet\Control\DeviceGuard`), vulnerable-driver blocklist (`...\Control\CI\Config`),
+  CPU mitigations. They raise security compared with the Gaming defaults; they do not weaken anything.
+- **Start menu layout (Windows 10).** One tweak sets Microsoft's documented `StartLayoutFile`/`LockedStartLayout` policy with an empty tile layout,
+  restarts Explorer, then releases the lock and deletes the policy values, so the user can pin tiles again. It cannot be undone automatically.
+- **Launcher.** `quietOS-Menu.cmd` no longer tests for administrator rights itself. `quietos.ps1` asks Windows directly, relaunches at most once
+  (`-Elevated` guard), and stops with a message instead of looping.
 - **Administrator and TrustedInstaller.** During the playbook the machine-wide pass runs as TrustedInstaller (AME's default context). When the menu is used later as an administrator, protected settings go through `RunAsTI.cmd` (Atlas's, from AveYo's LeanAndMean). The helper is probed once for 45 seconds; if it does not answer, requests that need it are skipped immediately and the log says so.
 - **Defender removal** (default in Gaming and Extreme; the user can change it on its own wizard page, and later in the menu).
   Requires the AME `DefenderToggled` requirement, and refuses if Tamper Protection is on. On Windows 11 build 26100 and newer it

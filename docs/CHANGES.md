@@ -1,3 +1,60 @@
+# quietOS 1.0.1 (hotfix) - 2026-10-28
+
+Fixes the first Windows 11 run of 1.0. Details: docs/HOTFIX-1.0.1.md.
+
+- **The playbook stopped at the end of the user pass** because a leftover app threw a hard error and the playbook halts on errors. Leftovers are now reported only; the mode passes cannot halt AME.
+- **Stale provisioning records** ("cannot find the path") are no longer counted as failures; they are remembered and the apps stay blocked for new accounts.
+- **Verify bug since 0.2:** an `if` expression assigned to a variable collapsed one-item arrays, so every one-operation tweak was skipped (and logged hundreds of "null/invalid operation" lines). Fixed; a test guards it.
+- **Edge exit code 93** (Windows 11 outside the EEA): the script enables the documented "Edge is uninstallable" region policy (backup, JSON check, restore) and retries with Microsoft's own setup. No downloads.
+- **Defender:** Windows protects the core service keys in a normal boot. Registry then Service Control Manager are tried and read back; a refusal is reported honestly instead of "removed"; new guided Safe Mode page (key D); package method on build 26100+ no longer misreports.
+- **Taskbar:** the dark "Storm" accent is written after the theme activates (fixes the white taskbar on Windows 11), and Windows is told to refresh.
+- New install summary file, new Defender commands, `TaskbarDa` failure downgraded. Tests: 89.
+
+# quietOS 1.0.0 - 2026-10-28
+
+First official release. Built on 0.8 after the user's test of 0.8 on Windows 10 (Extreme mode). Full cumulative notes: docs/RELEASE-NOTES.md.
+
+- **Defender still running (Antimalware Service, Core Service, "AI Platform", "Session Helper").** Defender services are now found by name and by the folder their program
+  lives in, every change is read back, and a failure of the core service is reported instead of "staged". Re-running the playbook repairs drift (a recorded "removed" is
+  no longer trusted blindly). Added `MdCoreSvc`, `MDDlpSvc`, `SecurityHealthService`, web threat defense, SmartScreen and more policies. `defender check` command; the report lists Defender programs by path.
+- **New: browser auto-updaters off in Gaming and Extreme** (`browser_updaters_manual`): Chrome/Google Updater, Brave and Firefox update policies (automatic checks off, manual allowed),
+  updater services set to start on demand (not disabled, so in-browser updates still work), updater scheduled tasks disabled. Needed two new operations: services and tasks matched by name pattern
+  (versioned names such as GoogleUpdaterService147.0.7690.0).
+- **New: Anti-cheat category** with a live requirements check (Windows 11 25H2+, UEFI, Secure Boot, TPM 2.0, CPU virtualization, VBS, HVCI, IOMMU, test-signing, driver blocklist) and three
+  switches (Memory Integrity + VBS, vulnerable-driver blocklist, CPU mitigations). They are never part of a mode, and while on they replace the conflicting default tweaks (new `conflicts` mechanism in both
+  the Python reference and the PowerShell engine). Press A on the page to switch all on. `anticheat` and `opt anticheat on|off` commands. The same check is written into the process report.
+- **New: PC-maker helper services** (AMD External Events / Crash Defender, Nahimic / A-Volute, Realtek audio console) set to start on demand in Extreme.
+- Process report additions: "expected gone, still running" now covers the browser updaters and vendor helpers; ANTI-CHEAT REQUIREMENTS section.
+- Tests: 81 (was 69). New behaviour tests on the simulated Windows: updaters become manual-start and nothing else is touched; vendor helpers only in Extreme and Windows audio/Lenovo Fn stay;
+  anti-cheat on drops "VBS off", off restores the Gaming default.
+- Docs: RELEASE-NOTES.md (cumulative), ANTI-CHEAT.md, testing log, known issues, reviewer notes, handoff prompt.
+
+# quietOS 0.8.0 - 2026-10-28
+
+Built on top of ChatGPT's 0.7 (which added 0.6, 0.6.1 and 0.7: reworked AppX removal, Copilot desktop MSI handling, wizard defaults, audits, null-snapshot fix).
+All of that was reviewed and kept. 0.8 fixes what the user reported on real Windows after 0.7.
+
+- **Menu opened endless empty command windows (my bug, present since 0.2).** The launcher asked `net session` whether it was elevated. That command needs the
+  Server service (LanmanServer), which Extreme mode disables, so it always said "not administrator" and relaunched itself forever. The launcher now just runs
+  PowerShell; `quietos.ps1` asks Windows directly, relaunches at most once, and has a guard against loops. The file-sharing-server tweak is optional-only now
+  (it also breaks `net session` for installers and scripts).
+- **Edge was not removed, and Edge Update stayed.** 0.7's replacement script only ran `setup.exe --uninstall`, skipped the updater's `AllowUninstall` switch, ignored Edge Update,
+  and when Edge survived it logged a warning but still recorded the tweak as applied. New `quietOS-RemoveEdge.ps1` (Microsoft-signed binaries only, no downloads):
+  stops Edge and its updater, sets `AllowUninstall`, runs the signed setup, removes startup entries, verifies, and exits non-zero if Edge is still there.
+  The tweak also disables the Edge Update services, sets Microsoft's policies that block Edge Stable from being installed or updated (WebView2 untouched),
+  and a surviving Edge is now a visible failure that a re-run retries.
+- **New: Edge background policies** (`edge_no_background`, Optimized+): StartupBoostEnabled and BackgroundModeEnabled off, which matters when Edge is kept.
+- **Defender still showed in the process list.** More services and policies are now handled on builds below 26100 (MDCoreSvc, WdBoot, SgrmBroker, web threat defense,
+  SecurityHealthService, real-time/behaviour/IOAV policies, SmartScreen). The result is checked: see the next item.
+- **New: "expected gone, still running" report.** The process report now ends with processes quietOS removed but that are still running (Defender, Edge, OneDrive, Copilot, Teams, Widgets,
+  Cross Device, Xbox, Cortana, Skype...). It is written automatically, together with a Verify result, about four minutes after the first sign-in.
+- **New: Start menu cleanup.** Windows 10: clears the Productivity/Explore tiles using Microsoft's Start layout policy (applied once, then released).
+  Both: hides the recently-added and most-used lists. Windows 11: the "more pins" layout and no Recommended section.
+- **New: NVIDIA telemetry container** service off in Gaming and Extreme.
+- Script output is now written to the log line by line; unfinished app removal is a real failure instead of a quiet "ok"; re-running the playbook also retries scripts that left something behind.
+- Correction to the reviewer notes: versions 0.1 to 0.5 removed Edge with a script that downloads a third-party program. See docs/FOR-REVIEWERS.md.
+- Tests: 69 (was 61). New ones cover the launcher, the Server service, Edge, the Start menu tweaks, logging and Defender coverage.
+
 # v0.7.0 - 2026-10-28
 
 - Fixed user/system pass null saved-operation crash in Verify/AutoRepair (confirmed in Windows 11 Home 26200.9711 AME logs); guard invalid snapshots.

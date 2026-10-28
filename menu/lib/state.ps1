@@ -9,6 +9,7 @@ function New-DefaultState {
         selection = @{ include = @(); exclude = @(); force = @(); wizard_only = @() }
         settings  = @{ defender = $null; updates = $null }
         applied   = @{}
+        stale_provisioned = @{}
         snapshots = @{}
         defender  = @{ state = 'present'; method = $null; pending_restart = $false; ts = 0 }
         updates   = @{ state = 'normal'; pause_days = 90; paused_until = $null; window_until = $null; drivers_off = $false }
@@ -54,6 +55,7 @@ function Import-State {
         }
         catch { Write-Log ('could not read the saved state, starting fresh: ' + $_.Exception.Message) 'warn' }
     }
+    if (-not ($script:State['stale_provisioned'] -is [hashtable])) { $script:State['stale_provisioned'] = @{} }
     foreach ($k in @('include', 'exclude', 'force', 'wizard_only')) { $script:State['selection'][$k] = @(Get-List $script:State['selection'][$k]) }
 }
 

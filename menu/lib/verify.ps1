@@ -53,6 +53,22 @@ function Test-OpState($op) {
             if ($left.Count -gt 0) { return ('AppX still present: ' + (($left | Select-Object -Unique) -join ', ')) }
             return ''
         }
+        'svcmatch' {
+            foreach ($name in (Get-RegSubKeys $script:ServicesRoot)) {
+                if (-not (Test-NameLike $name $op['patterns'])) { continue }
+                $cur = Get-RegValue ($script:ServicesRoot + '\' + $name) 'Start'
+                if ($cur -and ([int]$cur.Data -ne [int]$op['start'])) { return ('service ' + $name + ' start type is ' + $cur.Data + ', expected ' + $op['start']) }
+            }
+            return ''
+        }
+        'taskmatch' {
+            $on = @()
+            foreach ($t in @(Get-ScheduledTask -ErrorAction SilentlyContinue)) {
+                if ((Test-NameLike ([string]$t.TaskName) $op['patterns']) -and ($t.State.ToString() -ne 'Disabled')) { $on += [string]$t.TaskName }
+            }
+            if ($on.Count -gt 0) { return ('task still enabled: ' + ($on -join ', ')) }
+            return ''
+        }
         'dism_feature' {
             $f = Get-WindowsOptionalFeature -Online -FeatureName $op['name'] -ErrorAction SilentlyContinue
             if (-not $f) { return '' }
@@ -103,7 +119,10 @@ function Get-VerifyResults([string]$Scope = 'all', $Types = $null) {
         if (-not $a) { continue }
         if ($a['skipped'] -or $a['pending']) { continue }
         $snap = $script:State['snapshots'][$id]
-        $ops = if ($snap) { @(Get-List $snap['ops']) } else { @() }
+        # NOT "$ops = if (...) { @(...) }": assigning an if-expression unrolls a one-item array into the bare item, so every
+        # tweak with exactly one operation looked broken (0.7 logged hundreds of "null/invalid operation" lines for it)
+        $ops = @()
+        if ($snap) { $ops = @(Get-List $snap['ops']) }
         $bad = @()
         for ($i = 0; $i -lt $ops.Count; $i++) {
             $op = $ops[$i]
@@ -176,7 +195,7 @@ function Repair-Tweak([string]$Id, $Bad) {
 # Run during the playbook so that re-running it repairs anything that did not stick the first time.
 # Tweaks applied in this same run are skipped (they just had their chance), and only simple, safe operation types are touched.
 function Invoke-AutoRepair([string]$Scope) {
-    $types = @('appx', 'reg', 'svc', 'task', 'hidepage', 'regkey')
+    $types = @('appx', 'reg', 'svc', 'task', 'hidepage', 'regkey', 'ps')
     $res = @(Get-VerifyResults $Scope $types | Where-Object { -not $script:JustApplied.ContainsKey([string]$_['Id']) })
     if ($res.Count -eq 0) { return }
     Write-Log ('Found ' + $res.Count + ' earlier tweak(s) that are not fully in place. Repairing them.') 'warn'
@@ -185,4 +204,98 @@ function Invoke-AutoRepair([string]$Scope) {
         Repair-Tweak ([string]$r['Id']) @($r['Problems'])
     }
     Save-State
+}
+
+# ------------------------------------------------------------------ what quietOS expected to be gone but is still running
+# Shown at the end of the process report, and written automatically about four minutes after the first sign-in.
+$script:ExpectedGone = @{
+    remove_edge      = @('msedge', 'MicrosoftEdgeUpdate')
+    remove_onedrive  = @('OneDrive', 'OneDriveStandaloneUpdater')
+    appx_copilot     = @('Copilot')
+    appx_teams       = @('ms-teams', 'Teams', 'msteams')
+    appx_outlook     = @('olk')
+    appx_widgets     = @('Widgets', 'WidgetService')
+    appx_crossdevice = @('CrossDeviceService', 'CrossDeviceResume')
+    appx_xbox        = @('GameBar', 'GameBarPresenceWriter', 'XboxPcApp', 'XboxPcAppFT')
+    appx_ms_junk     = @('Cortana', 'Skype', 'SkypeApp', 'SkypeBackgroundHost', 'YourPhone', 'PhoneExperienceHost')
+    browser_updaters_manual = @('GoogleUpdater', 'GoogleUpdate', 'BraveUpdate', 'maintenanceservice')
+    svc_vendor_helpers      = @('NahimicService', 'RtkAudUService64')
+}
+$script:DefenderProcesses = @('MsMpEng', 'NisSrv', 'SecurityHealthService', 'SecurityHealthSystray', 'MpDefenderCoreService', 'smartscreen')
+
+function Get-ExpectedGoneReport {
+    $lines = New-Object System.Collections.ArrayList
+    $running = @{}
+    foreach ($p in @(Get-Process -ErrorAction SilentlyContinue)) {
+        $k = $p.ProcessName.ToLower()
+        if ($running.ContainsKey($k)) { $running[$k]++ } else { $running[$k] = 1 }
+    }
+    $bad = 0
+    foreach ($id in @($script:ExpectedGone.Keys | Sort-Object)) {
+        $a = $script:State['applied'][$id]
+        if ((-not $a) -or $a['skipped']) { continue }
+        foreach ($n in @($script:ExpectedGone[$id])) {
+            if ($running.ContainsKey($n.ToLower())) {
+                $bad++
+                $tw = if ($script:ById.ContainsKey($id)) { [string]$script:ById[$id]['name'] } else { $id }
+                [void]$lines.Add('  STILL RUNNING: ' + $n + ' x' + $running[$n.ToLower()] + '   (quietOS tweak "' + $tw + '" should have removed it)')
+            }
+        }
+    }
+    if ([string]$script:State['defender']['state'] -eq 'removed') {
+        foreach ($n in @($script:DefenderProcesses)) {
+            if ($running.ContainsKey($n.ToLower())) {
+                $bad++
+                [void]$lines.Add('  STILL RUNNING: ' + $n + ' x' + $running[$n.ToLower()] + '   (Defender is recorded as removed' + $(if ($script:State['defender']['pending_restart']) { '; a restart is still pending' } else { '' }) + ')')
+            }
+        }
+        # any running program that lives in a Defender folder, whatever its name (new components appear with platform updates)
+        $byPath = @{}
+        foreach ($p in @(Get-Process -ErrorAction SilentlyContinue)) {
+            try { if ($p.Path -and ($p.Path -match '(?i)\\Windows Defender(\\| )')) { $byPath[$p.ProcessName] = $p.Path } } catch { }
+        }
+        foreach ($k in @($byPath.Keys | Sort-Object)) {
+            if (@($script:DefenderProcesses) -notcontains $k) { $bad++; [void]$lines.Add('  STILL RUNNING: ' + $k + '   (program in a Defender folder: ' + $byPath[$k] + ')') }
+        }
+        foreach ($left in @(Get-DefenderLeftovers)) { [void]$lines.Add('  Defender service not disabled: ' + $left) }
+        foreach ($sv in @('WinDefend', 'SecurityHealthService', 'MDCoreSvc')) {
+            $v = Get-RegValue ('HKLM\SYSTEM\CurrentControlSet\Services\' + $sv) 'Start'
+            if ($v -and ([int]$v.Data -ne 4)) { [void]$lines.Add('  service ' + $sv + ' start type is ' + $v.Data + ' (4 = disabled)') }
+        }
+    }
+    $head = New-Object System.Collections.ArrayList
+    [void]$head.Add('EXPECTED GONE, STILL RUNNING   (' + $bad + ' found)')
+    if (($bad -eq 0) -and ($lines.Count -eq 0)) { [void]$head.Add('  Nothing that quietOS removed is running.') }
+    return @(@($head) + @($lines))
+}
+
+# ------------------------------------------------------------------ end-of-run summary (never stops anything)
+function Write-InstallSummary {
+    $lines = New-Object System.Collections.ArrayList
+    [void]$lines.Add('quietOS install summary   ' + (Get-Date -Format 'yyyy-MM-dd HH:mm') + '   Windows build ' + (Get-Build) + '   mode ' + [string]$script:State['mode'])
+    $n = 0
+    foreach ($s in @($script:AppxStillInstalled | Where-Object { $_ })) { $n++; [void]$lines.Add('  APP STILL INSTALLED: ' + $s + '   (menu V, then F, tries again)') }
+    $edgeApplied = $script:State['applied'].ContainsKey('remove_edge') -and (-not $script:State['applied']['remove_edge']['skipped'])
+    if ($edgeApplied) {
+        foreach ($root in @(${env:ProgramFiles(x86)}, $env:ProgramFiles)) {
+            if ($root -and (Test-Path -LiteralPath (Join-Path $root 'Microsoft\Edge\Application\msedge.exe'))) {
+                $n++; [void]$lines.Add('  EDGE IS STILL INSTALLED: Windows refused the uninstall. See the Edge lines in the log (the exit code from Microsoft setup is listed).')
+                break
+            }
+        }
+    }
+    $d = $script:State['defender']
+    if ($d['needs_safemode']) {
+        $n++; [void]$lines.Add('  DEFENDER NOT FULLY REMOVED: Windows protects the core Defender services in normal mode. Finish in Safe Mode: open quietOS Menu, press D, and follow the steps (about two minutes).')
+    }
+    elseif ([string]$d['state'] -eq 'removed') {
+        $left = @(Get-DefenderLeftovers)
+        if (($left.Count -gt 0) -and ((Get-DefenderMethod) -ne 'package')) { $n++; [void]$lines.Add('  DEFENDER services not disabled: ' + ($left -join ', ')) }
+        elseif ($d['pending_restart']) { [void]$lines.Add('  Defender: removal is staged and finishes at the next restart.') }
+    }
+    if ($n -eq 0) { [void]$lines.Add('  Nothing needs attention.') }
+    $path = Join-Path $script:LogDir ('install-summary-' + (Get-Date -Format 'yyyyMMdd-HHmmss') + '.txt')
+    try { Set-Content -Path $path -Value @($lines) -Encoding UTF8 } catch { }
+    foreach ($l in @($lines)) { Write-Log $l $(if ($l -match 'STILL|NOT FULLY|not disabled') { 'warn' } else { 'info' }) }
+    return @{ Path = $path; Count = $n; Lines = @($lines) }
 }

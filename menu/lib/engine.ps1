@@ -18,6 +18,10 @@ function Get-EffectiveIds([string]$Mode, $Include, $Exclude) {
     foreach ($t in $script:Tweaks) { if (Test-InMode $t $Mode) { [void]$set.Add([string]$t['id']) } }
     foreach ($i in (Get-List $Include)) { if ($script:ById.ContainsKey([string]$i)) { [void]$set.Add([string]$i) } }
     foreach ($i in (Get-List $Exclude)) { [void]$set.Remove([string]$i) }
+    # a tweak that conflicts with an active one is dropped (anti-cheat settings beat the performance tweaks they contradict)
+    foreach ($t in $script:Tweaks) {
+        if ($set.Contains([string]$t['id'])) { foreach ($c in (Get-List $t['conflicts'])) { [void]$set.Remove([string]$c) } }
+    }
     return , $set
 }
 
@@ -173,6 +177,7 @@ function Invoke-ApplySettings([string]$Mode, $Summary) {
         if ($r.Ok) { Write-Log ('  ok: ' + $r.Msg) 'ok'; $Summary['restart'] = $true }
         else { Write-Log ('  x ' + $r.Msg) 'err'; $Summary['failed'] += 'defender'; $Summary['notes'] += $r.Msg }
     }
+    elseif (($want -eq 'removed') -and ($cur -eq 'removed')) { Repair-Defender }
     $wantU = Get-DesiredSetting 'updates' $Mode
     $curU = [string]$script:State['updates']['state']
     $days = 90
@@ -224,12 +229,13 @@ function Invoke-ApplyMode([string]$Mode, [bool]$Dry = $false, [string]$Scope = '
         }
         Invoke-AutoRepair 'user'
         Invoke-AppxFinish $plan.Target
+        try { [void](Write-InstallSummary) } catch { Write-Log ('summary failed: ' + $_.Exception.Message) 'warn' }
         # Win32 Copilot is separate from AppX: a remaining verified MSI is a failure,
         # but unknown/non-MSI installations only require a logged manual action.
         if ($plan.Target.Contains('copilot_desktop_msi')) {
             $copilot = Get-QCopilotDesktopStatus
             if (@($copilot.Msi).Count -gt 0) {
-                throw 'Copilot MSI verification failed: MSI uninstall entry remains; see log.'
+                Write-Log 'Copilot MSI uninstall entry remains. Uninstall it from Settings > Apps; the playbook continues.' 'warn'
             }
             if (@($copilot.Manual).Count -gt 0) {
                 Write-Log ('Copilot Win32: ' + @($copilot.Manual).Count +
@@ -250,7 +256,8 @@ function Invoke-ApplyMode([string]$Mode, [bool]$Dry = $false, [string]$Scope = '
         Write-Log ('note: ' + $plan.ToRevert.Count + ' tweak(s) that no longer belong to this mode are left alone here. Undo them from the quietOS menu.') 'warn'
     }
     $n = 0
-    $revertList = if ($Scope -eq 'all') { @($plan.ToRevert) } else { @() }
+    $revertList = @()
+    if ($Scope -eq 'all') { $revertList = @($plan.ToRevert) }
     $total = $revertList.Count + $plan.ToApply.Count
     foreach ($id in $revertList) {
         $n++; Write-Log ('[' + $n + '/' + $total + ']') 'dim'
@@ -287,7 +294,7 @@ function Invoke-RevertAll {
         if ($script:State['applied'].ContainsKey($id)) { Invoke-RevertTweak $id }
     }
     foreach ($id in @($script:State['applied'].Keys)) { Set-Reverted $id }
-    if ($script:State['defender']['state'] -eq 'removed') { $r = Restore-Defender; Write-Log $r.Msg 'ok' }
+    if (($script:State['defender']['state'] -eq 'removed') -or $script:State['snapshots']['defender']) { $r = Restore-Defender; Write-Log $r.Msg 'ok' }
     if ($script:State['updates']['state'] -ne 'normal') { [void](Set-UpdateState 'normal' 90) }
     $script:State['mode'] = $null
     Save-State
@@ -309,6 +316,11 @@ function Invoke-Opt([string]$Kind, [string]$Value) {
         }
         'keep' { foreach ($id in (Get-List $script:Cat['keep_map'][$Value])) { $exc = @($exc + $id | Select-Object -Unique); $inc = @($inc | Where-Object { $_ -ne $id }) } }
         'remove' { foreach ($id in (Get-List $script:Cat['remove_map'][$Value])) { $inc = @($inc + $id | Select-Object -Unique); $exc = @($exc | Where-Object { $_ -ne $id }) } }
+        'anticheat' {
+            $acIds = @($script:Tweaks | Where-Object { [string]$_['category'] -eq 'Anti-cheat' } | ForEach-Object { [string]$_['id'] })
+            if ($Value -eq 'on') { foreach ($id in $acIds) { $inc = @($inc + $id | Select-Object -Unique); $exc = @($exc | Where-Object { $_ -ne $id }) } }
+            else { foreach ($id in $acIds) { $inc = @($inc | Where-Object { $_ -ne $id }) } }
+        }
         'defender' { $script:State['settings']['defender'] = $Value }
         'updates' { $script:State['settings']['updates'] = $Value }
         'mitigations' {
@@ -340,6 +352,7 @@ function Clear-StartMenuCache {
 
 # remove the user's own leftover copies, report anything that is still installed, then refresh the Start menu
 function Invoke-AppxFinish($Target = $null) {
+    $script:AppxStillInstalled = @()
     $hadAppx = $false
     $gone = 0
     $leftAll = @()
@@ -376,5 +389,6 @@ function Invoke-AppxFinish($Target = $null) {
     }
     else { Write-Log 'All removable apps selected for removal are gone (registered and provisioned).' 'ok' }
     Clear-StartMenuCache
-    if (($still.Count -gt 0) -or (@($leftAll | Where-Object { $_ }).Count -gt 0)) { throw 'AppX verification failed. See the full log and Verify report; fix before continuing.' }
+    # A leftover app is reported, never fatal: one stubborn app must not stop the whole installation (0.7 halted on Edge GameAssist).
+    $script:AppxStillInstalled = @($still | Select-Object -Unique)
 }

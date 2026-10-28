@@ -10,7 +10,7 @@ An AME Wizard playbook that makes Windows 10 and 11 (x64) quieter and faster, wi
   Defender toggle, update control (normal / notify / paused / update window), restore points, before and after numbers.
 - Every tweak has an evidence tag and an undo type: docs/TWEAKS.md.
 
-Status: v0.7.0 assembled playbook. Static tests/build checks passed; Windows 10/11 and AME runtime validation is pending. See `docs/RELEASE-0.7.md` and `docs/TESTING-v0.7.md`. Reviewer notes: `docs/FOR-REVIEWERS.md`.
+Status: 1.0.1, the hotfix of the first official release. Tested in several rounds on real Windows 10 and 11 (see docs/TESTING-LOG.md); 1.0.1 itself is next on Windows 11. Cumulative notes: docs/RELEASE-NOTES.md. Read docs/TESTING.md before you run it.
 
 ## What's new in 0.7
 - Fixed a confirmed `Get-VerifyResults` / `Get-OpScope` null-array crash shown in an AME log on Windows 11 Home build 26200.9711 (both system and user passes). Corrupt historical snapshot entries are skipped with explicit warnings, not auto-repaired blindly.

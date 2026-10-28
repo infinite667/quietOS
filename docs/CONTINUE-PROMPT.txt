@@ -1,11 +1,11 @@
 =====================================================================================================
 PROMPT TO CONTINUE THE quietOS PROJECT  (paste this whole file into a new chat with Claude or ChatGPT,
-and attach quietOS-0.5-full-package.zip, or at least docs/ and the repo zip)
+and attach quietOS-1.0.1-full-package.zip, or at least docs/ and the repo zip)
 =====================================================================================================
 
 You are taking over an ongoing software project from another AI assistant. You have not seen the earlier
 conversation, so everything you need is below and in the attached package. Read this prompt fully, then read the
-files listed in section 9 before answering. Your first reply should follow section 11.
+files listed in section 9 before answering. Your first reply should follow section 11. (This file describes version 1.0.1, the hotfix of the first official release 1.0.0.)
 
 -----------------------------------------------------------------------------------------------------
 1. THE PROJECT IN ONE PARAGRAPH
@@ -43,6 +43,10 @@ Anti-cheat compatibility is assumed to be as good as Atlas/ReviOS (not verified)
 3. Do not copy code from SapphireOS (no licence stated). Atlas files bundled in resources/ are GPLv3 and byte-identical to Atlas's
    (hashes in docs/FOR-REVIEWERS.md). ReviOS is CC BY-SA 4.0. Using public names (service names, task paths, AppX names, policy keys)
    is fine; copying scripts is not.
+3b. NEVER call Atlas's resources/scripts/RemoveEdge.ps1 with -UninstallEdge: that branch downloads and runs a third-party program (ShadowWhisperer's
+   Remove-Edge.exe). Versions 0.1-0.5 did exactly that and the reviewer notes wrongly said there were no such downloads (corrected in 0.8).
+   Edge removal is resources/scripts/quietOS-RemoveEdge.ps1 (Microsoft-signed local binaries only). A test enforces this.
+4. 3c. The default tweaks stay as they are (for example Gaming turns VBS off). Anti-cheat compatibility is an opt-in page, not a change of defaults, unless the user decides otherwise.
 4. Do not add risky "performance" tweaks without flagging them: UAC off, disabling the Themes service, write-cache buffering off,
    renaming StartMenuExperienceHost/SearchHost, EventSystem/VaultSvc/UsoSvc off, memory tweaks that raise RAM use. These were considered and refused.
 5. Keep all .ps1 files pure ASCII (Windows PowerShell 5.1 reads BOM-less files as ANSI). The launcher .cmd must be CRLF.
@@ -105,6 +109,11 @@ Xbox apps/services); browser (Brave/Chrome/Firefox/none, vendor installer with s
 5. FACTS LEARNED ABOUT AME (do not relearn them the hard way)
 -----------------------------------------------------------------------------------------------------
 - Root file Configuration/custom.yml is accepted. Package is a zip with password "malte".
+- The command `net session` needs the Server service (LanmanServer). Never use it to test for administrator rights: Extreme used to disable that
+  service, so the menu launcher thought it was never elevated and relaunched itself in an endless loop. Elevation is checked inside quietos.ps1 with
+  WindowsPrincipal and relaunches at most once (-Elevated guard). No mode may disable LanmanServer (a test enforces this).
+- In Windows PowerShell 5.1, Write-Host output is not captured by 2>&1; use *>&1. A process started with Start-Process -PassThru needs $null = $p.Handle
+  before ExitCode is reliable.
 - A !powerShell action WITHOUT runas runs as TrustedInstaller/SYSTEM. WITH "runas: currentUserElevated" it is the logged-in user, elevated.
 - Atlas's RunAsTI.cmd helper does NOT answer under AME (it caused 15-minute stalls). Inside AME's default context no helper is needed.
   Outside AME (the menu) the helper is probed once for 45 s and, if dead, protected writes are skipped quickly with a clear log line.
@@ -113,6 +122,30 @@ Xbox apps/services); browser (Brave/Chrome/Firefox/none, vendor installer with s
 - Atlas and Sapphire remove apps with native !appx {name: 'X*', type: family} running as TrustedInstaller; Sapphire's appx task declares privilege: TrustedInstaller.
 - SapphireOS's long service list is mostly drivers (no process effect). The process count only drops when whole svchost groups empty
   or host-process apps (Widgets, CrossDevice, Copilot, AI hosts) are removed.
+
+FACTS LEARNED FROM THE WINDOWS 11 LOG (1.0 -> 1.0.1):
+- Edge: Microsoft's setup.exe --uninstall --system-level --force-uninstall returns exit code 93 outside the EEA. The working workaround (tested on 25H2, April 2026) is to set the policy "Edge is uninstallable" to
+  enabled in C:\Windows\System32\IntegratedServicesRegionPolicySet.json (defaultState and region.enabled must contain the device region from HKEY_USERS\.DEFAULT\Control Panel\International\Geo\Name), then uninstall.
+  Exit code 532 = restart needed. Atlas's bundled RemoveEdge.ps1 -UninstallEdge downloads a third-party exe: never call it.
+- Defender: WinDefend, WdNisSvc, WdFilter, WdNisDrv, WdBoot, MdCoreSvc refuse registry writes in a normal boot even as TrustedInstaller and with Tamper Protection off (Safe Mode is the working route, confirmed by
+  several sources); Sense and the web-threat services were writable. On build 26100+ the Atlas component package removes Defender at the restart, so the services still existing right after the install is not a failure.
+- Windows 11 keeps stale app provisioning records; Remove-AppxProvisionedPackage fails with "The system cannot find the path/file specified" for them. They are harmless.
+- PowerShell: `$x = if (...) { @(one-item) }` yields the bare item, not an array. Never assign if-expressions that should be arrays.
+- UCPD protects some HKCU values (TaskbarDa) from non-Explorer processes; writes are refused with "unauthorized". Treat as informational.
+- A leftover app must never throw out of a mode pass: AME halts the whole playbook on a non-zero exit when handleExitCodes says so.
+
+FACTS ABOUT ANTI-CHEAT AND DEFENDER (checked in October 2026; they change, re-check the vendor pages):
+- Riot Vanguard Pre-Check (on-demand Vanguard, June 2026) needs Windows 11 25H2+ (build 26200), UEFI + Secure Boot, TPM 2.0, IOMMU, VBS, HVCI. Always-on Vanguard needs TPM 2.0 +
+  Secure Boot and may ask for Memory Integrity. FACEIT: Windows 11 required since 14 Oct 2026, Secure Boot, TPM 2.0, IOMMU + VBS. Default Gaming turns VBS/HVCI off; that stays the default
+  (user's choice). The Anti-cheat page offers the switches. Win32_DeviceGuard (root\Microsoft\Windows\DeviceGuard): VirtualizationBasedSecurityStatus 2 = running,
+  SecurityServicesRunning contains 2 = HVCI, AvailableSecurityProperties contains 3 = DMA protection. 25H2 = build 26200, 26H2 = 26300.
+- Defender components: Core Service = service MdCoreSvc, process MpDefenderCoreService.exe; DLP = MDDlpSvc / MpDlpService.exe; Antimalware Service = WinDefend / MsMpEng.exe (protected).
+  "AI Platform" and "Session Helper" appear in Task Manager but their service/process names were not found; that is why Defender services are matched by program folder.
+  Never match MpsSvc (Windows Firewall). The root cause of Defender still running in 0.8 was never proven (no log); see KNOWN-ISSUES.
+- Browser updater policies: Google Update HKLM\SOFTWARE\Policies\Google\Update (AutoUpdateCheckPeriodMinutes=0, UpdateDefault=2 manual only); Brave the same under
+  Policies\BraveSoftware\Update; Firefox Policies\Mozilla\Firefox AppAutoUpdate=0, BackgroundAppUpdate=0. Updater services are set to start type 3 (manual), NOT 4, so in-browser updates still work.
+- Edge Stable's Update GUID is {56EB18F8-B008-4CBD-B6D2-8C97FE7E9062} (Install/Update policy values); WebView2 is F3017226-... and is never blocked.
+- Tool-output caution for AI assistants: the shell tool's output display doubles backslashes. Check real bytes in Python (str.count(chr(92))) before "fixing" an apparent double backslash.
 
 FACTS ABOUT WINDOWS POWERSHELL 5.1 (the menu targets it):
 - ASCII-only files. Get-Date -UFormat %s is wrong, use DateTimeOffset. Native stderr is terminating under ErrorActionPreference Stop (use Invoke-Native).
@@ -128,21 +161,44 @@ FACTS ABOUT WINDOWS POWERSHELL 5.1 (the menu targets it):
      0.2.2 taskbar was blue -> ReviOS-style dark theme, ColorPrevalence=0, cleanup of old accent values.
 0.3  Sapphire review: 130 tweaks, Gaming 91, Extreme 106; process report. User on Windows 10 with NVIDIA/AMD software and normal autostart: about 75 processes.
 0.4  Copilot was not removed (silent failure) -> robust removal, Verify/Fix, Copilot policy, Edge/OneDrive checks.
+0.6 / 0.6.1 / 0.7  (edited with ChatGPT, reviewed and kept in 0.8): reworked AppX removal (parent bundles, per-user SID fallback, provisioned packages, honest
+     verification), Copilot desktop MSI handling, pre-checked "remove" wizard options, app and modern-component audits, null-snapshot crash fix in Verify/AutoRepair,
+     browser installed first and failure halts, Windows 11 dark-taskbar reassert, desktop icon defaults, News/Widgets taskbar policies.
+0.8  Fixes after the user's test of 0.7: launcher loop (my bug), Edge not removed and Edge Update left behind (new Microsoft-only script, updater services
+     disabled, Edge Stable install/update policies), Defender/SmartScreen breadth, "expected gone, still running" report (also written automatically 4 minutes
+     after the first sign-in together with a Verify result), Start menu cleanup (Windows 10 tiles, recent/most-used lists, Windows 11 Recommended),
+     NVIDIA telemetry container, Edge startup boost/background policies, script output logged line by line, 69 tests.
+1.0  (first official release) After the user's test of 0.8 on Windows 10 (Extreme): Defender found by name AND program location (MdCoreSvc, MDDlpSvc, new components),
+     every change read back, refused core service reported, repair on re-run (Repair-Defender), `defender check`; browser auto-updaters off in Gaming/Extreme (Google/Brave/Firefox
+     update policies, updater services set to manual not disabled, updater tasks disabled; new ops svcmatch/taskmatch for versioned names); new "Anti-cheat" category (live check of
+     Windows 11 25H2+, UEFI, Secure Boot, TPM 2.0, CPU virtualization, VBS, HVCI, IOMMU, test-signing, driver blocklist + 3 switches that override the Gaming defaults through a
+     `conflicts` field; docs/ANTI-CHEAT.md); PC-maker helper services (AMD, Nahimic/A-Volute, Realtek) to start-on-demand in Extreme. 150 tweaks, 81 tests.
+1.0.1 (current, hotfix) After the user's first Windows 11 run of 1.0 (Pro 26200.9711, Extreme): the playbook halted because Invoke-AppxFinish threw for one leftover app and the user pass had
+     handleExitCodes halt -> leftovers are only reported, the passes never halt AME; stale provisioning records ("cannot find the path") remembered in state.stale_provisioned instead of counted as failures;
+     the one-item-array bug in Get-VerifyResults (`$ops = if (...) { @(...) }` collapses) fixed at the source (a test guards it); Edge exit code 93 -> region policy IntegratedServicesRegionPolicySet.json
+     ("Edge is uninstallable" enabled for the device region, backup, JSON check, restore) then retry; Defender core service keys are protected in a normal boot -> registry then `sc config`, read back, a refusal is
+     recorded as NOT removed (state.needs_safemode) and a guided Safe Mode page (menu key D) is offered; the white Windows 11 taskbar -> dark "Storm" accent (#4C4A48) written after the theme activates
+     + Send-ColorRefresh; install-summary-*.txt; 89 tests.
 0.5  Xbox, Copilot, Cortana, Skype still present -> app removal moved to the TrustedInstaller pass, leftovers step, Start cache refresh,
      auto-repair on re-run, honest end-of-log summary, wider lists.
 
 -----------------------------------------------------------------------------------------------------
 7. TESTING STATUS (full table in docs/TESTING-LOG.md)
 -----------------------------------------------------------------------------------------------------
-Confirmed by the user: the playbook loads and runs in AME; after the two-pass fix the run no longer stalls and the wallpaper applies;
+0.8 as tested by the user on Windows 10, Extreme: runs; in-game behaviour (League of Legends) good; Defender processes (Antimalware Service, Core Service, "AI Platform",
+"Session Helper") and four Google Updater processes still running; idle process count about 90-100 (about 80 after removing everything); Vanguard Pre-Check showed Windows 11 25H2,
+Secure Boot, VBS, HVCI missing. 1.0 answers these and is NOT yet confirmed; the planned next test is 1.0 on Windows 11.
+0.7 as tested by the user: it ran; Copilot and several other apps were removed; the menu opened endless empty command windows; Edge stayed installed (and Edge Update);
+Defender and Edge processes were still listed; the Start menu still had the Productivity/Explore tiles; the process count was "still high". 0.8 is the answer to all of
+these and is NOT yet confirmed. Earlier confirmations: the playbook loads and runs in AME; after the two-pass fix the run no longer stalls and the wallpaper applies;
 Windows 10 sits at about 75 processes with 0.3. NOT yet confirmed: 0.5 app removal, Windows 11 behaviour after the first run, the dark taskbar fix,
 self-test, Defender removal, update pause, browser install, NVIDIA profile, undo-all, the GitHub workflow, any contact with the AME team.
 
 -----------------------------------------------------------------------------------------------------
 8. WHAT TO DO NEXT (docs/KNOWN-ISSUES-AND-NEXT-STEPS.md has the full list)
 -----------------------------------------------------------------------------------------------------
-1. Ask the user to re-run 0.5 and send the end of the newest log (it ends with either "All the apps you asked to remove are gone." or
-   "APPS THAT ARE STILL INSTALLED" plus reasons). Fix whatever remains.
+1. Ask the user to run 1.0.1 on Windows 11 and send the install-summary-*.txt plus two files that quietOS writes by itself about four minutes after the first sign-in (C:\ProgramData\quietOS\logs):
+   process-report-*.txt (it ends with "EXPECTED GONE, STILL RUNNING") and verify-*.txt, plus the end of the newest quietos-*.log. Fix whatever remains.
 2. Ask for the process report after Extreme (menu H then R) and target the remaining svchost groups and host processes with data, not guesses.
 3. Collect results for the unconfirmed items in section 7.
 4. Prepare for contacting the AME team (docs/FOR-REVIEWERS.md, hashes, source). Consider code signing (docs/SIGNING.md).
@@ -166,5 +222,4 @@ reasoning (ASCII, balanced braces, every called function defined), and hand the 
 11. YOUR FIRST REPLY
 -----------------------------------------------------------------------------------------------------
 In a few short paragraphs: confirm you read the package, say in two sentences what quietOS is and what version it is at, name the three biggest
-unknowns (0.5 app removal, Windows 11, AME review), and ask the user for exactly one thing first: the end of the newest quietOS log after
-re-running the 0.5 playbook (or the process report if they prefer). Do not start changing code before you have it, unless the user asks for something specific.
+unknowns (whether 1.0.1 runs to the end on Windows 11 and removes Edge; whether Defender needs the Safe Mode step; the Anti-cheat page; AME review), and ask the user for exactly one thing first: the process-report and verify files (and the end of the newest log) from a run of the 0.8 playbook. Do not start changing code before you have it, unless the user asks for something specific.

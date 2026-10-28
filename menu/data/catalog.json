@@ -1,5 +1,5 @@
 {
- "version": "0.7.0",
+ "version": "1.0.1",
  "modes": [
   "normal",
   "optimized",
@@ -141,9 +141,9 @@
  },
  "expected_counts": {
   "normal": 1,
-  "optimized": 65,
-  "gaming": 95,
-  "extreme": 114
+  "optimized": 69,
+  "gaming": 101,
+  "extreme": 120
  },
  "tweaks": [
   {
@@ -164,6 +164,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -188,6 +189,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -212,6 +214,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -236,6 +239,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -260,6 +264,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -284,6 +289,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -308,6 +314,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -332,6 +339,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -356,6 +364,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -387,6 +396,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -411,6 +421,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -435,6 +446,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -522,6 +534,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -553,6 +566,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -647,6 +661,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -678,6 +693,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -702,6 +718,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -726,6 +743,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -764,6 +782,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -851,6 +870,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -875,6 +895,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -899,6 +920,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -923,6 +945,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -954,6 +977,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -978,6 +1002,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -1058,6 +1083,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -1138,6 +1164,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -1288,6 +1315,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -1335,6 +1363,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -1359,6 +1388,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -1390,6 +1420,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -1427,6 +1458,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -1486,6 +1518,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -1513,6 +1546,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -1547,6 +1581,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -1574,6 +1609,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -1608,6 +1644,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -1632,6 +1669,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -1663,6 +1701,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -1690,6 +1729,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -1714,6 +1754,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -1738,6 +1779,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -1762,6 +1804,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -1793,6 +1836,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -1817,6 +1861,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -1876,6 +1921,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -1916,6 +1962,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -1947,6 +1994,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -1971,6 +2019,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -1995,6 +2044,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -2019,6 +2069,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -2043,6 +2094,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -2067,6 +2119,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -2098,6 +2151,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -2157,6 +2211,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -2188,6 +2243,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -2212,6 +2268,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -2236,6 +2293,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -2260,6 +2318,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -2298,6 +2357,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -2325,6 +2385,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -2363,6 +2424,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -2387,6 +2449,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -2481,6 +2544,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -2512,6 +2576,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -2536,6 +2601,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -2560,6 +2626,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -2598,6 +2665,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -2657,6 +2725,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -2684,6 +2753,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -2714,6 +2784,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -2738,6 +2809,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -2762,6 +2834,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -2786,6 +2859,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -2838,6 +2912,7 @@
     }
    ],
    "reversible": "reversible",
+   "conflicts": [],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -2847,7 +2922,7 @@
   {
    "id": "theme_dark",
    "name": "quietOS dark theme and wallpaper",
-   "desc": "Dark mode with a Windows 11 taskbar colour reapply after theme activation, quietOS wallpaper, and standard desktop icons: This PC, User Files, Recycle Bin.",
+   "desc": "Dark mode with the dark 'Storm' accent colour (fixes the white taskbar on Windows 11), a taskbar colour reapply after theme activation, quietOS wallpaper, and standard desktop icons: This PC, User Files, Recycle Bin.",
    "category": "Appearance",
    "min_mode": "normal",
    "evidence": "preference",
@@ -2922,6 +2997,59 @@
     },
     {
      "t": "theme"
+    },
+    {
+     "t": "reg",
+     "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Accent",
+     "name": "AccentColorMenu",
+     "type": "REG_DWORD",
+     "data": 4282927692
+    },
+    {
+     "t": "reg",
+     "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Accent",
+     "name": "StartColorMenu",
+     "type": "REG_DWORD",
+     "data": 4281743417
+    },
+    {
+     "t": "reg",
+     "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Accent",
+     "name": "AccentPalette",
+     "type": "REG_BINARY",
+     "data": "C0C0BF009D9B9A00737270004C4A4800393836002A2928001B1A19007A757400"
+    },
+    {
+     "t": "reg",
+     "path": "HKCU\\Software\\Microsoft\\Windows\\DWM",
+     "name": "AccentColor",
+     "type": "REG_DWORD",
+     "data": 4282927692
+    },
+    {
+     "t": "reg",
+     "path": "HKCU\\Software\\Microsoft\\Windows\\DWM",
+     "name": "ColorizationColor",
+     "type": "REG_DWORD",
+     "data": 3293334088
+    },
+    {
+     "t": "reg",
+     "path": "HKCU\\Software\\Microsoft\\Windows\\DWM",
+     "name": "ColorizationAfterglow",
+     "type": "REG_DWORD",
+     "data": 3293334088
+    },
+    {
+     "t": "reg",
+     "path": "HKCU\\Control Panel\\Desktop",
+     "name": "AutoColorization",
+     "type": "REG_DWORD",
+     "data": 0
+    },
+    {
+     "t": "ps",
+     "apply": "Send-ColorRefresh"
     },
     {
      "t": "reg",
@@ -3767,22 +3895,92 @@
   },
   {
    "id": "remove_edge",
-   "name": "Remove Microsoft Edge",
-   "desc": "Uses signed local Microsoft Edge setup.exe only; no downloads or interactive prompts. Keeps WebView2; Windows may prevent removal.",
+   "name": "Remove Microsoft Edge and Edge Update",
+   "desc": "Runs Edge's own signed setup.exe --uninstall (after setting the updater's AllowUninstall switch), disables the Edge Update services and tasks, removes Edge startup entries, and blocks Edge from being reinstalled or updated. WebView2 is kept. No downloads. If Windows refuses, the log shows what Microsoft's setup answered and Verify lists Edge as still installed.",
    "category": "Components",
    "min_mode": "gaming",
    "evidence": "preference",
    "reversible": "reinstall",
    "ops": [
     {
+     "t": "svc",
+     "name": "edgeupdate",
+     "start": 4
+    },
+    {
+     "t": "svc",
+     "name": "edgeupdatem",
+     "start": 4
+    },
+    {
+     "t": "svc",
+     "name": "MicrosoftEdgeElevationService",
+     "start": 4
+    },
+    {
+     "t": "reg",
+     "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\EdgeUpdate",
+     "name": "Install{56EB18F8-B008-4CBD-B6D2-8C97FE7E9062}",
+     "type": "REG_DWORD",
+     "data": 0
+    },
+    {
+     "t": "reg",
+     "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\EdgeUpdate",
+     "name": "Update{56EB18F8-B008-4CBD-B6D2-8C97FE7E9062}",
+     "type": "REG_DWORD",
+     "data": 0
+    },
+    {
+     "t": "reg",
+     "path": "HKLM\\SOFTWARE\\Microsoft\\EdgeUpdate",
+     "name": "DoNotUpdateToEdgeWithChromium",
+     "type": "REG_DWORD",
+     "data": 1
+    },
+    {
      "t": "ps",
      "apply": "& '{res}\\scripts\\quietOS-RemoveEdge.ps1'",
-     "verify_absent": true,
+     "native": true,
+     "ok_codes": [
+      0
+     ],
      "revert": "$ErrorActionPreference = 'Continue'\n& '{res}\\scripts\\RemoveEdge.ps1' -InstallEdge -NonInteractive",
      "check_absent": [
       "%ProgramFiles(x86)%\\Microsoft\\Edge\\Application\\msedge.exe"
      ],
      "timeout": 900
+    }
+   ],
+   "source": "quietOS",
+   "max_mode": null,
+   "restart": false,
+   "min_build": 0,
+   "max_build": 99999,
+   "condition": null
+  },
+  {
+   "id": "edge_no_background",
+   "name": "Edge: no startup boost and no background mode",
+   "desc": "Microsoft's documented Edge policies StartupBoostEnabled and BackgroundModeEnabled set to off, so Edge does not start msedge.exe processes at sign-in or keep running after you close it. Matters when you keep Edge.",
+   "category": "Performance",
+   "min_mode": "optimized",
+   "evidence": "documented",
+   "reversible": "reversible",
+   "ops": [
+    {
+     "t": "reg",
+     "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+     "name": "StartupBoostEnabled",
+     "type": "REG_DWORD",
+     "data": 0
+    },
+    {
+     "t": "reg",
+     "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+     "name": "BackgroundModeEnabled",
+     "type": "REG_DWORD",
+     "data": 0
     }
    ],
    "source": "quietOS",
@@ -4448,10 +4646,10 @@
   },
   {
    "id": "svc_file_server",
-   "name": "Disable the file-sharing server (Extreme)",
-   "desc": "Other PCs can no longer open your shared folders. You can still reach shares on other PCs.",
+   "name": "Disable the file-sharing server (optional)",
+   "desc": "Other PCs can no longer open your shared folders. Also breaks the `net session` command, which many installers and scripts use to test for administrator rights. Off by default for that reason.",
    "category": "Services",
-   "min_mode": "extreme",
+   "min_mode": null,
    "evidence": "claimed",
    "reversible": "restart",
    "restart": true,
@@ -5093,6 +5291,351 @@
    "source": "quietOS (candidates informed by a SapphireOS review; written from documented names)",
    "max_mode": null,
    "min_build": 0,
+   "max_build": 99999,
+   "condition": null
+  },
+  {
+   "id": "svc_nvidia_telemetry",
+   "name": "NVIDIA telemetry container service",
+   "desc": "Stops the NVIDIA telemetry container (NvTelemetryContainer.exe), a background process that only reports usage data. The display driver and GeForce features are not affected. Skipped if the service is not present.",
+   "category": "Services",
+   "min_mode": "gaming",
+   "evidence": "claimed",
+   "reversible": "restart",
+   "restart": true,
+   "ops": [
+    {
+     "t": "svc",
+     "name": "NvTelemetryContainer",
+     "start": 4
+    }
+   ],
+   "source": "quietOS (candidates informed by a SapphireOS review; written from documented names)",
+   "max_mode": null,
+   "min_build": 0,
+   "max_build": 99999,
+   "condition": null
+  },
+  {
+   "id": "browser_updaters_manual",
+   "name": "Browser auto-updaters off (update from inside the browser)",
+   "desc": "Stops the background updater processes of Chrome (Google Updater), Brave and Firefox. Uses the browsers' own update policies (automatic checks off, manual updates still allowed), sets the updater services to start on demand, and disables their scheduled tasks. Updating still works from the browser's About page. Settings for browsers that are not installed are harmless.",
+   "category": "Services",
+   "min_mode": "gaming",
+   "evidence": "documented",
+   "reversible": "reversible",
+   "restart": true,
+   "ops": [
+    {
+     "t": "reg",
+     "path": "HKLM\\SOFTWARE\\Policies\\Google\\Update",
+     "name": "AutoUpdateCheckPeriodMinutes",
+     "type": "REG_DWORD",
+     "data": 0
+    },
+    {
+     "t": "reg",
+     "path": "HKLM\\SOFTWARE\\Policies\\Google\\Update",
+     "name": "UpdateDefault",
+     "type": "REG_DWORD",
+     "data": 2
+    },
+    {
+     "t": "reg",
+     "path": "HKLM\\SOFTWARE\\Policies\\BraveSoftware\\Update",
+     "name": "AutoUpdateCheckPeriodMinutes",
+     "type": "REG_DWORD",
+     "data": 0
+    },
+    {
+     "t": "reg",
+     "path": "HKLM\\SOFTWARE\\Policies\\BraveSoftware\\Update",
+     "name": "UpdateDefault",
+     "type": "REG_DWORD",
+     "data": 2
+    },
+    {
+     "t": "reg",
+     "path": "HKLM\\SOFTWARE\\Policies\\Mozilla\\Firefox",
+     "name": "AppAutoUpdate",
+     "type": "REG_DWORD",
+     "data": 0
+    },
+    {
+     "t": "reg",
+     "path": "HKLM\\SOFTWARE\\Policies\\Mozilla\\Firefox",
+     "name": "BackgroundAppUpdate",
+     "type": "REG_DWORD",
+     "data": 0
+    },
+    {
+     "t": "svcmatch",
+     "patterns": [
+      "GoogleUpdater*",
+      "gupdate",
+      "gupdatem",
+      "brave",
+      "bravem"
+     ],
+     "start": 3
+    },
+    {
+     "t": "taskmatch",
+     "patterns": [
+      "GoogleUpdater*",
+      "GoogleUpdateTask*",
+      "BraveSoftwareUpdate*",
+      "Firefox Background Update*",
+      "Firefox Default Browser Agent*"
+     ]
+    }
+   ],
+   "source": "quietOS (candidates informed by a SapphireOS review; written from documented names)",
+   "max_mode": null,
+   "min_build": 0,
+   "max_build": 99999,
+   "condition": null
+  },
+  {
+   "id": "svc_vendor_helpers",
+   "name": "PC-maker helper services (Extreme)",
+   "desc": "Sets the AMD External Events and AMD Crash Defender services, the Nahimic / A-Volute audio-effects services and the Realtek audio console service to start on demand instead of at boot. Sound and graphics keep working; hotkeys, audio effects and the vendor control panels may load slower or lose features. Lenovo Fn-key and NVIDIA services are not touched. Services that are not installed are skipped.",
+   "category": "Services",
+   "min_mode": "extreme",
+   "evidence": "claimed",
+   "reversible": "restart",
+   "restart": true,
+   "ops": [
+    {
+     "t": "svcmatch",
+     "patterns": [
+      "AMD External Events*",
+      "AMD Crash Defender*",
+      "Nahimic*",
+      "A-Volute*",
+      "RtkAudioUniversalService*"
+     ],
+     "start": 3
+    }
+   ],
+   "source": "quietOS (candidates informed by a SapphireOS review; written from documented names)",
+   "max_mode": null,
+   "min_build": 0,
+   "max_build": 99999,
+   "condition": null
+  },
+  {
+   "id": "ac_memory_integrity",
+   "name": "Memory Integrity (HVCI) and virtualization-based security ON",
+   "desc": "Turns on VBS and Memory Integrity so Riot Vanguard (including Pre-Check) and FACEIT accept the PC. While it is on it replaces the default 'Disable Memory Integrity' tweak. Needs UEFI, Secure Boot and CPU virtualization enabled in the BIOS, and a restart. Can cost a few percent performance on some systems.",
+   "category": "Anti-cheat",
+   "min_mode": null,
+   "evidence": "documented",
+   "reversible": "restart",
+   "restart": true,
+   "conflicts": [
+    "vbs_off"
+   ],
+   "ops": [
+    {
+     "t": "reg",
+     "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\DeviceGuard",
+     "name": "EnableVirtualizationBasedSecurity",
+     "type": "REG_DWORD",
+     "data": 1
+    },
+    {
+     "t": "reg",
+     "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\DeviceGuard",
+     "name": "RequirePlatformSecurityFeatures",
+     "type": "REG_DWORD",
+     "data": 1
+    },
+    {
+     "t": "reg",
+     "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\DeviceGuard\\Scenarios\\HypervisorEnforcedCodeIntegrity",
+     "name": "Enabled",
+     "type": "REG_DWORD",
+     "data": 1
+    }
+   ],
+   "source": "quietOS (candidates informed by a SapphireOS review; written from documented names)",
+   "max_mode": null,
+   "min_build": 0,
+   "max_build": 99999,
+   "condition": null
+  },
+  {
+   "id": "ac_driver_blocklist",
+   "name": "Microsoft vulnerable-driver blocklist ON",
+   "desc": "Keeps Windows' list of known-vulnerable drivers enforced. Anti-cheats refuse PCs that load such drivers. Needs a restart.",
+   "category": "Anti-cheat",
+   "min_mode": null,
+   "evidence": "documented",
+   "reversible": "restart",
+   "restart": true,
+   "ops": [
+    {
+     "t": "reg",
+     "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\CI\\Config",
+     "name": "VulnerableDriverBlocklistEnable",
+     "type": "REG_DWORD",
+     "data": 1
+    }
+   ],
+   "source": "quietOS (candidates informed by a SapphireOS review; written from documented names)",
+   "max_mode": null,
+   "min_build": 0,
+   "max_build": 99999,
+   "condition": null
+  },
+  {
+   "id": "ac_cpu_mitigations",
+   "name": "Keep CPU (Spectre / Meltdown) mitigations ON",
+   "desc": "Writes Microsoft's documented values that keep the CPU mitigations enabled and replaces the default 'Disable Spectre/Meltdown mitigations' tweak while it is on. Needs a restart.",
+   "category": "Anti-cheat",
+   "min_mode": null,
+   "evidence": "documented",
+   "reversible": "restart",
+   "restart": true,
+   "conflicts": [
+    "mitigations_off"
+   ],
+   "ops": [
+    {
+     "t": "reg",
+     "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management",
+     "name": "FeatureSettingsOverride",
+     "type": "REG_DWORD",
+     "data": 0
+    },
+    {
+     "t": "reg",
+     "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management",
+     "name": "FeatureSettingsOverrideMask",
+     "type": "REG_DWORD",
+     "data": 3
+    }
+   ],
+   "source": "quietOS (candidates informed by a SapphireOS review; written from documented names)",
+   "max_mode": null,
+   "min_build": 0,
+   "max_build": 99999,
+   "condition": null
+  },
+  {
+   "id": "start_tiles_clear_win10",
+   "name": "Windows 10: clear the Start menu tiles (Productivity, Explore)",
+   "desc": "Resets the Start menu to an empty tile layout, so the Productivity and Explore groups on the right are gone. Uses Microsoft's documented Start layout policy, applied once and then released, so you can still pin tiles afterwards. Windows 10 only. Cannot be undone automatically.",
+   "category": "Appearance",
+   "min_mode": "optimized",
+   "evidence": "claimed",
+   "reversible": "hard",
+   "max_build": 21999,
+   "ops": [
+    {
+     "t": "ps",
+     "native": true,
+     "ok_codes": [
+      0
+     ],
+     "timeout": 120,
+     "apply": "$ErrorActionPreference = 'Continue'\n$dir = Join-Path $env:ProgramData 'quietOS'\nNew-Item -ItemType Directory -Path $dir -Force | Out-Null\n$file = Join-Path $dir 'empty-start-layout.xml'\n$xml = '<LayoutModificationTemplate xmlns=\"http://schemas.microsoft.com/Start/2014/LayoutModification\" xmlns:defaultlayout=\"http://schemas.microsoft.com/Start/2014/FullDefaultLayout\" xmlns:start=\"http://schemas.microsoft.com/Start/2014/StartLayout\" Version=\"1\"><LayoutOptions StartTileGroupCellWidth=\"6\" /><DefaultLayoutOverride><StartLayoutCollection><defaultlayout:StartLayout GroupCellWidth=\"6\" /></StartLayoutCollection></DefaultLayoutOverride></LayoutModificationTemplate>'\n[IO.File]::WriteAllText($file, $xml, (New-Object System.Text.UTF8Encoding($false)))\n$key = 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer'\nNew-Item -Path $key -Force | Out-Null\nSet-ItemProperty -Path $key -Name 'LockedStartLayout' -Value 1 -Type DWord\nSet-ItemProperty -Path $key -Name 'StartLayoutFile' -Value $file -Type ExpandString\nGet-Process -Name explorer -ErrorAction SilentlyContinue | Stop-Process -Force\nStart-Sleep -Seconds 6\ntry { (New-Object -ComObject WScript.Shell).SendKeys('^{ESCAPE}'); Start-Sleep -Seconds 4; (New-Object -ComObject WScript.Shell).SendKeys('{ESC}') } catch { }\nSet-ItemProperty -Path $key -Name 'LockedStartLayout' -Value 0 -Type DWord\nRemove-ItemProperty -Path $key -Name 'StartLayoutFile' -ErrorAction SilentlyContinue\nGet-Process -Name explorer -ErrorAction SilentlyContinue | Stop-Process -Force\nStart-Sleep -Seconds 4\nif (-not (Get-Process -Name explorer -ErrorAction SilentlyContinue)) { Start-Process explorer.exe }\nWrite-Host 'quietOS Start: empty tile layout applied and released'\nexit 0"
+    }
+   ],
+   "source": "quietOS (candidates informed by a SapphireOS review; written from documented names)",
+   "max_mode": null,
+   "restart": false,
+   "min_build": 0,
+   "condition": null
+  },
+  {
+   "id": "start_hide_lists",
+   "name": "Start menu: hide 'recently added' and 'most used' lists",
+   "desc": "Microsoft policies that remove the most-used and recently-added app lists from Start, and stop Windows tracking which programs you launch for them.",
+   "category": "Appearance",
+   "min_mode": "optimized",
+   "evidence": "documented",
+   "reversible": "reversible",
+   "ops": [
+    {
+     "t": "reg",
+     "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer",
+     "name": "HideRecentlyAddedApps",
+     "type": "REG_DWORD",
+     "data": 1
+    },
+    {
+     "t": "reg",
+     "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer",
+     "name": "ShowOrHideMostUsedApps",
+     "type": "REG_DWORD",
+     "data": 2
+    },
+    {
+     "t": "reg",
+     "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer",
+     "name": "NoStartMenuMFUprogramsList",
+     "type": "REG_DWORD",
+     "data": 1
+    },
+    {
+     "t": "reg",
+     "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+     "name": "Start_TrackProgs",
+     "type": "REG_DWORD",
+     "data": 0
+    }
+   ],
+   "source": "quietOS (candidates informed by a SapphireOS review; written from documented names)",
+   "max_mode": null,
+   "restart": false,
+   "min_build": 0,
+   "max_build": 99999,
+   "condition": null
+  },
+  {
+   "id": "start_win11_no_recommended",
+   "name": "Windows 11: Start without the Recommended section",
+   "desc": "Uses the 'more pins' Start layout and turns off recommendations, recent files and account notifications in Start. Windows 11 only.",
+   "category": "Appearance",
+   "min_mode": "optimized",
+   "evidence": "claimed",
+   "reversible": "reversible",
+   "min_build": 22000,
+   "ops": [
+    {
+     "t": "reg",
+     "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+     "name": "Start_Layout",
+     "type": "REG_DWORD",
+     "data": 1
+    },
+    {
+     "t": "reg",
+     "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+     "name": "Start_IrisRecommendations",
+     "type": "REG_DWORD",
+     "data": 0
+    },
+    {
+     "t": "reg",
+     "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+     "name": "Start_AccountNotifications",
+     "type": "REG_DWORD",
+     "data": 0
+    },
+    {
+     "t": "reg",
+     "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+     "name": "Start_TrackDocs",
+     "type": "REG_DWORD",
+     "data": 0
+    }
+   ],
+   "source": "quietOS (candidates informed by a SapphireOS review; written from documented names)",
+   "max_mode": null,
+   "restart": false,
    "max_build": 99999,
    "condition": null
   }

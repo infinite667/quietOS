@@ -11,6 +11,7 @@ Each tweak:
                         preference  - usability or taste, no performance claim
                         reasoned    - our own reasoning, to be confirmed by measurement
   reversible          : reversible | restart | reinstall | hard
+  conflicts           : ids of tweaks that must not be active together with this one (this one wins)
   restart             : True if a reboot is needed for it to take effect
   min_build/max_build : Windows build range it applies to
   condition           : name of a hardware check (see hardware.check_condition)
@@ -52,9 +53,9 @@ def _appx(names):
 CUSTOM = [
     # ------------------------------------------------------------------ appearance (every mode)
     dict(id="theme_dark", name="quietOS dark theme and wallpaper",
-         desc="Dark mode with a Windows 11 taskbar colour reapply after theme activation, quietOS wallpaper, and standard desktop icons: This PC, User Files, Recycle Bin.",
+         desc="Dark mode with the dark 'Storm' accent colour (fixes the white taskbar on Windows 11), a taskbar colour reapply after theme activation, quietOS wallpaper, and standard desktop icons: This PC, User Files, Recycle Bin.",
          category="Appearance", min_mode="normal", evidence="preference", reversible="reversible",
-         ops=theme.REG_OPS + [{"t": "theme"}] + theme.DESKTOP_ICON_OPS),
+         ops=theme.REG_OPS + [{"t": "theme"}] + theme.ACCENT_OPS + theme.DESKTOP_ICON_OPS),
     dict(id="classic_menu", name="Classic right-click menu (Windows 11)",
          desc="Brings back the full context menu without 'Show more options'. Takes effect after Explorer restarts.",
          category="Appearance", min_mode=None, evidence="preference", reversible="reversible", min_build=22000,
@@ -177,15 +178,26 @@ CUSTOM = [
          ops=_appx(["Microsoft.WindowsCamera*", "Microsoft.WindowsAlarms*", "Microsoft.WindowsSoundRecorder*",
                     "Microsoft.MicrosoftStickyNotes*", "Microsoft.Office.OneNote*"])),
     # ------------------------------------------------------------------ components
-    dict(id="remove_edge", name="Remove Microsoft Edge",
-         desc="Uses signed local Microsoft Edge setup.exe only; no downloads or interactive prompts. Keeps WebView2; Windows may prevent removal.",
+    dict(id="remove_edge", name="Remove Microsoft Edge and Edge Update",
+         desc="Runs Edge's own signed setup.exe --uninstall (after setting the updater's AllowUninstall switch), disables the Edge Update services and tasks, removes Edge startup entries, and blocks Edge from being reinstalled or updated. WebView2 is kept. No downloads. If Windows refuses, the log shows what Microsoft's setup answered and Verify lists Edge as still installed.",
          category="Components", min_mode="gaming", evidence="preference", reversible="reinstall",
-         ops=[{"t": "ps",
+         ops=[{"t": "svc", "name": "edgeupdate", "start": 4},
+              {"t": "svc", "name": "edgeupdatem", "start": 4},
+              {"t": "svc", "name": "MicrosoftEdgeElevationService", "start": 4},
+              {"t": "reg", "path": r"HKLM\SOFTWARE\Policies\Microsoft\EdgeUpdate", "name": "Install{56EB18F8-B008-4CBD-B6D2-8C97FE7E9062}", "type": "REG_DWORD", "data": 0},
+              {"t": "reg", "path": r"HKLM\SOFTWARE\Policies\Microsoft\EdgeUpdate", "name": "Update{56EB18F8-B008-4CBD-B6D2-8C97FE7E9062}", "type": "REG_DWORD", "data": 0},
+              {"t": "reg", "path": r"HKLM\SOFTWARE\Microsoft\EdgeUpdate", "name": "DoNotUpdateToEdgeWithChromium", "type": "REG_DWORD", "data": 1},
+              {"t": "ps",
                "apply": "& '{res}\\scripts\\quietOS-RemoveEdge.ps1'",
-               "verify_absent": True,
+               "native": True, "ok_codes": [0],
                "revert": "$ErrorActionPreference = 'Continue'\n& '{res}\\scripts\\RemoveEdge.ps1' -InstallEdge -NonInteractive",
                "check_absent": ["%ProgramFiles(x86)%\\Microsoft\\Edge\\Application\\msedge.exe"],
                "timeout": 900}]),
+    dict(id="edge_no_background", name="Edge: no startup boost and no background mode",
+         desc="Microsoft's documented Edge policies StartupBoostEnabled and BackgroundModeEnabled set to off, so Edge does not start msedge.exe processes at sign-in or keep running after you close it. Matters when you keep Edge.",
+         category="Performance", min_mode="optimized", evidence="documented", reversible="reversible",
+         ops=[{"t": "reg", "path": r"HKLM\SOFTWARE\Policies\Microsoft\Edge", "name": "StartupBoostEnabled", "type": "REG_DWORD", "data": 0},
+              {"t": "reg", "path": r"HKLM\SOFTWARE\Policies\Microsoft\Edge", "name": "BackgroundModeEnabled", "type": "REG_DWORD", "data": 0}]),
     dict(id="remove_onedrive", name="Remove OneDrive",
          desc="Uninstalls OneDrive. Skipped automatically if any user's OneDrive folder contains files.",
          category="Components", min_mode="gaming", evidence="preference", reversible="reinstall",
@@ -242,6 +254,7 @@ def _load_imported():
             continue
     for t in data:
         t.setdefault("reversible", "reversible")
+        t.setdefault("conflicts", [])
         t.setdefault("restart", any(o["t"] == "svc" for o in t["ops"]))
     return data
 
@@ -278,7 +291,11 @@ def effective_ids(mode, selection=None):
     ids = {t["id"] for t in TWEAKS if in_mode(t, mode)}
     ids |= set(sel.get("include", []))
     ids -= set(sel.get("exclude", []))
-    return {i for i in ids if i in BY_ID}
+    ids = {i for i in ids if i in BY_ID}
+    # a tweak that conflicts with an active one is dropped (anti-cheat settings beat the performance tweaks they contradict)
+    for i in list(ids):
+        ids -= set(BY_ID[i].get("conflicts", []))
+    return ids
 
 
 def mode_default_setting(setting, mode):

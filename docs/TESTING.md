@@ -66,3 +66,26 @@ The end of the log (`C:\ProgramData\quietOS\logs`, newest file) says either `All
 lists `APPS THAT ARE STILL INSTALLED` with the reason for each. If you run the playbook again on the same PC, it first
 repairs anything from the earlier run that did not stick. Otherwise open the menu, press **V**, then **F**.
 Stale Start menu entries usually disappear after the Start cache refresh and a sign-out; restart Explorer or sign out if one remains.
+
+## If the menu does not open
+Run it from an administrator PowerShell instead: `& 'C:\Program Files\quietOS\quietos.ps1'`. In 0.8 the launcher can no longer loop; if it still fails the window now stays open with the reason.
+
+## The automatic report after the first sign-in
+About four minutes after the first sign-in, quietOS writes `process-report-*.txt` and `verify-*.txt` into `C:\ProgramData\quietOS\logs`.
+The process report ends with **EXPECTED GONE, STILL RUNNING**: every process quietOS removed that is still alive (Edge, Defender, OneDrive, Copilot, Teams...),
+and whether a restart is still pending. Send those two files back.
+
+## Testing 1.0 on Windows 11 (the plan)
+1. VM snapshot. Real-time protection and Tamper Protection OFF. Drag in `quietOS-v1.0.0.apbx`. Gaming (default) first, then try Extreme.
+2. After the restart: does "quietOS Menu" open once? Is Edge gone? In Task Manager: any Microsoft Defender or Google Updater process left?
+3. Open the menu, go to the **Anti-cheat** page. Compare its list with Vanguard's own pre-check. Press A, then S, restart, and check again.
+4. About four minutes after the first sign-in, send `process-report-*.txt` and `verify-*.txt` from `C:\ProgramData\quietOS\logs`.
+5. If a Defender program is still running: `quietOS-Menu.cmd` is not needed; run an admin PowerShell: `& 'C:\Program Files\quietOS\quietos.ps1' -Cli defender check`.
+
+## Testing 1.0.1 on Windows 11 (the plan)
+1. VM snapshot. Real-time protection and Tamper Protection OFF. Drag in `quietOS-v1.0.1.apbx`, Extreme (or Gaming). The playbook should now run to the end.
+2. Open `C:\ProgramData\quietOS\logs` and read the newest `install-summary-*.txt`. It lists anything left and what to do.
+3. Check the taskbar: it should be dark (the "Storm" accent is selected in Settings > Personalization > Colors).
+4. Edge: is `msedge.exe` gone? If not, the summary says so and the region policy was left enabled; run the playbook once more, or menu V then F.
+5. Defender on build 26200 should disappear after the restart. If a Defender process is still there: menu D, then 1 (restart into Safe Mode), sign in, menu D, then 2, then 3.
+6. Send the install summary, `process-report-*.txt` and `verify-*.txt` (the last two are written about four minutes after the first sign-in).

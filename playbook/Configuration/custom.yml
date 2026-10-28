@@ -259,7 +259,6 @@ actions:
     runas: currentUserElevated
     option: 'mode-normal'
     weight: 10
-    handleExitCodes: { "!0": halt }
   - !writeStatus: {status: 'Applying optimized mode: machine-wide settings (this takes a while)', option: 'mode-optimized'}
   # no runas: AME runs this as TrustedInstaller, so protected settings can be written directly
   - !powerShell:
@@ -276,7 +275,6 @@ actions:
     runas: currentUserElevated
     option: 'mode-optimized'
     weight: 10
-    handleExitCodes: { "!0": halt }
   - !writeStatus: {status: 'Applying gaming mode: machine-wide settings (this takes a while)', option: 'mode-gaming'}
   # no runas: AME runs this as TrustedInstaller, so protected settings can be written directly
   - !powerShell:
@@ -293,7 +291,6 @@ actions:
     runas: currentUserElevated
     option: 'mode-gaming'
     weight: 10
-    handleExitCodes: { "!0": halt }
   - !writeStatus: {status: 'Applying extreme mode: machine-wide settings (this takes a while)', option: 'mode-extreme'}
   # no runas: AME runs this as TrustedInstaller, so protected settings can be written directly
   - !powerShell:
@@ -310,7 +307,6 @@ actions:
     runas: currentUserElevated
     option: 'mode-extreme'
     weight: 10
-    handleExitCodes: { "!0": halt }
   - !writeStatus: {status: 'Refreshing the desktop'}
   - !taskKill: {name: "explorer", errorAction: Ignore}
   - !run: {exe: "explorer.exe", runas: "currentUser", wait: false}

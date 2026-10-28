@@ -61,7 +61,7 @@ class PlaybookTests(unittest.TestCase):
         self.assertLess(reset_index, checkbox_index)
         for a, tok in calls:
             if tok[:2] == ['apply-mode','gaming'] and tok[2] == 'user':
-                self.assertEqual(a['handleExitCodes'], {'!0': 'halt'})
+                self.assertNotIn('handleExitCodes', a, 'a leftover app must never stop the whole installation')
 
     def test_070_browser_first_menu_last(self):
         calls = self._cli_commands()

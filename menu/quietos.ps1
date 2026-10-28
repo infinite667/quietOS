@@ -1,10 +1,11 @@
 # quietOS - menu and engine. Start it from the "quietOS Menu" shortcut (quietOS-Menu.cmd asks for administrator rights).
 # Scripted use (the AME playbook does this):  quietos.ps1 -Cli <command> [arguments]
-#   status | list | opt <kind> <value> | apply-mode <mode> [system|user|preview] | defender status|remove|restore
+#   anticheat [on|off] | defender check | status | list | opt <kind> <value> | apply-mode <mode> [system|user|preview] | defender status|remove|restore
 #   updates normal|notify|paused [days] | updates window [hours] | updates drivers-off|drivers-on
 #   verify [fix] | report | baseline | after | maintain | install | uninstall | browser <name> | revert-all | selftest [ti]
 param(
     [string]$Cli = '',
+    [switch]$Elevated,
     [Parameter(ValueFromRemainingArguments = $true)][string[]]$Rest
 )
 $ErrorActionPreference = 'Stop'
@@ -24,11 +25,27 @@ function Update-RestartFlag {
     catch { }
 }
 
-try {
-    if ((-not (Test-Admin)) -and (@('list') -notcontains $Cli)) {
-        Write-Host 'quietOS needs administrator rights. Start it from the "quietOS Menu" shortcut.' -ForegroundColor Red
+# Elevation lives here, not in the .cmd launcher. The old launcher asked `net session` whether it was elevated, and that
+# command needs the Server service (LanmanServer). With that service disabled it always said "no", so the launcher kept
+# starting itself again and again. Here we ask Windows directly, relaunch at most once, and never loop.
+if ((-not (Test-Admin)) -and (@('list') -notcontains $Cli)) {
+    if ($Elevated) {
+        Write-Host 'quietOS could not get administrator rights. Right-click "quietOS Menu" and choose Run as administrator.' -ForegroundColor Red
+        try { [void](Read-Host 'Press Enter to close') } catch { }
         exit 1
     }
+    $argText = '-NoProfile -ExecutionPolicy Bypass -File "' + $PSCommandPath + '" -Elevated'
+    if ($Cli) { $argText += ' -Cli ' + $Cli }
+    foreach ($r in @($Rest)) { if ($r) { $argText += ' ' + $r } }
+    try { Start-Process -FilePath 'powershell.exe' -ArgumentList $argText -Verb RunAs }
+    catch { Write-Host ('quietOS needs administrator rights and the request was declined: ' + $_.Exception.Message) -ForegroundColor Red; exit 1 }
+    exit 0
+}
+if ($Elevated -and (-not $Cli)) {
+    try { $Host.UI.RawUI.WindowTitle = 'quietOS menu'; [void](& cmd.exe /c 'mode con: cols=110 lines=50') } catch { }
+}
+
+try {
     Initialize-Quiet
     $Rest = @(Get-List $Rest)
     $a1 = if ($Rest.Count -gt 0) { [string]$Rest[0] } else { '' }
@@ -57,9 +74,21 @@ try {
         'defender' {
             switch ($a1) {
                 'status' { Write-Host ('state: ' + $script:State['defender']['state'] + '  method: ' + (Get-DefenderMethod) + '  tamper protection on: ' + (Test-TamperOn)) }
+                'safemode' {
+                    if ($a2 -eq 'on') { if (Set-SafeBoot $true) { Write-Host 'Safe Mode is set for the next restart. After signing in, run: quietos.ps1 -Cli defender finish, then: quietos.ps1 -Cli defender safemode off' } else { Write-Host 'bcdedit refused'; $code = 1 } }
+                    elseif ($a2 -eq 'off') { if (Set-SafeBoot $false) { Write-Host 'Safe Mode is cleared. Restart to return to normal.' } else { Write-Host 'bcdedit refused'; $code = 1 } }
+                    else { Write-Host 'usage: defender safemode on|off' }
+                }
+                'finish' { $r = Remove-Defender; Write-Log $r.Msg $(if ($r.Ok) { 'ok' } else { 'err' }); if (-not $r.Ok) { $code = 1 } }
+                'check' {
+                    Write-Host ('recorded state: ' + $script:State['defender']['state'] + '   method: ' + (Get-DefenderMethod) + '   Tamper Protection on: ' + (Test-TamperOn))
+                    $lo = @(Get-DefenderLeftovers)
+                    if ($lo.Count -eq 0) { Write-Host 'every Defender service is disabled' } else { Write-Host ('NOT disabled: ' + ($lo -join ', ')) }
+                    foreach ($l in @(Get-ExpectedGoneReport)) { Write-Host $l }
+                }
                 'remove' { $script:State['settings']['defender'] = 'removed'; $r = Remove-Defender; Write-Log $r.Msg $(if ($r.Ok) { 'ok' } else { 'err' }); if (-not $r.Ok) { $code = 1 } }
                 'restore' { $script:State['settings']['defender'] = 'present'; $r = Restore-Defender; Write-Log $r.Msg $(if ($r.Ok) { 'ok' } else { 'err' }); if (-not $r.Ok) { $code = 1 } }
-                default { Write-Host 'usage: defender status|remove|restore' }
+                default { Write-Host 'usage: defender status|check|remove|restore|finish|safemode on|off' }
             }
         }
         'updates' {
@@ -74,11 +103,20 @@ try {
         'modern-audit' { $rep = Save-ModernAudit; foreach ($l in @($rep.Lines | Select-Object -First 80)) { Write-Host $l }; Write-Host ('full modern audit: ' + $rep.Path) }
         'apps' { $rep = Save-AppxAudit; foreach ($l in @($rep.Lines | Select-Object -First 80)) { Write-Host $l }; Write-Host ('full audit: ' + $rep.Path) }
         'report' { $rep = Save-ProcessReport; foreach ($l in @($rep.Lines | Select-Object -First 40)) { Write-Host $l }; Write-Host ('full report: ' + $rep.Path) }
+        'anticheat' {
+            switch ($a1) {
+                'on' { Invoke-Opt 'anticheat' 'on'; Write-Host 'anti-cheat settings recorded as ON; run apply-mode again (or press S in the menu) to apply them' }
+                'off' { Invoke-Opt 'anticheat' 'off' }
+                default { foreach ($l in @(Get-AntiCheatLines (Get-AntiCheatStatus))) { Write-Host $l } }
+            }
+        }
         'baseline' { Save-Baseline; Write-Log 'baseline saved' 'ok' }
         'after' { Save-After; Write-Log 'measurement saved' 'ok' }
         'after-first-run' {
             Update-RestartFlag
             Save-After
+            try { [void](Save-ProcessReport) } catch { Write-Log ('process report failed: ' + $_.Exception.Message) 'warn' }
+            try { [void](Invoke-Verify $false) } catch { Write-Log ('verify failed: ' + $_.Exception.Message) 'warn' }
             Unregister-ScheduledTask -TaskName 'quietOS first measurement' -Confirm:$false -ErrorAction SilentlyContinue
         }
         'maintain' { Update-RestartFlag; $m = Invoke-UpdateMaintain; if ($m) { Write-Log $m 'ok' } }
@@ -99,5 +137,6 @@ catch {
         if ($_.ScriptStackTrace) { Write-Log ('  Script stack: ' + [string]$_.ScriptStackTrace) 'err' }
     }
     catch { Write-Host $msg -ForegroundColor Red }
+    if ($Elevated -and (-not $Cli)) { try { Write-Host $msg -ForegroundColor Red; [void](Read-Host 'quietOS stopped with an error. Press Enter to close') } catch { } }
     exit 1
 }

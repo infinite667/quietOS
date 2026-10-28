@@ -41,3 +41,45 @@ comes from the user's own test runs, reported by dictation, in a virtual machine
 ## 0.5.1 test candidate (2026-10-28)
 - Not run on Windows or AME. New checkbox defaults, AppX verifier and audit require user validation.
 - Linux-side Python tests/static lint are the only checks. An AME successful load is NOT yet confirmed for 0.5.1.
+
+
+## Rounds 8 and 9 (0.7 tested by the user; 0.8 is the answer)
+Between 0.5 and 0.7 the project was also edited with ChatGPT (0.6, 0.6.1, 0.7). Findings from the user's tests of 0.7:
+
+| # | Environment | What happened | Root cause | Fix (0.8) | Status |
+|---|---|---|---|---|---|
+| 8 | Windows, Extreme | Opening "quietOS Menu" opened new empty command windows again and again | The launcher tested for administrator rights with `net session`; that needs the Server service, which Extreme disables (my 0.3 tweak). So it always relaunched itself | Admin check moved into PowerShell with a one-shot guard; file-sharing-server tweak made optional | fix delivered; not yet confirmed |
+| 9 | Windows | Edge not removed; Edge and Edge Update in the process list | 0.7's script lacked the `AllowUninstall` switch, ignored Edge Update, and a surviving Edge was logged but recorded as applied. (Atlas's original script downloads a third-party program, which 0.7 correctly removed.) | New Microsoft-only removal script, updater services/tasks disabled, install/update policies for Edge Stable, honest failure | fix delivered; not yet confirmed |
+| 10 | Windows | Defender processes still listed although Defender should be removed in Extreme | Not diagnosed: possibly a restart still pending, Tamper Protection, or services the policy method (builds below 26100) did not cover | More services/policies, SmartScreen, and an "expected gone, still running" report that names each leftover and whether a restart is pending | needs the new report from the user |
+| 11 | Windows | Start menu still showed Productivity/Explore tiles | No Start layout handling existed | Start layout reset (Windows 10) and Start settings (Windows 11) | fix delivered; not yet confirmed |
+| 12 | Windows | Process count "still high" | Not diagnosed without data; Edge and Defender alone explain part of it | The automatic first-sign-in report will provide the data | needs the report |
+
+What worked in 0.7 according to the user: it ran, Copilot and several other apps were removed, and the rest looked fine.
+
+
+## Rounds 13 to 17 (0.8 tested by the user on Windows 10, Extreme; 1.0 is the answer)
+
+| # | What was seen | Root cause | Fix in 1.0 | Status |
+|---|---|---|---|---|
+| 13 | Screenshots: Microsoft Defender Antimalware Service (about 113 MB), Core Service, "AI Platform" and "Session Helper" still running | Not proven (no log). Likely candidates: the core service start type was never changed or was refused; a recorded "removed" meant later runs skipped it; new Defender components not on the old lists. The old code reported "staged" even when changes failed | Find by name and by program location, read every change back, report a refused core service, repair on re-run, `defender check`, path-based leftover report | needs a real run |
+| 14 | Four "Google Updater (x64)" processes at idle | Chrome's updater runs resident through its services and tasks | Policies + services on demand + tasks disabled for Chrome, Brave, Firefox (Gaming, Extreme) | needs a real run |
+| 15 | Vanguard Pre-Check window: Windows 11 25H2 x, Secure Boot x, TPM 2.0 ok, VBS x, HVCI x, IOMMU ok | Windows 10 PC; default Gaming turns VBS/HVCI off. Vanguard Pre-Check and FACEIT now require them | Anti-cheat page with live check and switches that override the conflicting defaults | needs a real run on Windows 11 |
+| 16 | Process list at idle about 90 to 100 (about 80 after removing everything): AMD External Events x2, Nahimic / A-Volute, Realtek Audio service x2, MoUSO worker, NVIDIA containers, Lenovo Fn service | OEM helper services start at boot | Start-on-demand for AMD events, Nahimic / A-Volute, Realtek console (Extreme only) | needs a real run |
+| 17 | In-game behaviour (League of Legends) on Windows 10 | n/a | n/a | **confirmed good by the user** |
+
+Not changed on purpose: NVIDIA containers (ShadowPlay / GeForce features), the Lenovo Fn-key service, MoUSO (needed for the update window).
+
+
+## Rounds 18 to 24 (1.0 tested on Windows 11 Pro 26200.9711, Extreme, AME 0.8.4; 1.0.1 is the answer)
+
+| # | What was seen (from the user's Log.yml and Output.txt) | Root cause | Fix in 1.0.1 | Status |
+|---|---|---|---|---|
+| 18 | Playbook halted: `apply-mode extreme user ... exit code 1 ... handled with filter '!0' --> Halt` | `Invoke-AppxFinish` threw because `Microsoft.Edge.GameAssist` was still installed; the user pass was set to halt on any error | Leftovers are reported only; the pass cannot halt AME; install summary file | fix delivered, not yet run |
+| 19 | 14 tweaks `x failed`, all `FAILED deprovision ...: The system cannot find the path specified` | Stale provisioning records (files already gone). The registered apps were removed fine. 0.6's stricter check counted the records as failures | Stale records remembered and ignored; deprovision marker still written | fix delivered |
+| 20 | Hundreds of `previous snapshot X has a null/invalid operation at index N` | PowerShell collapses a one-item array assigned from an `if` expression. Every one-operation tweak looked broken and was never verified (bug present since 0.2; 0.7 only hid the symptom with a guard) | Fixed at the source, guarded by a test | fix delivered |
+| 21 | `setup.exe finished with exit code 93`, Edge still installed | Microsoft does not allow removing Edge outside the EEA; the decision is read from a Windows region policy file | Enable the documented "Edge is uninstallable" policy for the device region (backup, validity check, restore), retry. Sources: Pureinfotech (tested on 25H2, April 2026), community edge-remover | fix delivered |
+| 22 | `Windows refused to disable the Defender antivirus service ... Attempted to perform an unauthorized operation` (WinDefend, WdNisSvc, WdFilter, WdNisDrv, WdBoot, MdCoreSvc); Sense and web-threat services changed fine | Core Defender service keys are protected in a normal boot even from TrustedInstaller and with Tamper Protection off (Windows OS Hub, ElevenForum, LazyAdmin, MalwareTips agree: Safe Mode is the working route). Explains the Windows 10 result in 0.8. On build 26100+ the component package removes Defender at the restart, so my 1.0 check misreported | Registry then Service Control Manager, read back; refusal reported honestly and recorded as NOT removed; guided Safe Mode page (key D); package method not misreported | fix delivered |
+| 23 | (user) Windows 11 taskbar stays white | Accent colour left at the default blue. Choosing the dark preset **Storm** in Personalization > Colors fixes it | Storm accent written after theme activation, colours refreshed | fix delivered |
+| 24 | `warning: user registry value is protected ... TaskbarDa` | Windows protects that value; the Widgets policy covers it | Logged as informational | fix delivered |
+
+Not found in this log: any result for the browser updaters, the anti-cheat page, or the process counts (the run stopped before the first sign-in report).

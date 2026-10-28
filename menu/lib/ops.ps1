@@ -142,6 +142,8 @@ function Get-QAppxState($op) {
                 $key = 'prov:' + [string]$pkg.PackageName
                 if ($seen.ContainsKey($key)) { continue }
                 $seen[$key] = $true
+                # a record whose files are already gone (Windows says "cannot find the path"): remembered, not counted
+                if ($script:State['stale_provisioned'].ContainsKey([string]$pkg.PackageName)) { continue }
                 [void]$provisioned.Add($pkg)
             }
         }
@@ -171,8 +173,13 @@ function Remove-OnePackage($Pkg) {
     $left = @(Get-QAppxInstalled ([string]$Pkg.Name) | Where-Object { $_.PackageFullName -eq $full })
     return @{ Ok = ($left.Count -eq 0); Protected = $false; Err = (($errors | Select-Object -Unique) -join ' | ') }
 }
+function Get-FamilyFromPackageName([string]$PackageName) {
+    if ($PackageName -match '^([^_]+)_.+_([^_]+)$') { return ($Matches[1] + '_' + $Matches[2]) }
+    return ''
+}
 function Op-AppxApply($op) {
     $removed = New-Object System.Collections.ArrayList
+    $mark = New-Object System.Collections.ArrayList
     $fail = @()
     $before = Get-QAppxState $op
     # Parent bundles first, then main packages; some versions need both.
@@ -185,6 +192,7 @@ function Op-AppxApply($op) {
         $res = Remove-OnePackage $pkg
         if ($res.Ok) {
             [void]$removed.Add(@{ name = [string]$pkg.Name; pfn = [string]$pkg.PackageFamilyName })
+            [void]$mark.Add([string]$pkg.PackageFamilyName)
             Write-Log ('    removed ' + $full) 'dim'
         }
         else {
@@ -195,20 +203,33 @@ function Op-AppxApply($op) {
     foreach ($pkg in @($before.Provisioned)) {
         try {
             Remove-AppxProvisionedPackage -Online -PackageName ([string]$pkg.PackageName) -ErrorAction Stop | Out-Null
+            [void]$mark.Add((Get-FamilyFromPackageName ([string]$pkg.PackageName)))
             Write-Log ('    deprovisioned ' + $pkg.PackageName) 'dim'
         }
         catch {
-            $fail += ('provisioned ' + $pkg.PackageName + ': ' + $_.Exception.Message)
-            Write-Log ('    FAILED deprovision ' + $pkg.PackageName + ': ' + $_.Exception.Message) 'warn'
+            $m = [string]$_.Exception.Message
+            if ($m -match '(?i)cannot find the (path|file)|0x80070002|0x80070003') {
+                # a provisioning record whose files are already gone: Windows cannot remove it, and it does nothing.
+                # Remember it so it is not counted as a failure again, and block it from coming back for new users.
+                $script:State['stale_provisioned'][[string]$pkg.PackageName] = (Get-UnixTime)
+                [void]$mark.Add((Get-FamilyFromPackageName ([string]$pkg.PackageName)))
+                Write-Log ('    provisioning record ' + $pkg.PackageName + ' is stale (its files are already gone); ignoring it') 'dim'
+            }
+            else {
+                $fail += ('provisioned ' + $pkg.PackageName + ': ' + $m)
+                Write-Log ('    FAILED deprovision ' + $pkg.PackageName + ': ' + $m) 'warn'
+            }
         }
+    }
+    # tell Windows not to bring these apps back for new user accounts
+    foreach ($fam in @($mark | Where-Object { $_ } | Select-Object -Unique)) {
+        try { New-Item -Path ($script:Deprov + $fam) -Force -ErrorAction Stop | Out-Null } catch { }
     }
     $after = Get-QAppxState $op
     foreach ($pkg in @($after.Installed)) { $fail += ('still registered: ' + $pkg.PackageFullName) }
     foreach ($pkg in @($after.Provisioned)) { $fail += ('still provisioned: ' + $pkg.PackageName) }
     foreach ($pkg in @($after.Protected)) { Write-Log ('    protected, left untouched: ' + $pkg.PackageFullName) 'warn' }
     if ($fail.Count -gt 0) { throw ('AppX removal incomplete: ' + (($fail | Select-Object -Unique) -join ' | ')) }
-    # Windows manages deprovision markers when its provisioning operation succeeds.
-    # Do not manufacture markers for third-party apps or erase unknown original markers on undo.
     return @{ removed = @($removed.ToArray()); protected = @($after.Protected | ForEach-Object { [string]$_.PackageFullName }) }
 }
 function Op-AppxLeftovers($op) {
@@ -313,11 +334,13 @@ function Invoke-OpScript([string]$Code) {
     $Code = $Code.Replace('{res}', $script:Res)
     $sb = [scriptblock]::Create($Code)
     $global:LASTEXITCODE = 0
-    $out = (& $sb 2>&1 | Out-String)
+    # *>&1 (all streams): in Windows PowerShell 5.1 Write-Host output is NOT captured by 2>&1
+    $out = (& $sb *>&1 | Out-String)
     return @{ Code = [int]$global:LASTEXITCODE; Out = $out }
 }
 function Op-PsApply($op) {
     $r = Invoke-OpScript $op['apply']
+    foreach ($line in @(([string]$r.Out) -split "`r?`n")) { if ($line.Trim()) { Write-Log ('    | ' + $line.Trim()) 'dim' } }
     $ok = @(0)
     if ($op['ok_codes']) { $ok = @($op['ok_codes'] | ForEach-Object { [int]$_ }) }
     $code = 0
@@ -330,8 +353,7 @@ function Op-PsApply($op) {
             if (Test-Path -LiteralPath $path) { $present += $path }
         }
         if ($present.Count -gt 0) {
-            Write-Log ('    Windows did not remove this app; not claiming success: ' + ($present -join ', ')) 'warn'
-            return @{ rc = 1; note = 'uninstall not completed; see Verify/manual removal' }
+            throw ('Windows did not remove this app: ' + ($present -join ', '))
         }
     }
     return @{ rc = $code; note = $(if ($code -ne 0) { 'skipped by script' } else { '' }) }
@@ -445,6 +467,61 @@ function Op-HidepageRevert($op, $snap) {
     else { [void](Remove-RegValueDirect $script:PagesKey 'SettingsPageVisibility') }
 }
 
+# ------------------------------------------------------------------ services and scheduled tasks matched by name pattern
+# For names that carry a version number (GoogleUpdaterService147.0.7690.0) or differ between PC makers (Nahimic*, A-Volute*).
+function Test-NameLike([string]$Name, $Patterns) {
+    foreach ($p in @($Patterns)) { if ($Name -like [string]$p) { return $true } }
+    return $false
+}
+function Op-SvcmatchApply($op) {
+    $changed = @{}
+    $target = [int]$op['start']
+    foreach ($name in (Get-RegSubKeys $script:ServicesRoot)) {
+        if (-not (Test-NameLike $name $op['patterns'])) { continue }
+        $p = $script:ServicesRoot + '\' + $name
+        $cur = Get-RegValue $p 'Start'
+        if (($null -eq $cur) -or ([int]$cur.Data -eq $target)) { continue }
+        try {
+            Set-RegValueSafe $p 'Start' 'REG_DWORD' $target
+            $changed[$name] = [int]$cur.Data
+            if ($target -eq 4) { [void](Invoke-Native 'sc.exe' @('stop', $name)) }
+            Write-Log ('    service ' + $name + ': start type ' + $cur.Data + ' -> ' + $target) 'dim'
+        }
+        catch { Write-Log ('    could not change service ' + $name + ': ' + $_.Exception.Message) 'warn' }
+    }
+    return @{ changed = $changed }
+}
+function Op-SvcmatchRevert($op, $snap) {
+    $ch = $snap['changed']
+    if ($null -eq $ch) { return }
+    foreach ($name in @($ch.Keys)) { Set-RegValueSafe ($script:ServicesRoot + '\' + $name) 'Start' 'REG_DWORD' ([int]$ch[$name]) }
+}
+function Op-TaskmatchApply($op) {
+    $done = New-Object System.Collections.ArrayList
+    foreach ($t in @(Get-ScheduledTask -ErrorAction SilentlyContinue)) {
+        if (-not (Test-NameLike ([string]$t.TaskName) $op['patterns'])) { continue }
+        if ($t.State.ToString() -eq 'Disabled') { continue }
+        $full = [string]$t.TaskPath + [string]$t.TaskName
+        try {
+            Disable-ScheduledTask -TaskPath $t.TaskPath -TaskName $t.TaskName -ErrorAction Stop | Out-Null
+            [void]$done.Add($full)
+            Write-Log ('    task disabled: ' + $full) 'dim'
+        }
+        catch {
+            $r = Invoke-TI ('Disable-ScheduledTask -TaskPath ' + (ConvertTo-PsQuoted $t.TaskPath) + ' -TaskName ' + (ConvertTo-PsQuoted $t.TaskName) + ' | Out-Null')
+            if ($r.Code -eq 0) { [void]$done.Add($full); Write-Log ('    task disabled: ' + $full) 'dim' }
+            else { Write-Log ('    could not disable task ' + $full + ': ' + $r.Out) 'warn' }
+        }
+    }
+    return @{ disabled = @($done.ToArray()) }
+}
+function Op-TaskmatchRevert($op, $snap) {
+    foreach ($full in @(Get-List $snap['disabled'])) {
+        $tp = Split-TaskPath ([string]$full)
+        try { Enable-ScheduledTask -TaskPath $tp[0] -TaskName $tp[1] -ErrorAction Stop | Out-Null } catch { }
+    }
+}
+
 # ------------------------------------------------------------------ which context an operation needs
 # 'user'   = needs the logged-in user (their registry hive, their apps, their desktop)
 # 'system' = machine-wide (HKLM, services, tasks, packages, power); runs fine as SYSTEM/TrustedInstaller
@@ -471,6 +548,8 @@ function Invoke-OpApply($op) {
         'regkey' { return (Op-RegkeyApply $op) }
         'regfix' { return (Op-RegfixApply $op) }
         'svc' { return (Op-SvcApply $op) }
+        'svcmatch' { return (Op-SvcmatchApply $op) }
+        'taskmatch' { return (Op-TaskmatchApply $op) }
         'task' { return (Op-TaskApply $op) }
         'appx' { return (Op-AppxApply $op) }
         'copilot_desktop' { return (Op-CopilotDesktopApply $op) }
@@ -492,6 +571,8 @@ function Invoke-OpRevert($op, $snap) {
         'regkey' { Op-RegkeyRevert $op $snap }
         'regfix' { Op-RegfixRevert $op $snap }
         'svc' { Op-SvcRevert $op $snap }
+        'svcmatch' { Op-SvcmatchRevert $op $snap }
+        'taskmatch' { Op-TaskmatchRevert $op $snap }
         'task' { Op-TaskRevert $op $snap }
         'appx' { Op-AppxRevert $op $snap }
         'copilot_desktop' { Op-CopilotDesktopRevert $op $snap }
