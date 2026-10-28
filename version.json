@@ -1,7 +1,0 @@
-{
-  "version": "0.1.0",
-  "url": "https://github.com/YOUR-USER/quietos/releases/latest",
-  "notes": "Initial release.",
-  "manifest_version": 1,
-  "tweaks_url": "https://raw.githubusercontent.com/YOUR-USER/quietos/main/tweaks.json"
-}
