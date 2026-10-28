@@ -1,5 +1,5 @@
 {
- "version": "0.6.0",
+ "version": "0.7.0",
  "modes": [
   "normal",
   "optimized",
@@ -141,9 +141,9 @@
  },
  "expected_counts": {
   "normal": 1,
-  "optimized": 63,
-  "gaming": 93,
-  "extreme": 112
+  "optimized": 65,
+  "gaming": 95,
+  "extreme": 114
  },
  "tweaks": [
   {
@@ -2847,7 +2847,7 @@
   {
    "id": "theme_dark",
    "name": "quietOS dark theme and wallpaper",
-   "desc": "Dark mode using Windows' own dark theme (the same method as ReviOS) with the quietOS wallpaper. No accent colour is forced, so the taskbar keeps Windows' standard dark look.",
+   "desc": "Dark mode with a Windows 11 taskbar colour reapply after theme activation, quietOS wallpaper, and standard desktop icons: This PC, User Files, Recycle Bin.",
    "category": "Appearance",
    "min_mode": "normal",
    "evidence": "preference",
@@ -2871,6 +2871,13 @@
      "t": "reg",
      "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
      "name": "ColorPrevalence",
+     "type": "REG_DWORD",
+     "data": 0
+    },
+    {
+     "t": "reg",
+     "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+     "name": "EnableTransparency",
      "type": "REG_DWORD",
      "data": 0
     },
@@ -2915,6 +2922,76 @@
     },
     {
      "t": "theme"
+    },
+    {
+     "t": "reg",
+     "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\HideDesktopIcons\\NewStartPanel",
+     "name": "{20D04FE0-3AEA-1069-A2D8-08002B30309D}",
+     "type": "REG_DWORD",
+     "data": 0
+    },
+    {
+     "t": "reg",
+     "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\HideDesktopIcons\\NewStartPanel",
+     "name": "{59031A47-3F72-44A7-89C5-5595FE6B30EE}",
+     "type": "REG_DWORD",
+     "data": 0
+    },
+    {
+     "t": "reg",
+     "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\HideDesktopIcons\\NewStartPanel",
+     "name": "{645FF040-5081-101B-9F08-00AA002F954E}",
+     "type": "REG_DWORD",
+     "data": 0
+    },
+    {
+     "t": "reg",
+     "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\HideDesktopIcons\\NewStartPanel",
+     "name": "{F02C1A0D-BE21-4350-88B0-7367FC96EF3C}",
+     "type": "REG_DWORD",
+     "data": 1
+    },
+    {
+     "t": "reg",
+     "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\HideDesktopIcons\\NewStartPanel",
+     "name": "{5399E694-6CE5-4D6C-8FCE-1D8870FDCBA0}",
+     "type": "REG_DWORD",
+     "data": 1
+    },
+    {
+     "t": "reg",
+     "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\HideDesktopIcons\\ClassicStartMenu",
+     "name": "{20D04FE0-3AEA-1069-A2D8-08002B30309D}",
+     "type": "REG_DWORD",
+     "data": 0
+    },
+    {
+     "t": "reg",
+     "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\HideDesktopIcons\\ClassicStartMenu",
+     "name": "{59031A47-3F72-44A7-89C5-5595FE6B30EE}",
+     "type": "REG_DWORD",
+     "data": 0
+    },
+    {
+     "t": "reg",
+     "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\HideDesktopIcons\\ClassicStartMenu",
+     "name": "{645FF040-5081-101B-9F08-00AA002F954E}",
+     "type": "REG_DWORD",
+     "data": 0
+    },
+    {
+     "t": "reg",
+     "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\HideDesktopIcons\\ClassicStartMenu",
+     "name": "{F02C1A0D-BE21-4350-88B0-7367FC96EF3C}",
+     "type": "REG_DWORD",
+     "data": 1
+    },
+    {
+     "t": "reg",
+     "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\HideDesktopIcons\\ClassicStartMenu",
+     "name": "{5399E694-6CE5-4D6C-8FCE-1D8870FDCBA0}",
+     "type": "REG_DWORD",
+     "data": 1
     }
    ],
    "source": "quietOS",
@@ -3691,7 +3768,7 @@
   {
    "id": "remove_edge",
    "name": "Remove Microsoft Edge",
-   "desc": "Uses the RemoveEdge script from Atlas (he3als). Keeps WebView2 because other apps need it.",
+   "desc": "Uses signed local Microsoft Edge setup.exe only; no downloads or interactive prompts. Keeps WebView2; Windows may prevent removal.",
    "category": "Components",
    "min_mode": "gaming",
    "evidence": "preference",
@@ -3699,7 +3776,8 @@
    "ops": [
     {
      "t": "ps",
-     "apply": "$ErrorActionPreference = 'Continue'\n& '{res}\\scripts\\RemoveEdge.ps1' -UninstallEdge -RemoveEdgeData -KeepAppX -NonInteractive",
+     "apply": "& '{res}\\scripts\\quietOS-RemoveEdge.ps1'",
+     "verify_absent": true,
      "revert": "$ErrorActionPreference = 'Continue'\n& '{res}\\scripts\\RemoveEdge.ps1' -InstallEdge -NonInteractive",
      "check_absent": [
       "%ProgramFiles(x86)%\\Microsoft\\Edge\\Application\\msedge.exe"
@@ -4624,6 +4702,68 @@
    "condition": null
   },
   {
+   "id": "taskbar_weather_win10_off",
+   "name": "Hide Windows 10 News and interests weather on taskbar",
+   "desc": "Disable Windows 10 News and interests using the machine Feeds policy and current-user taskbar setting. Does not rely on removing the Bing Weather app. Changes apply after Explorer refresh/sign-out; reversible.",
+   "category": "Appearance",
+   "min_mode": "optimized",
+   "evidence": "documented",
+   "reversible": "reversible",
+   "min_build": 19044,
+   "max_build": 19045,
+   "source": "Microsoft Learn: Policy CSP Feeds/FeedsEnabled; Microsoft Support News and interests",
+   "ops": [
+    {
+     "t": "reg",
+     "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Feeds",
+     "name": "EnableFeeds",
+     "type": "REG_DWORD",
+     "data": 0
+    },
+    {
+     "t": "reg",
+     "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Feeds",
+     "name": "ShellFeedsTaskbarViewMode",
+     "type": "REG_DWORD",
+     "data": 2
+    }
+   ],
+   "max_mode": null,
+   "restart": false,
+   "condition": null
+  },
+  {
+   "id": "taskbar_widgets_win11_off",
+   "name": "Hide Windows 11 Widgets weather on taskbar",
+   "desc": "Disable Windows 11 Widgets via policy and hide its taskbar icon for the current user. This is separate from removing the Web Experience Pack in Gaming/Extreme; reversible.",
+   "category": "Appearance",
+   "min_mode": "optimized",
+   "evidence": "documented",
+   "reversible": "reversible",
+   "min_build": 22631,
+   "source": "Microsoft Learn: Taskbar policy settings, Allow widgets; Microsoft Support Widgets",
+   "ops": [
+    {
+     "t": "reg",
+     "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Dsh",
+     "name": "AllowNewsAndInterests",
+     "type": "REG_DWORD",
+     "data": 0
+    },
+    {
+     "t": "reg",
+     "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+     "name": "TaskbarDa",
+     "type": "REG_DWORD",
+     "data": 0
+    }
+   ],
+   "max_mode": null,
+   "restart": false,
+   "max_build": 99999,
+   "condition": null
+  },
+  {
    "id": "search_web_results_off",
    "name": "Disable web results in Windows Search (keep local search)",
    "desc": "Microsoft Windows Search policies to stop web queries, results and suggestions. Local Start/Explorer search remains. Policy availability varies by Windows edition/build; does not remove SearchWebView binaries.",
@@ -4778,8 +4918,8 @@
   },
   {
    "id": "copilot_desktop_msi",
-   "name": "Uninstall Microsoft Copilot desktop MSI (Extreme; guarded)",
-   "desc": "For a separately installed Win32 Copilot only: uninstall an exact-name, Microsoft-published MSI by verified product GUID. Does not execute arbitrary uninstall strings; non-MSI installs are reported for manual uninstall. Reinstall required for rollback.",
+   "name": "Remove verified Copilot desktop MSI; report non-MSI (Extreme)",
+   "desc": "For a separately installed Win32 Copilot only: uninstall an exact-name, Microsoft-published MSI by verified product GUID. Does not execute arbitrary uninstall strings; non-MSI installs are reported for manual uninstall without halting AME. Reinstall required for rollback.",
    "category": "Experimental",
    "min_mode": "extreme",
    "evidence": "reasoned",

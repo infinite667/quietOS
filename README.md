@@ -10,7 +10,18 @@ An AME Wizard playbook that makes Windows 10 and 11 (x64) quieter and faster, wi
   Defender toggle, update control (normal / notify / paused / update window), restore points, before and after numbers.
 - Every tweak has an evidence tag and an undo type: docs/TWEAKS.md.
 
-Status: v0.6.0 release build. Complete AME install package assembled; Windows and AME runtime validation have NOT been performed. Read docs/TESTING-v0.6.md first. Reviewers: docs/FOR-REVIEWERS.md.
+Status: v0.7.0 assembled playbook. Static tests/build checks passed; Windows 10/11 and AME runtime validation is pending. See `docs/RELEASE-0.7.md` and `docs/TESTING-v0.7.md`. Reviewer notes: `docs/FOR-REVIEWERS.md`.
+
+## What's new in 0.7
+- Fixed a confirmed `Get-VerifyResults` / `Get-OpScope` null-array crash shown in an AME log on Windows 11 Home build 26200.9711 (both system and user passes). Corrupt historical snapshot entries are skipped with explicit warnings, not auto-repaired blindly.
+- Updated Windows 11 theme refresh for dark taskbar and disabled translucency; shows This PC, User's Files and Recycle Bin standard desktop icons while hiding Network and Control Panel icons. User files are untouched.
+- Browser installation takes place **before debloating**, and quietOS Menu shortcut/maintenance-task installation takes place **at the very end** after the Explorer refresh.
+- Edge removal uses a locally installed Microsoft-signed setup.exe; no external executable downloads or interactive prompts. Failures remain auditable.
+- No unnecessary SYSTEM/TrustedInstaller fallback for HKCU registry writes; registry ACL issues produce a direct warning.
+
+## Included from 0.6.1
+- Non-MSI Copilot desktop removal is reported as a manual action rather than attempting an unknown installer.
+- Windows 10 News and interests and Windows 11 Widgets weather taskbar cleanup in Optimized/Gaming/Extreme, with reversible settings.
 
 ## What is new in 0.6
 - Search web-results and recent Explorer search suggestions: documented Windows policies, reversible, enabled in Optimized/Gaming/Extreme. Edition/build support varies; local search is retained.

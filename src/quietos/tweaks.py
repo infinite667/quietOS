@@ -52,9 +52,9 @@ def _appx(names):
 CUSTOM = [
     # ------------------------------------------------------------------ appearance (every mode)
     dict(id="theme_dark", name="quietOS dark theme and wallpaper",
-         desc="Dark mode using Windows' own dark theme (the same method as ReviOS) with the quietOS wallpaper. No accent colour is forced, so the taskbar keeps Windows' standard dark look.",
+         desc="Dark mode with a Windows 11 taskbar colour reapply after theme activation, quietOS wallpaper, and standard desktop icons: This PC, User Files, Recycle Bin.",
          category="Appearance", min_mode="normal", evidence="preference", reversible="reversible",
-         ops=theme.REG_OPS + [{"t": "theme"}]),
+         ops=theme.REG_OPS + [{"t": "theme"}] + theme.DESKTOP_ICON_OPS),
     dict(id="classic_menu", name="Classic right-click menu (Windows 11)",
          desc="Brings back the full context menu without 'Show more options'. Takes effect after Explorer restarts.",
          category="Appearance", min_mode=None, evidence="preference", reversible="reversible", min_build=22000,
@@ -178,10 +178,11 @@ CUSTOM = [
                     "Microsoft.MicrosoftStickyNotes*", "Microsoft.Office.OneNote*"])),
     # ------------------------------------------------------------------ components
     dict(id="remove_edge", name="Remove Microsoft Edge",
-         desc="Uses the RemoveEdge script from Atlas (he3als). Keeps WebView2 because other apps need it.",
+         desc="Uses signed local Microsoft Edge setup.exe only; no downloads or interactive prompts. Keeps WebView2; Windows may prevent removal.",
          category="Components", min_mode="gaming", evidence="preference", reversible="reinstall",
          ops=[{"t": "ps",
-               "apply": "$ErrorActionPreference = 'Continue'\n& '{res}\\scripts\\RemoveEdge.ps1' -UninstallEdge -RemoveEdgeData -KeepAppX -NonInteractive",
+               "apply": "& '{res}\\scripts\\quietOS-RemoveEdge.ps1'",
+               "verify_absent": True,
                "revert": "$ErrorActionPreference = 'Continue'\n& '{res}\\scripts\\RemoveEdge.ps1' -InstallEdge -NonInteractive",
                "check_absent": ["%ProgramFiles(x86)%\\Microsoft\\Edge\\Application\\msedge.exe"],
                "timeout": 900}]),

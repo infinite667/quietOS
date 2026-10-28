@@ -73,7 +73,7 @@ function Get-OpLabel($op) {
         'svc' { return ('service ' + $op['name']) }
         'task' { return ('scheduled task ' + $op['path']) }
         'appx' { return ('remove apps (' + @($op['names']).Count + ' patterns)') }
-        'copilot_desktop' { return 'remove exact-name Microsoft Copilot MSI if present' }
+        'copilot_desktop' { return 'remove verified Copilot MSI; report non-MSI for manual removal' }
         'package' { return ('component package ' + (@($op['cabs']) -join ', ')) }
         default { return [string]$op['t'] }
     }
@@ -115,12 +115,27 @@ function Invoke-CompleteTweak([string]$Id, [string]$Scope) {
     $a = $script:State['applied'][$Id]
     if ((-not $a) -or ([string]$a['pending'] -ne $Scope)) { return }
     $snap = $script:State['snapshots'][$Id]
-    $ops = @(Get-List $snap['ops'])
-    $entries = @(Get-List $snap['entries'])
+    $ops = @(); $entries = @()
+    if ($null -ne $snap) {
+        $ops = @(Get-List $snap['ops'])
+        $entries = @(Get-List $snap['entries'])
+    }
     Write-Log ('> ' + $script:ById[$Id]['name'] + '  (' + $Scope + ' part)') 'info'
+    if (($null -eq $snap) -or ($ops.Count -eq 0)) {
+        Write-Log ('    warning: missing saved operation snapshot for ' + $Id + '; use Verify to repair.') 'warn'
+        $a['pending'] = $null
+        return
+    }
+    # A prior interrupted run can leave shorter snapshots; reconstruct deferred placeholders
+    # rather than indexing a missing array and aborting AME.
+    while ($entries.Count -lt $ops.Count) { $entries += , @{ deferred = $true } }
     $errors = 0
     for ($i = 0; $i -lt $ops.Count; $i++) {
         $e = $entries[$i]
+        if ((Get-OpScope $ops[$i]) -eq 'invalid') {
+            Write-Log ('    invalid older snapshot entry ' + $Id + ' at index ' + $i + '; skipped') 'warn'
+            continue
+        }
         if ((-not ($e -is [hashtable])) -or (-not $e['deferred'])) { continue }
         if ((Get-OpScope $ops[$i]) -ne $Scope) { continue }
         Write-Log ('    . ' + (Get-OpLabel $ops[$i])) 'dim'
@@ -209,11 +224,17 @@ function Invoke-ApplyMode([string]$Mode, [bool]$Dry = $false, [string]$Scope = '
         }
         Invoke-AutoRepair 'user'
         Invoke-AppxFinish $plan.Target
-        # Separately packaged Copilot is user-scoped and not included in the AppX gate.
-        # Refuse to claim success if an explicit MSI removal selection is incomplete.
+        # Win32 Copilot is separate from AppX: a remaining verified MSI is a failure,
+        # but unknown/non-MSI installations only require a logged manual action.
         if ($plan.Target.Contains('copilot_desktop_msi')) {
-            $problem = Test-OpState @{ t = 'copilot_desktop' }
-            if ($problem) { throw ('Copilot desktop verification failed: ' + $problem) }
+            $copilot = Get-QCopilotDesktopStatus
+            if (@($copilot.Msi).Count -gt 0) {
+                throw 'Copilot MSI verification failed: MSI uninstall entry remains; see log.'
+            }
+            if (@($copilot.Manual).Count -gt 0) {
+                Write-Log ('Copilot Win32: ' + @($copilot.Manual).Count +
+                    ' non-MSI installation(s) still present. Uninstall via Settings > Apps; playbook will continue.') 'warn'
+            }
         }
         # The menu inherits the actual installed selections, not AME-only staging.
         if ($Mode -eq 'normal') {

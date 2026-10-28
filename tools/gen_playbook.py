@@ -129,7 +129,7 @@ def conf():
          "Security. Create a backup if the PC holds anything you cannot lose.]]></Description>",
          "    <Details>Four modes (Normal, Optimized, Gaming, Extreme), a companion app with a Defender toggle, "
          "update control, restore points and before-and-after measurements.</Details>",
-         "    <ProgressText><![CDATA[quietOS is installing its app and applying your mode. This can take several "
+         "    <ProgressText><![CDATA[quietOS is installing your browser (if selected), applying your mode, then creating menu shortcuts. This can take several "
          "minutes. Do not turn the PC off.]]></ProgressText>",
          f"    <Version>{APP_VERSION}</Version>", "    <SupportedBuilds>"]
     L += [f"        <string>{b}</string>" for b in SUPPORTED_BUILDS]
@@ -220,7 +220,12 @@ def yml(flavor="python"):
                  "      Copy-Item -Path '.\\quietOS.exe' -Destination (Join-Path $dst 'quietOS.exe') -Force\n"
                  "      if (!(Test-Path (Join-Path $dst 'quietOS.exe'))) { exit 1 }\n"
                  "    exeDir: true\n    wait: true\n    weight: 5\n")
-    y.append(run_action("install", comment="creates the Start Menu shortcut and the maintenance tasks"))
+    # Browser first: after source scripts have been copied, before debloating or mode tweaks.
+    # Selected-browser failure stops installation, preventing Edge removal without a working replacement.
+    for name, _, cmd in [o for pg in PAGES if pg["id"] == "browser" for o in pg["options"]]:
+        if cmd:
+            y.append(status("Installing selected browser before debloating", option=name))
+            y.append(run_action(cmd, option=name, weight=40, halt=True))
     y.append(status("Taking a baseline measurement"))
     y.append(run_action("baseline"))
     y.append(status("Recording your choices"))
@@ -249,13 +254,11 @@ def yml(flavor="python"):
         else:
             y.append(status(f"Applying {mode} mode (this takes a while)", option=name))
             y.append(run_action(MODE_COMMANDS[name], option=name, weight=100))
-    for name, _, cmd in [o for pg in PAGES if pg["id"] == "browser" for o in pg["options"]]:
-        if cmd:
-            y.append(status("Installing your browser", option=name))
-            y.append(run_action(cmd, option=name, weight=40))
     y.append(status("Refreshing the desktop"))
     y.append('  - !taskKill: {name: "explorer", errorAction: Ignore}\n')
     y.append('  - !run: {exe: "explorer.exe", runas: "currentUser", wait: false}\n')
+    y.append(status("Installing quietOS Menu shortcuts and maintenance tasks (final step)"))
+    y.append(run_action("install", halt=True, comment="finalize shortcuts only after the mode was applied"))
     y.append(status("Done. Restart to finish."))
     return "".join(y)
 

@@ -40,8 +40,9 @@ function Test-OpState($op) {
             return ''
         }
         'copilot_desktop' {
-            $list = @(Get-QCopilotDesktopRecords)
-            if ($list.Count -gt 0) { return ('Microsoft Copilot desktop uninstall entry remains (' + $list.Count + '); use Settings > Apps if non-MSI') }
+            $status = Get-QCopilotDesktopStatus
+            if (@($status.Msi).Count -gt 0) { return ('Microsoft Copilot desktop MSI still installed (' + @($status.Msi).Count + ')') }
+            if (@($status.Manual).Count -gt 0) { return ('MANUAL ACTION: Microsoft Copilot non-MSI entry remains (' + @($status.Manual).Count + '); uninstall via Settings > Apps') }
             return ''
         }
         'appx' {
@@ -105,9 +106,16 @@ function Get-VerifyResults([string]$Scope = 'all', $Types = $null) {
         $ops = if ($snap) { @(Get-List $snap['ops']) } else { @() }
         $bad = @()
         for ($i = 0; $i -lt $ops.Count; $i++) {
-            if (($Scope -ne 'all') -and ((Get-OpScope $ops[$i]) -ne $Scope)) { continue }
-            if (($null -ne $Types) -and (@($Types) -notcontains [string]$ops[$i]['t'])) { continue }
-            try { $r = Test-OpState $ops[$i] } catch { $r = 'could not check: ' + $_.Exception.Message }
+            $op = $ops[$i]
+            # 0.6.x snapshots may contain null entries from an interrupted two-pass run.
+            # Detect them BEFORE Get-OpScope and index operations; never stop the AME user pass.
+            if ((Get-OpScope $op) -eq 'invalid') {
+                Write-Log ('    previous snapshot ' + $id + ' has a null/invalid operation at index ' + $i + '; not auto-repairing it') 'warn'
+                continue
+            }
+            if (($Scope -ne 'all') -and ((Get-OpScope $op) -ne $Scope)) { continue }
+            if (($null -ne $Types) -and (@($Types) -notcontains [string]$op['t'])) { continue }
+            try { $r = Test-OpState $op } catch { $r = 'could not check: ' + $_.Exception.Message }
             if (($r -ne '') -and ($r -ne 'n/a')) { $bad += , @{ Index = $i; Text = $r } }
         }
         if ($bad.Count -gt 0) { $out += , @{ Id = $id; Name = [string]$t['name']; Problems = @($bad) } }
@@ -150,6 +158,10 @@ function Repair-Tweak([string]$Id, $Bad) {
     $entries = @(Get-List $snap['entries'])
     foreach ($b in $Bad) {
         $i = [int]$b['Index']
+        if ($i -lt 0 -or $i -ge $ops.Count -or (Get-OpScope $ops[$i]) -eq 'invalid') {
+            Write-Log ('    skip invalid repair operation: ' + $Id + ' index ' + $i) 'warn'
+            continue
+        }
         try {
             $r = Invoke-OpApply $ops[$i]
             $e = $entries[$i]

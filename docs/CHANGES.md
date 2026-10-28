@@ -1,3 +1,23 @@
+# v0.7.0 - 2026-10-28
+
+- Fixed user/system pass null saved-operation crash in Verify/AutoRepair (confirmed in Windows 11 Home 26200.9711 AME logs); guard invalid snapshots.
+- Added Windows 11 dark taskbar reassertion, no-transparency setting, and reversible three-system-desktop-icon defaults.
+- Reordered AME browser to first executable task after scripts copy, and desktop menu shortcut plus maintenance tasks to final step.
+- Avoided ineffective SYSTEM retry for protected HKCU values.
+- Replaced Edge's downloaded, prompting executable flow with a signed local Microsoft installer attempt and truthful post-removal verification.
+- Expanded regression tests; see docs/RELEASE-0.7.md and docs/TESTING-v0.7.md.
+
+## quietOS 0.6.1 hotfix (October 28, 2026)
+
+- Fixes Copilot desktop non-MSI installation halting AME during Extreme user pass. The Win32 record is now categorized by known MSI metadata and product GUID; verified MSI is uninstalled using `msiexec`, while non-MSI/unknown records produce MANUAL ACTION warnings and the playbook continues. An AppX Copilot installation is handled by the existing AppX removal operation.
+- User-pass final validation now fails only if a verified Copilot MSI uninstall entry remains; non-MSI records are explicitly listed as outstanding work in Verify, not silently claimed to be removed.
+- Strengthens restoration of incomplete per-tweak snapshots to avoid indexing absent state entries after an interrupted prior run. Actual root cause of the Windows failure is not independently confirmed without the full error log.
+- Windows 10: disables News and interests taskbar weather with `EnableFeeds=0` machine policy and `ShellFeedsTaskbarViewMode=2` current-user preference. Removing the Bing Weather AppX alone is not sufficient.
+- Windows 11: disables Widgets policy and hides the Widgets taskbar button with `AllowNewsAndInterests=0` and `TaskbarDa=0`. Existing Web Experience Pack removal remains available in Gaming/Extreme.
+- Both build-specific taskbar tweaks default to Optimized/Gaming/Extreme, skip unsupported builds, retain old values for reversal, and are visible in the quietOS console menu (Appearance).
+- Preserves the 0.6 Extreme-mode AI cleanup, modern component audit, Xbox selection and AppX verification.
+- Added hotfix regression tests (58 Python tests pass); static PowerShell lint and .apbx archive checks pass. Real Windows 10/11 and AME runtime behavior remains unverified by this build environment.
+
 ## quietOS 0.6.0 release build (October 2026)
 
 - Extreme automatically enables CrossDeviceResume AppX removal (when present and removable), FabricAI service disabling, removable FabricAI and AI host AppX removal and guarded Microsoft Copilot desktop MSI uninstall.

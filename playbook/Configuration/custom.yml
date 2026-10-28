@@ -13,12 +13,33 @@ actions:
     wait: true
     weight: 5
     handleExitCodes: { "!0": halt }
-  # creates the Start Menu shortcut and the maintenance tasks
+  - !writeStatus: {status: 'Installing selected browser before debloating', option: 'browser-brave'}
   - !powerShell:
     command: |
-      & (Join-Path $env:ProgramFiles 'quietOS\quietos.ps1') -Cli install
+      & (Join-Path $env:ProgramFiles 'quietOS\quietos.ps1') -Cli browser brave
     wait: true
     runas: currentUserElevated
+    option: 'browser-brave'
+    weight: 40
+    handleExitCodes: { "!0": halt }
+  - !writeStatus: {status: 'Installing selected browser before debloating', option: 'browser-chrome'}
+  - !powerShell:
+    command: |
+      & (Join-Path $env:ProgramFiles 'quietOS\quietos.ps1') -Cli browser chrome
+    wait: true
+    runas: currentUserElevated
+    option: 'browser-chrome'
+    weight: 40
+    handleExitCodes: { "!0": halt }
+  - !writeStatus: {status: 'Installing selected browser before debloating', option: 'browser-firefox'}
+  - !powerShell:
+    command: |
+      & (Join-Path $env:ProgramFiles 'quietOS\quietos.ps1') -Cli browser firefox
+    wait: true
+    runas: currentUserElevated
+    option: 'browser-firefox'
+    weight: 40
+    handleExitCodes: { "!0": halt }
   - !writeStatus: {status: 'Taking a baseline measurement'}
   - !powerShell:
     command: |
@@ -290,31 +311,15 @@ actions:
     option: 'mode-extreme'
     weight: 10
     handleExitCodes: { "!0": halt }
-  - !writeStatus: {status: 'Installing your browser', option: 'browser-brave'}
-  - !powerShell:
-    command: |
-      & (Join-Path $env:ProgramFiles 'quietOS\quietos.ps1') -Cli browser brave
-    wait: true
-    runas: currentUserElevated
-    option: 'browser-brave'
-    weight: 40
-  - !writeStatus: {status: 'Installing your browser', option: 'browser-chrome'}
-  - !powerShell:
-    command: |
-      & (Join-Path $env:ProgramFiles 'quietOS\quietos.ps1') -Cli browser chrome
-    wait: true
-    runas: currentUserElevated
-    option: 'browser-chrome'
-    weight: 40
-  - !writeStatus: {status: 'Installing your browser', option: 'browser-firefox'}
-  - !powerShell:
-    command: |
-      & (Join-Path $env:ProgramFiles 'quietOS\quietos.ps1') -Cli browser firefox
-    wait: true
-    runas: currentUserElevated
-    option: 'browser-firefox'
-    weight: 40
   - !writeStatus: {status: 'Refreshing the desktop'}
   - !taskKill: {name: "explorer", errorAction: Ignore}
   - !run: {exe: "explorer.exe", runas: "currentUser", wait: false}
+  - !writeStatus: {status: 'Installing quietOS Menu shortcuts and maintenance tasks (final step)'}
+  # finalize shortcuts only after the mode was applied
+  - !powerShell:
+    command: |
+      & (Join-Path $env:ProgramFiles 'quietOS\quietos.ps1') -Cli install
+    wait: true
+    runas: currentUserElevated
+    handleExitCodes: { "!0": halt }
   - !writeStatus: {status: 'Done. Restart to finish.'}

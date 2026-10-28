@@ -233,23 +233,51 @@ function Op-AppxRevert($op, $snap) {
     Write-Log '    Existing deprovision markers are preserved; reinstall via Microsoft Store or supported app installer.' 'warn'
 }
 
-# ------------------------------------------------------------------ separately installed Copilot (safe MSI-only uninstaller)
-# This never executes an UninstallString from the registry. It accepts only a product GUID
-# from an exact-name, Microsoft-published MSI entry, then uses Windows' own msiexec.exe.
-# Electron/Chromium EXE installs are deliberately reported for manual uninstallation.
-function Op-CopilotDesktopApply($op) {
-    $seen = @(Get-QCopilotDesktopRecords)
-    if ($seen.Count -eq 0) { return @{ absent = $true } }
-    $unsupported = @(); $removed = @()
-    foreach ($entry in $seen) {
-        $str = [string]$entry['Uninstall']
-        if ($str -notmatch '(?i)msiexec(?:\.exe)?(?:"|\s)+/(?:I|X)\s*\{([0-9a-f-]{36})\}') {
-            $unsupported += ($entry['Name'] + ' ' + $entry['Version'] + ' (non-MSI, use Settings > Apps)')
-            continue
+# ------------------------------------------------------------------ separately installed Microsoft Copilot (Win32)
+# IMPORTANT: Microsoft ships Copilot through multiple install technologies. The AppX operation above
+# handles the Store package. This operation only uninstalls a confirmed Microsoft-published MSI.
+# Unrecognized/non-MSI entries are *reported*, never executed and never fatal to the playbook.
+# We do not trust arbitrary UninstallString, QuietUninstallString, package-manager or EXE paths.
+function Get-QCopilotMsiProduct($Entry) {
+    if ($null -eq $Entry) { return '' }
+    $guid = [guid]::Empty
+    $keyName = [string]$Entry['KeyName']
+    # Windows Installer uninstall entries have WindowsInstaller=1 and a GUID registry key.
+    if ($Entry['WindowsInstaller'] -and [guid]::TryParse($keyName, [ref]$guid)) {
+        return ('{' + $guid.ToString().ToUpperInvariant() + '}')
+    }
+    # Some genuine MSI entries omit the flag; accept only a conventional MSI command and
+    # an explicitly captured GUID. The record was already restricted to Microsoft publisher.
+    $command = [string]$Entry['Uninstall']
+    $pattern = '(?i)^"?msiexec(?:\.exe)?"?\s+/(?:I|X)\s*(?<product>\{[0-9a-f-]{36}\})'
+    $match = [regex]::Match($command.Trim(), $pattern)
+    if ($match.Success) {
+        $candidate = [string]$match.Groups['product'].Value
+        if ([guid]::TryParse($candidate, [ref]$guid)) {
+            return ('{' + $guid.ToString().ToUpperInvariant() + '}')
         }
-        $guid = [guid]::Empty
-        if (-not [guid]::TryParse($Matches[1], [ref]$guid)) { $unsupported += 'unrecognized MSI product GUID'; continue }
-        $product = '{' + $guid.ToString().ToUpperInvariant() + '}'
+    }
+    return ''
+}
+function Get-QCopilotDesktopStatus {
+    $records = @(Get-QCopilotDesktopRecords)
+    $msi = @(); $manual = @()
+    foreach ($entry in $records) {
+        $product = Get-QCopilotMsiProduct $entry
+        if ($product) { $msi += , @{ Entry = $entry; Product = $product } }
+        else { $manual += , $entry }
+    }
+    return @{ Msi = @($msi); Manual = @($manual); Total = $records.Count }
+}
+function Op-CopilotDesktopApply($op) {
+    $state = Get-QCopilotDesktopStatus
+    if ($state.Total -eq 0) {
+        Write-Log '    Copilot Win32: no matching desktop uninstall entry; nothing to remove.' 'dim'
+        return @{ absent = $true; status = 'absent'; removed = @(); manual = @() }
+    }
+    $removed = @()
+    foreach ($record in @($state.Msi)) {
+        $product = [string]$record['Product']
         Write-Log ('    Microsoft Copilot MSI product ' + $product + ': uninstall') 'dim'
         $process = Start-Process -FilePath (Join-Path $env:WINDIR 'System32\msiexec.exe') -ArgumentList @('/x', $product, '/qn', '/norestart') -Wait -PassThru -ErrorAction Stop
         if (@(0, 3010, 1605) -notcontains [int]$process.ExitCode) {
@@ -257,15 +285,27 @@ function Op-CopilotDesktopApply($op) {
         }
         $removed += $product
     }
-    $after = @(Get-QCopilotDesktopRecords)
-    if ($after.Count -gt 0) {
-        $why = if ($unsupported.Count -gt 0) { $unsupported -join '; ' } else { 'MSI uninstall entry remains' }
-        throw ('Copilot Win32 uninstall incomplete: ' + $why)
+    $after = Get-QCopilotDesktopStatus
+    if (@($after.Msi).Count -gt 0) {
+        $products = @($after.Msi | ForEach-Object { [string]$_['Product'] })
+        throw ('Copilot MSI uninstall incomplete: ' + ($products -join ', '))
     }
-    return @{ removed = @($removed); absent = $false }
+    $manual = @()
+    foreach ($entry in @($after.Manual)) {
+        $label = ([string]$entry['Name'] + ' ' + [string]$entry['Version']).Trim()
+        $manual += $label
+        Write-Log ('    MANUAL ACTION: ' + $label + ' uses a non-MSI/unknown installer; uninstall via Settings > Apps. Continuing playbook.') 'warn'
+    }
+    if ($manual.Count -eq 0) {
+        Write-Log '    Copilot Win32: no matching desktop uninstall entries remain.' 'ok'
+    }
+    return @{ absent = $false; status = $(if ($manual.Count -gt 0) { 'manual' } else { 'removed' });
+        removed = @($removed); manual = @($manual) }
 }
 function Op-CopilotDesktopRevert($op, $snap) {
-    if (-not $snap['absent']) { Write-Log '    Copilot Win32 MSI removal cannot be undone automatically; reinstall from Microsoft if needed.' 'warn' }
+    if ($snap -and @($snap['removed']).Count -gt 0) {
+        Write-Log '    Copilot MSI removal requires reinstallation to undo; quietOS never runs unknown installers.' 'warn'
+    }
 }
 
 # ------------------------------------------------------------------ generic script (Edge, OneDrive)
@@ -283,6 +323,17 @@ function Op-PsApply($op) {
     $code = 0
     if ($op['native']) { $code = $r.Code }
     if ($ok -notcontains $code) { throw ($(if ($r.Out.Trim()) { $r.Out.Trim() } else { "exit code $code" })) }
+    if ($op['verify_absent']) {
+        $present = @()
+        foreach ($item in @($op['check_absent'])) {
+            $path = [Environment]::ExpandEnvironmentVariables([string]$item)
+            if (Test-Path -LiteralPath $path) { $present += $path }
+        }
+        if ($present.Count -gt 0) {
+            Write-Log ('    Windows did not remove this app; not claiming success: ' + ($present -join ', ')) 'warn'
+            return @{ rc = 1; note = 'uninstall not completed; see Verify/manual removal' }
+        }
+    }
     return @{ rc = $code; note = $(if ($code -ne 0) { 'skipped by script' } else { '' }) }
 }
 function Op-PsRevert($op, $snap) {
@@ -398,6 +449,8 @@ function Op-HidepageRevert($op, $snap) {
 # 'user'   = needs the logged-in user (their registry hive, their apps, their desktop)
 # 'system' = machine-wide (HKLM, services, tasks, packages, power); runs fine as SYSTEM/TrustedInstaller
 function Get-OpScope($op) {
+    if ($null -eq $op -or $op -isnot [System.Collections.IDictionary]) { return 'invalid' }
+    if (-not $op.Contains('t')) { return 'invalid' }
     switch ($op['t']) {
         'reg' { if ([string]$op['path'] -match '^(HKCU|HKEY_CURRENT_USER)\\') { return 'user' } return 'system' }
         'regfix' { if ([string]$op['path'] -match '^(HKCU|HKEY_CURRENT_USER)\\') { return 'user' } return 'system' }

@@ -23,6 +23,7 @@ REG_OPS = [
     {"t": "reg", "path": PERS, "name": "AppsUseLightTheme", "type": "REG_DWORD", "data": 0},
     {"t": "reg", "path": PERS, "name": "SystemUsesLightTheme", "type": "REG_DWORD", "data": 0},
     {"t": "reg", "path": PERS, "name": "ColorPrevalence", "type": "REG_DWORD", "data": 0},
+    {"t": "reg", "path": PERS, "name": "EnableTransparency", "type": "REG_DWORD", "data": 0},
     {"t": "reg", "path": DWM, "name": "ColorPrevalence", "type": "REG_DWORD", "data": 0},
     # Clean up the near-black accent that an earlier quietOS build wrote (only if it still holds that exact value).
     {"t": "regfix", "path": DWM, "name": "AccentColor", "if_equals": ACCENT_ABGR},
@@ -30,6 +31,21 @@ REG_OPS = [
     {"t": "regfix", "path": EXPLORER_ACCENT, "name": "StartColorMenu", "if_equals": ACCENT_ABGR},
     {"t": "reg", "path": r"HKCU\Control Panel\Desktop", "name": "WallpaperStyle", "type": "REG_SZ", "data": "10"},
     {"t": "reg", "path": r"HKCU\Control Panel\Desktop", "name": "TileWallpaper", "type": "REG_SZ", "data": "0"},
+]
+
+# Desktop system-icons only. These keys control shell namespace icons, not user files or links.
+DESKTOP_ICONS = {
+    "{20D04FE0-3AEA-1069-A2D8-08002B30309D}": 0,  # This PC
+    "{59031A47-3F72-44A7-89C5-5595FE6B30EE}": 0,  # User's Files
+    "{645FF040-5081-101B-9F08-00AA002F954E}": 0,  # Recycle Bin
+    "{F02C1A0D-BE21-4350-88B0-7367FC96EF3C}": 1,  # Network
+    "{5399E694-6CE5-4D6C-8FCE-1D8870FDCBA0}": 1,  # Control Panel
+}
+DESKTOP_ICON_OPS = [
+    {"t": "reg", "path": rf"HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\HideDesktopIcons\{panel}",
+     "name": guid, "type": "REG_DWORD", "data": flag}
+    for panel in ("NewStartPanel", "ClassicStartMenu")
+    for guid, flag in DESKTOP_ICONS.items()
 ]
 
 THEME_TEMPLATE = """[Theme]

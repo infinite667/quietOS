@@ -166,6 +166,20 @@ function Op-ThemeApply($op) {
         }
         catch { }
     }
+    # A theme activation may overwrite Personalize values that were written earlier.
+    # Re-assert the selected dark system AND app modes in the real interactive user's HKCU.
+    if ((Get-Build) -ge 22000) {
+        $personalize = 'HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'
+        foreach ($property in @('SystemUsesLightTheme', 'AppsUseLightTheme', 'ColorPrevalence')) {
+            try { Set-RegValueDirect $personalize $property 'REG_DWORD' 0 }
+            catch { Write-Log ('    Windows 11 dark-mode refresh: ' + $property + ': ' + $_.Exception.Message) 'warn' }
+        }
+        # Disable translucent taskbar blending where light wallpaper can make it appear white.
+        # This value is also snapshotted as part of the normal theme operation below.
+        try { Set-RegValueDirect $personalize 'EnableTransparency' 'REG_DWORD' 0 }
+        catch { Write-Log ('    Windows 11 transparency setting: ' + $_.Exception.Message) 'warn' }
+        Write-Log '    Windows 11: reasserted dark system/taskbar colours after applying theme' 'dim'
+    }
     Update-Desktop $dst
     return $snap
 }

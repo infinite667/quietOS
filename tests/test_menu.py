@@ -117,7 +117,7 @@ class MenuStaticChecks(unittest.TestCase):
 
     def test_v06_experimental_operations_and_menu_are_wired(self):
         from quietos import tweaks
-        self.assertEqual(tweaks.APP_VERSION if hasattr(tweaks, 'APP_VERSION') else __import__('quietos').APP_VERSION, '0.6.0')
+        self.assertEqual(tweaks.APP_VERSION if hasattr(tweaks, 'APP_VERSION') else __import__('quietos').APP_VERSION, '0.7.0')
         self.assertIn('search_web_results_off', tweaks.effective_ids('optimized'))
         self.assertIn('appx_ai_components', tweaks.effective_ids('extreme'))
         core = tweaks.BY_ID['appx_crossdevice']['ops'][0]['names']
@@ -153,6 +153,69 @@ class MenuStaticChecks(unittest.TestCase):
                          {'svc_fabric_ai_optional', 'appx_fabric_ai'})
         # In lower modes individual experimental switches are available in the console.
         self.assertTrue(mandatory <= tweaks.effective_ids('gaming', {'include': list(mandatory)}))
+
+    def test_070_edge_is_local_signed_noninteractive(self):
+        from quietos import tweaks
+        op = tweaks.BY_ID['remove_edge']['ops'][0]
+        self.assertTrue(op['verify_absent'])
+        self.assertIn('quietOS-RemoveEdge.ps1', op['apply'])
+        script = (ROOT / 'resources/scripts/quietOS-RemoveEdge.ps1').read_text()
+        self.assertIn('Get-AuthenticodeSignature', script)
+        self.assertIn('--system-level', script)
+        self.assertNotIn('Invoke-WebRequest', script)
+        self.assertNotIn('Read-Host', script)
+
+    def test_070_null_snapshot_guard_and_dark_theme(self):
+        ops = (ROOT / 'menu/lib/ops.ps1').read_text()
+        ver = (ROOT / 'menu/lib/verify.ps1').read_text()
+        eng = (ROOT / 'menu/lib/engine.ps1').read_text()
+        feat = (ROOT / 'menu/lib/features.ps1').read_text()
+        from quietos import theme, tweaks
+        self.assertIn("return 'invalid'", ops)
+        self.assertIn("(Get-OpScope $op) -eq 'invalid'", ver)
+        self.assertIn("(Get-OpScope $ops[$i]) -eq 'invalid'", eng)
+        self.assertIn('reasserted dark system/taskbar colours', feat)
+        self.assertIn('DESKTOP_ICON_OPS', (ROOT / 'src/quietos/theme.py').read_text())
+        for guid, val in theme.DESKTOP_ICONS.items():
+            for panel in ('NewStartPanel', 'ClassicStartMenu'):
+                self.assertTrue(any(x.get('name')==guid and x.get('data')==val and panel in x.get('path','') for x in tweaks.BY_ID['theme_dark']['ops']))
+
+    def test_hotfix_061_copilot_non_msi_does_not_halt(self):
+        ops = (ROOT / 'menu/lib/ops.ps1').read_text()
+        engine = (ROOT / 'menu/lib/engine.ps1').read_text()
+        verify = (ROOT / 'menu/lib/verify.ps1').read_text()
+        extra = (ROOT / 'menu/lib/extras.ps1').read_text()
+        self.assertIn('function Get-QCopilotMsiProduct', ops)
+        self.assertIn('WindowsInstaller', extra)
+        self.assertIn('WindowsInstaller', ops)
+        self.assertIn('Get-QCopilotDesktopStatus', ops)
+        self.assertIn('MANUAL ACTION:', ops)
+        self.assertIn('Get-QCopilotDesktopStatus', engine)
+        self.assertIn('@($copilot.Msi).Count', engine)
+        self.assertIn('@($copilot.Manual).Count', engine)
+        self.assertIn('Get-QCopilotDesktopStatus', verify)
+        self.assertNotIn('Copilot Win32 uninstall incomplete:', ops)
+        self.assertIn('while ($entries.Count -lt $ops.Count)', engine)
+
+    def test_hotfix_061_taskbar_weather_is_build_aware_reversible(self):
+        from quietos import tweaks
+        w10 = tweaks.BY_ID['taskbar_weather_win10_off']
+        w11 = tweaks.BY_ID['taskbar_widgets_win11_off']
+        for name in ('optimized', 'gaming', 'extreme'):
+            self.assertIn(w10['id'], tweaks.effective_ids(name))
+            self.assertIn(w11['id'], tweaks.effective_ids(name))
+        self.assertNotIn(w10['id'], tweaks.effective_ids('normal'))
+        self.assertEqual(w10['min_build'],19044)
+        self.assertEqual(w10['max_build'],19045)
+        self.assertEqual(w11['min_build'],22631)
+        ops10 = {o['name']: o for o in w10['ops']}
+        ops11 = {o['name']: o for o in w11['ops']}
+        self.assertEqual(ops10['EnableFeeds']['data'], 0)
+        self.assertEqual(ops10['ShellFeedsTaskbarViewMode']['data'], 2)
+        self.assertEqual(ops11['AllowNewsAndInterests']['data'], 0)
+        self.assertEqual(ops11['TaskbarDa']['data'], 0)
+        self.assertEqual(w10['reversible'], 'reversible')
+        self.assertEqual(w11['reversible'], 'reversible')
 
     def test_conditions_used_by_tweaks_are_implemented_in_powershell(self):
         import export_catalog

@@ -208,6 +208,9 @@ function Set-RegValueSafe([string]$Path, [string]$Name, [string]$Type, $Data) {
     try { Set-RegValueDirect $Path $Name $Type $Data; return }
     catch [System.UnauthorizedAccessException] { }
     catch [System.Security.SecurityException] { }
+    if ($Path -match '^(HKCU|HKEY_CURRENT_USER)\\') {
+        throw ('user registry value is protected: ' + $Path + '\' + $Name + ' (not retrying as SYSTEM)')
+    }
     $p = ConvertTo-PsQuoted (ConvertTo-PsRegPath $Path)
     $code = 'New-Item -Path ' + $p + ' -Force | Out-Null' + "`r`n" +
         'New-ItemProperty -Path ' + $p + ' -Name ' + (ConvertTo-PsQuoted $Name) + ' -Value ' + (ConvertTo-PsLiteral $Type $Data) +
@@ -220,6 +223,9 @@ function Remove-RegValueSafe([string]$Path, [string]$Name) {
     try { return (Remove-RegValueDirect $Path $Name) }
     catch [System.UnauthorizedAccessException] { }
     catch [System.Security.SecurityException] { }
+    if ($Path -match '^(HKCU|HKEY_CURRENT_USER)\\') {
+        throw ('user registry value is protected: ' + $Path + '\' + $Name + ' (not retrying as SYSTEM)')
+    }
     $p = ConvertTo-PsQuoted (ConvertTo-PsRegPath $Path)
     $r = Invoke-TI ('Remove-ItemProperty -Path ' + $p + ' -Name ' + (ConvertTo-PsQuoted $Name) + ' -ErrorAction SilentlyContinue')
     if ($r.Code -ne 0) { throw ('could not delete ' + $Path + '\' + $Name + ' : ' + $r.Out) }

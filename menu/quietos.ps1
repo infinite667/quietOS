@@ -84,7 +84,7 @@ try {
         'maintain' { Update-RestartFlag; $m = Invoke-UpdateMaintain; if ($m) { Write-Log $m 'ok' } }
         'install' { Invoke-Install }
         'uninstall' { Invoke-Uninstall }
-        'browser' { $r = Install-Browser $a1; Write-Log $r.Msg $(if ($r.Ok) { 'ok' } else { 'err' }) }
+        'browser' { $r = Install-Browser $a1; Write-Log $r.Msg $(if ($r.Ok) { 'ok' } else { 'err' }); if (-not $r.Ok) { $code = 1 } }
         'revert-all' { Invoke-RevertAll }
         'selftest' { $script:Interactive = $false; $code = [int](Invoke-SelfTest ($a1 -eq 'ti')) }
         default { Write-Host ('unknown command: ' + $Cli); $code = 2 }
@@ -94,6 +94,10 @@ try {
 }
 catch {
     $msg = 'ERROR: ' + $_.Exception.Message + '  (' + $_.InvocationInfo.ScriptName + ':' + $_.InvocationInfo.ScriptLineNumber + ')'
-    try { Write-Log $msg 'err' } catch { Write-Host $msg -ForegroundColor Red }
+    try {
+        Write-Log $msg 'err'
+        if ($_.ScriptStackTrace) { Write-Log ('  Script stack: ' + [string]$_.ScriptStackTrace) 'err' }
+    }
+    catch { Write-Host $msg -ForegroundColor Red }
     exit 1
 }

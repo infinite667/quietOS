@@ -165,6 +165,24 @@ MORE = [
               _reg(r"HKLM\SOFTWARE\Policies\Microsoft\Windows\ScheduledDiagnostics", "EnabledExecution", 0),
               _reg(r"HKLM\SOFTWARE\Microsoft\FTH", "Enabled", 0)]),
 
+    # 0.6.1: taskbar weather is NOT the Microsoft.BingWeather AppX package.
+    # Win10: News and interests uses Feeds policy; user taskbar preference supports Home.
+    # Win11: Widgets is a different feature and should not be confused with Win10 Feeds.
+    dict(id="taskbar_weather_win10_off", name="Hide Windows 10 News and interests weather on taskbar",
+         desc="Disable Windows 10 News and interests using the machine Feeds policy and current-user taskbar setting. Does not rely on removing the Bing Weather app. Changes apply after Explorer refresh/sign-out; reversible.",
+         category="Appearance", min_mode="optimized", evidence="documented", reversible="reversible",
+         min_build=19044, max_build=19045,
+         source="Microsoft Learn: Policy CSP Feeds/FeedsEnabled; Microsoft Support News and interests",
+         ops=[_reg(r"HKLM\SOFTWARE\Policies\Microsoft\Windows\Windows Feeds", "EnableFeeds", 0),
+              _reg(r"HKCU\Software\Microsoft\Windows\CurrentVersion\Feeds", "ShellFeedsTaskbarViewMode", 2)]),
+    dict(id="taskbar_widgets_win11_off", name="Hide Windows 11 Widgets weather on taskbar",
+         desc="Disable Windows 11 Widgets via policy and hide its taskbar icon for the current user. This is separate from removing the Web Experience Pack in Gaming/Extreme; reversible.",
+         category="Appearance", min_mode="optimized", evidence="documented", reversible="reversible",
+         min_build=22631,
+         source="Microsoft Learn: Taskbar policy settings, Allow widgets; Microsoft Support Widgets",
+         ops=[_reg(r"HKLM\SOFTWARE\Policies\Microsoft\Dsh", "AllowNewsAndInterests", 0),
+              _reg(r"HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "TaskbarDa", 0)]),
+
     # v0.6: documented, reversible policy controls. This disables web results, NOT SearchHost itself.
     dict(id="search_web_results_off", name="Disable web results in Windows Search (keep local search)",
          desc="Microsoft Windows Search policies to stop web queries, results and suggestions. Local Start/Explorer search remains. Policy availability varies by Windows edition/build; does not remove SearchWebView binaries.",
@@ -198,8 +216,8 @@ MORE = [
          category="Experimental", min_mode="extreme", evidence="reasoned", reversible="reinstall", min_build=26100,
          source="ReviOS 26.10 release notes; package identity remains unverified on real Windows",
          ops=_appx(["MicrosoftWindows.Client.FabricAI*"])),
-    dict(id="copilot_desktop_msi", name="Uninstall Microsoft Copilot desktop MSI (Extreme; guarded)",
-         desc="For a separately installed Win32 Copilot only: uninstall an exact-name, Microsoft-published MSI by verified product GUID. Does not execute arbitrary uninstall strings; non-MSI installs are reported for manual uninstall. Reinstall required for rollback.",
+    dict(id="copilot_desktop_msi", name="Remove verified Copilot desktop MSI; report non-MSI (Extreme)",
+         desc="For a separately installed Win32 Copilot only: uninstall an exact-name, Microsoft-published MSI by verified product GUID. Does not execute arbitrary uninstall strings; non-MSI installs are reported for manual uninstall without halting AME. Reinstall required for rollback.",
          category="Experimental", min_mode="extreme", evidence="reasoned", reversible="reinstall",
          source="quietOS 0.5.1 Copilot uninstall-entry audit; original guardrail implementation",
          ops=[{"t": "copilot_desktop"}]),

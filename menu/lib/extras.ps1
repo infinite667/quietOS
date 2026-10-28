@@ -288,7 +288,9 @@ function Get-QCopilotDesktopRecords {
                 ([string]$item.Publisher -match '^Microsoft( Corporation)?$')) {
                 $entries += , @{ Name = [string]$item.DisplayName; Version = [string]$item.DisplayVersion;
                     Publisher = [string]$item.Publisher; Uninstall = [string]$item.UninstallString;
-                    Key = [string]$item.PSPath }
+                    QuietUninstall = [string]$item.QuietUninstallString;
+                    WindowsInstaller = [bool]([string]$item.WindowsInstaller -eq '1');
+                    KeyName = [string]$item.PSChildName; Key = [string]$item.PSPath }
             }
         }
     }

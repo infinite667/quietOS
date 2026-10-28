@@ -63,6 +63,19 @@ class PlaybookTests(unittest.TestCase):
             if tok[:2] == ['apply-mode','gaming'] and tok[2] == 'user':
                 self.assertEqual(a['handleExitCodes'], {'!0': 'halt'})
 
+    def test_070_browser_first_menu_last(self):
+        calls = self._cli_commands()
+        def find(tok):
+            return [i for i, (_, c) in enumerate(calls) if c[:len(tok)] == tok]
+        first_browser = find(['browser', 'brave'])[0]
+        self.assertLess(first_browser, find(['baseline'])[0])
+        self.assertLess(first_browser, find(['wizard-reset'])[0])
+        self.assertLess(first_browser, find(['apply-mode', 'extreme', 'system'])[0])
+        self.assertLess(find(['apply-mode','extreme','user'])[0], find(['install'])[0])
+        self.assertEqual(find(['install']), [len(calls)-1])
+        browser = calls[first_browser][0]
+        self.assertEqual(browser['handleExitCodes'], {'!0':'halt'})
+
     def test_conf_basics(self):
         self.assertEqual(self.conf.findtext("Name"), "quietOS")
         builds = [b.text for b in self.conf.find("SupportedBuilds")]
