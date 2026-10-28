@@ -118,7 +118,7 @@ Details for every version: `docs/RELEASE-NOTES.md`, `docs/CHANGES.md` and `docs/
 ## Status
 
 Tested in repeated rounds on real Windows 10 and Windows 11 PCs; 89 automated checks pass. Version 1.0.1 itself has been run
-on a PC in Windows 10 and 11, and the next step is a Windows 11 run. What is confirmed and what is not is recorded in `docs/TESTING-LOG.md` and
+on a PC in Windows 10 and 11. What is confirmed and what is not is recorded in `docs/TESTING-LOG.md` and
 `docs/KNOWN-ISSUES-AND-NEXT-STEPS.md`. Reviewers: `docs/FOR-REVIEWERS.md` lists every action, every bundled file with its checksum,
 all network use (only the browser you choose, and the NVIDIA tool if you say yes), and the security-sensitive parts.
 
