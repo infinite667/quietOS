@@ -7,7 +7,7 @@ processes, apps and telemetry you do not need, sets Windows up for gaming, and l
 ("quietOS Menu", a shortcut on the desktop) to change everything afterwards. Nothing in it is compiled:
 every script is readable PowerShell, and every change it makes is saved so it can be undone.
 
-**Version 1.0.1** - GPLv3 - x64 only - English only
+**Version 1.0.1** - GPLv3 - x64 only -
 
 ---
 
