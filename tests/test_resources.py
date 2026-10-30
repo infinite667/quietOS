@@ -8,7 +8,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 class Resources(unittest.TestCase):
     def test_bundled_files_exist(self):
-        for rel in ("scripts/RunAsTI.cmd", "scripts/RemoveEdge.ps1", "scripts/OneDriveRemove.cmd", "scripts/qos-package.ps1",
+        for rel in ("scripts/RunAsTI.cmd", "scripts/quietOS-RemoveEdge.ps1", "scripts/OneDriveRemove.cmd", "scripts/qos-package.ps1",
                     "power/quietOS-Ultra.pow", "theme/quietOS.png", "theme/quietOS.ico", "nvidia/quietOS.nip"):
             self.assertTrue((ROOT / "resources" / rel).exists(), rel)
         self.assertTrue(list((ROOT / "resources" / "packages").glob("Z-Atlas-NoDefender-Package*amd64*.cab")))

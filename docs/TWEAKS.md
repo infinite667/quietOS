@@ -1,4 +1,4 @@
-# quietOS 1.0.1 tweak list
+# quietOS 1.1.0 tweak list
 
 Generated from the tweak catalogue. Modes include everything from the modes below them.
 
@@ -40,6 +40,8 @@ Generated from the tweak catalogue. Modes include everything from the modes belo
 | Windows 10: clear the Start menu tiles (Productivity, Explore) | optimized | claimed | hard | quietOS (candidates informed by a SapphireOS review; written from documented names) |
 | Start menu: hide 'recently added' and 'most used' lists | optimized | documented | reversible | quietOS (candidates informed by a SapphireOS review; written from documented names) |
 | Windows 11: Start without the Recommended section | optimized | claimed | reversible | quietOS (candidates informed by a SapphireOS review; written from documented names) |
+| Windows 11: clear the pinned apps in Start | gaming | claimed | hard | quietOS (candidates informed by a SapphireOS review; written from documented names) |
+| Sign-in and lock screen: use the quietOS wallpaper | gaming | claimed | reversible | quietOS (candidates informed by a SapphireOS review; written from documented names) |
 
 ## Bloatware
 
@@ -145,6 +147,7 @@ Generated from the tweak catalogue. Modes include everything from the modes belo
 | Disable Windows Error Reporting | optimized | documented | reversible | Atlas: tweaks/privacy/disable-win-error-reporting.yml |
 | Disallow Upload and Publish of User Activities | optimized | documented | reversible | Atlas: tweaks/privacy/disallow-user-activity-upload.yml |
 | Configure Search on the Taskbar | optimized | documented | reversible | Atlas: tweaks/privacy/search-settings.yml |
+| Search: hide the search button on the taskbar | gaming | preference | reversible | quietOS (derived from the imported search tweak) |
 | Disable Advertising ID | optimized | documented | reversible | Atlas: tweaks/privacy/advertising/disable-advertising-info.yml |
 | Disable Sync Provider Notifications | optimized | documented | reversible | Atlas: tweaks/privacy/advertising/disable-sync-provider-notifs.yml |
 | Disable NVIDIA Control Panel Telemetry | optimized | documented | reversible | Atlas: tweaks/privacy/apps/disable-nvidia-telemetry.yml |
@@ -220,9 +223,10 @@ Generated from the tweak catalogue. Modes include everything from the modes belo
 | Tweak | From mode | Evidence | Undo | Source |
 |---|---|---|---|---|
 | Add 'End task' to the taskbar | optimized | documented | reversible | Atlas: tweaks/qol/taskbar/end-task.yml |
-| Set Taskbar to Align Left | optional only | preference | reversible | Atlas: tweaks/qol/taskbar/set-to-left.yml |
+| Set Taskbar to Align Left | gaming | preference | reversible | Atlas: tweaks/qol/taskbar/set-to-left.yml |
 | Disable Task View on Taskbar | optional only | preference | reversible | Atlas: tweaks/qol/taskbar/hide-task-view.yml |
 | Disable Show Desktop Peek on Taskbar | optional only | preference | reversible | Atlas: tweaks/qol/taskbar/disable-desktop-peek.yml |
+| Taskbar: unpin the Microsoft Store | gaming | preference | hard | quietOS (candidates informed by a SapphireOS review; written from documented names) |
 
 ## Windows Update
 

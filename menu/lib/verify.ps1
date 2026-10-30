@@ -16,6 +16,7 @@ function Test-RegDataEqual($Cur, $Op) {
 
 # -> '' when in place, 'n/a' when it cannot be checked, otherwise a short description of what differs
 function Test-OpState($op) {
+    if ($op['optional']) { return '' }      # a value Windows may protect on some builds: tried when applying, never reported as drift
     switch ($op['t']) {
         'reg' {
             if (-not (Test-BuildOk $op['builds'])) { return '' }

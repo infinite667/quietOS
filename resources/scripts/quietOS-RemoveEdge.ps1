@@ -1,5 +1,4 @@
-# quietOS Edge removal (1.0.1). Microsoft's own, signed, locally installed binaries only.
-# No downloads, no prompts, no third-party executables, no forced deletion of Edge files.
+# quietOS Edge removal.
 #
 #  1. Stop Edge and its updater (processes, services, scheduled tasks). WebView2 is left alone: other programs use it.
 #  2. Run Edge's installed, Microsoft-signed setup.exe with --uninstall (after setting the updater's AllowUninstall switch).
@@ -7,7 +6,13 @@
 #     (outside the EEA). Windows keeps that decision in C:\Windows\System32\IntegratedServicesRegionPolicySet.json. quietOS
 #     makes a backup, switches the policy "Edge is uninstallable" on for your device region, checks that the file is still
 #     valid JSON, and runs Microsoft's setup again. The original file is put back once Edge is gone.
-#  4. Remove Edge's startup entries, check the result, and exit non-zero if Edge is still there.
+#  4. FALLBACK, only if Edge is STILL installed after 2 and 3 (on by default; turn it off with
+#     quietos.ps1 -Cli opt edge-fallback off): download ONE file, a modified copy of Microsoft's setup.exe that skips the
+#     regional check (the method of a community Edge remover), check its SHA-256 against the value pinned below, and
+#     run it with the same --uninstall arguments. That file is NOT signed by Microsoft, so the hash is the only protection;
+#     if the hash differs the file is deleted and never run. WebView2 and Edge's AppX database are never touched.
+#  5. When Edge is gone: remove Edge Update's services, tasks and folders, Edge's shortcuts and startup entries.
+#     Edge is not meant to come back, so there is no undo for this step (reinstall it from Microsoft if you ever want it).
 #
 # Exit code 532 from Microsoft's setup means "restart needed"; that is reported as success-pending.
 param()
@@ -141,6 +146,96 @@ function Invoke-EdgeSetup {
     catch { Say ('could not run setup.exe: ' + $_.Exception.Message); return $null }
 }
 
+# ---- extended fallback (step 4)
+$script:ExtSetupUrl = 'https://raw.githubusercontent.com/ShadowWhisperer/Remove-MS-Edge/main/_Source/setup.x64.exe'
+$script:ExtSetupSha256 = '0950336e0d633eb645e0cf66780d2102a182caa184264d4f62146fe229f636e7'
+
+# -> path of the verified file, or $null (nothing is run unless the SHA-256 matches)
+function Get-ExtendedSetup {
+    if (-not [Environment]::Is64BitOperatingSystem) { Say 'extended remover: only 64-bit Windows is supported, skipping.'; return $null }
+    $dir = Join-Path (Join-Path $env:ProgramData 'quietOS') 'tmp'
+    try { New-Item -ItemType Directory -Path $dir -Force -ErrorAction Stop | Out-Null }
+    catch { Say ('extended remover: cannot create ' + $dir + ': ' + $_.Exception.Message); return $null }
+    $file = Join-Path $dir 'edge-setup-extended.exe'
+    Remove-Item -LiteralPath $file -Force -ErrorAction SilentlyContinue
+    try {
+        [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+        Say ('downloading one file for the extended Edge uninstaller: ' + $script:ExtSetupUrl)
+        Invoke-WebRequest -UseBasicParsing -Uri $script:ExtSetupUrl -OutFile $file -TimeoutSec 120 -ErrorAction Stop
+    }
+    catch {
+        Say ('extended remover: download failed (' + $_.Exception.Message + '). Nothing was run.')
+        Remove-Item -LiteralPath $file -Force -ErrorAction SilentlyContinue
+        return $null
+    }
+    $hash = ''
+    try { $hash = [string](Get-FileHash -LiteralPath $file -Algorithm SHA256 -ErrorAction Stop).Hash } catch { }
+    if ($hash.ToLowerInvariant() -ne $script:ExtSetupSha256) {
+        Say ('extended remover: the downloaded file has SHA-256 ' + $hash + ' but ' + $script:ExtSetupSha256 + ' was expected. It was deleted and NOT run.')
+        Remove-Item -LiteralPath $file -Force -ErrorAction SilentlyContinue
+        return $null
+    }
+    Say 'extended remover: SHA-256 matches the pinned value.'
+    return $file
+}
+
+# -> exit code of the extended setup, or $null when it was not run
+function Invoke-ExtendedUninstall {
+    if ($env:QUIETOS_EDGE_FALLBACK -eq 'off') { Say 'extended remover is switched off (quietos.ps1 -Cli opt edge-fallback on allows it).'; return $null }
+    $file = Get-ExtendedSetup
+    if (-not $file) { return $null }
+    Say 'running the extended uninstaller (a modified copy of Microsoft setup.exe, not signed by Microsoft, verified by SHA-256 only)'
+    $code = $null
+    try {
+        $p = Start-Process -FilePath $file -ArgumentList '--uninstall --system-level --force-uninstall' -PassThru -WindowStyle Hidden -ErrorAction Stop
+        $null = $p.Handle
+        if ($p.WaitForExit(300000)) { $code = [int]$p.ExitCode; Say ('extended setup finished with exit code ' + $code) }
+        else { Say 'extended setup did not finish within 5 minutes; stopping it.'; try { $p.Kill() } catch { } }
+    }
+    catch { Say ('could not run the extended setup: ' + $_.Exception.Message) }
+    Remove-Item -LiteralPath $file -Force -ErrorAction SilentlyContinue
+    return $code
+}
+
+# ---- step 5: only called once msedge.exe is gone. EdgeWebView and EdgeCore (WebView2) are never touched.
+function Remove-EdgeRemains {
+    foreach ($s in @('edgeupdate', 'edgeupdatem', 'MicrosoftEdgeElevationService')) {
+        if (Get-Service -Name $s -ErrorAction SilentlyContinue) {
+            $null = & sc.exe stop $s 2>&1
+            $null = & sc.exe delete $s 2>&1
+            if ($LASTEXITCODE -eq 0) { Say ('deleted service ' + $s) } else { Say ('could not delete service ' + $s + ' (exit ' + $LASTEXITCODE + ')') }
+        }
+    }
+    try {
+        foreach ($t in @(Get-ScheduledTask -TaskName 'MicrosoftEdgeUpdate*' -ErrorAction SilentlyContinue)) {
+            Unregister-ScheduledTask -TaskName $t.TaskName -TaskPath $t.TaskPath -Confirm:$false -ErrorAction SilentlyContinue
+            Say ('removed scheduled task ' + $t.TaskName)
+        }
+    }
+    catch { Say ('scheduled tasks: ' + $_.Exception.Message) }
+    $dirs = @()
+    foreach ($root in @(${env:ProgramFiles(x86)}, $env:ProgramFiles)) {
+        if ($root) { $dirs += (Join-Path $root 'Microsoft\Edge'); $dirs += (Join-Path $root 'Microsoft\EdgeUpdate') }
+    }
+    $dirs += (Join-Path $env:ProgramData 'Microsoft\EdgeUpdate')
+    foreach ($d in $dirs) {
+        if (Test-Path -LiteralPath $d) {
+            try { Remove-Item -LiteralPath $d -Recurse -Force -ErrorAction Stop; Say ('removed folder ' + $d) }
+            catch { Say ('could not remove ' + $d + ': ' + $_.Exception.Message) }
+        }
+    }
+    $links = @((Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\Microsoft Edge.lnk'),
+               (Join-Path $env:PUBLIC 'Desktop\Microsoft Edge.lnk'))
+    if ($env:APPDATA) {
+        $links += (Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\Microsoft Edge.lnk')
+        $links += (Join-Path $env:APPDATA 'Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar\Microsoft Edge.lnk')
+    }
+    if ($env:USERPROFILE) { $links += (Join-Path $env:USERPROFILE 'Desktop\Microsoft Edge.lnk') }
+    foreach ($l in $links) {
+        if (Test-Path -LiteralPath $l) { try { Remove-Item -LiteralPath $l -Force -ErrorAction Stop; Say ('removed shortcut ' + $l) } catch { } }
+    }
+}
+
 # ---- 1. stop Edge and its updater
 foreach ($n in @('msedge', 'MicrosoftEdgeUpdate', 'MicrosoftEdgeUpdateBroker', 'MicrosoftEdgeUpdateCore', 'identity_helper', 'msedge_pwa_launcher', 'pwahelper')) {
     Get-Process -Name $n -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
@@ -185,6 +280,12 @@ else {
             if ($code -eq 532) { $restartNeeded = $true }
         }
     }
+    if ((-not $restartNeeded) -and (@(Get-EdgeExes).Count -gt 0)) {
+        Say 'Edge is still installed after Microsoft setup. Trying the extended uninstaller.'
+        Get-Process -Name 'msedge', 'MicrosoftEdgeUpdate' -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+        $code = Invoke-ExtendedUninstall
+        if ($code -eq 532) { $restartNeeded = $true }
+    }
 }
 
 # ---- 4. startup entries
@@ -205,6 +306,7 @@ Start-Sleep -Seconds 2
 $after = @(Get-EdgeExes)
 if ($after.Count -eq 0) {
     Restore-EdgeRegionPolicy
+    Remove-EdgeRemains
     Say 'Edge is gone.'
     exit 0
 }
@@ -213,5 +315,5 @@ if ($restartNeeded) {
     exit 0
 }
 Say ('STILL INSTALLED: ' + ($after -join ', '))
-Say 'The region policy was left enabled so a retry (menu V, then F) or a restart can finish it. See the exit code above.'
+Say 'The region policy was left enabled so a retry (menu V, then F) or a restart can finish it. See the exit codes above.'
 exit 3

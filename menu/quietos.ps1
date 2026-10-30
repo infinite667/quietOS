@@ -43,6 +43,7 @@ if ((-not (Test-Admin)) -and (@('list') -notcontains $Cli)) {
 }
 if ($Elevated -and (-not $Cli)) {
     try { $Host.UI.RawUI.WindowTitle = 'quietOS menu'; [void](& cmd.exe /c 'mode con: cols=110 lines=50') } catch { }
+    try { Start-Sleep -Milliseconds 300; [Console]::SetWindowPosition(0, 0); [Console]::SetCursorPosition(0, 0) } catch { }
 }
 
 try {

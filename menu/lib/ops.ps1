@@ -332,6 +332,9 @@ function Op-CopilotDesktopRevert($op, $snap) {
 # ------------------------------------------------------------------ generic script (Edge, OneDrive)
 function Invoke-OpScript([string]$Code) {
     $Code = $Code.Replace('{res}', $script:Res)
+    # the Edge script reads this: 'off' keeps it from ever downloading its fallback file (quietos.ps1 -Cli opt edge-fallback off)
+    $env:QUIETOS_EDGE_FALLBACK = 'on'
+    try { if ([string]$script:State['settings']['edge_fallback'] -eq 'off') { $env:QUIETOS_EDGE_FALLBACK = 'off' } } catch { }
     $sb = [scriptblock]::Create($Code)
     $global:LASTEXITCODE = 0
     # *>&1 (all streams): in Windows PowerShell 5.1 Write-Host output is NOT captured by 2>&1

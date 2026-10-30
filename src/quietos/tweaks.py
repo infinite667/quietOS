@@ -179,7 +179,7 @@ CUSTOM = [
                     "Microsoft.MicrosoftStickyNotes*", "Microsoft.Office.OneNote*"])),
     # ------------------------------------------------------------------ components
     dict(id="remove_edge", name="Remove Microsoft Edge and Edge Update",
-         desc="Runs Edge's own signed setup.exe --uninstall (after setting the updater's AllowUninstall switch), disables the Edge Update services and tasks, removes Edge startup entries, and blocks Edge from being reinstalled or updated. WebView2 is kept. No downloads. If Windows refuses, the log shows what Microsoft's setup answered and Verify lists Edge as still installed.",
+         desc="Runs Edge's own signed setup.exe --uninstall (after setting the updater's AllowUninstall switch and, if Microsoft refuses outside the EEA, enabling Windows' own regional 'Edge is uninstallable' policy). If Edge is still installed after that, it downloads ONE file, a modified copy of Microsoft's setup.exe that skips the regional check, checks its SHA-256 against a pinned value and runs it (switch off: quietos.ps1 -Cli opt edge-fallback off). Afterwards it deletes the Edge Update services, tasks and folders, Edge's shortcuts and startup entries, and blocks Edge from being installed again. WebView2 is never touched. There is no undo: reinstall Edge from Microsoft if you ever want it.",
          category="Components", min_mode="gaming", evidence="preference", reversible="reinstall",
          ops=[{"t": "svc", "name": "edgeupdate", "start": 4},
               {"t": "svc", "name": "edgeupdatem", "start": 4},
@@ -190,7 +190,6 @@ CUSTOM = [
               {"t": "ps",
                "apply": "& '{res}\\scripts\\quietOS-RemoveEdge.ps1'",
                "native": True, "ok_codes": [0],
-               "revert": "$ErrorActionPreference = 'Continue'\n& '{res}\\scripts\\RemoveEdge.ps1' -InstallEdge -NonInteractive",
                "check_absent": ["%ProgramFiles(x86)%\\Microsoft\\Edge\\Application\\msedge.exe"],
                "timeout": 900}]),
     dict(id="edge_no_background", name="Edge: no startup boost and no background mode",
@@ -259,8 +258,43 @@ def _load_imported():
     return data
 
 
+# 1.0.3: small adjustments to imported tweaks. "optional_ops" marks writes that Windows itself may refuse on some builds
+# (protected values); they are tried, but Verify does not flag them as drift.
+_OVERRIDES = {
+    "atlas_qol_taskbar_set_to_left": {"min_mode": "gaming", "optional_ops": ["TaskbarAl"]},
+    "taskbar_widgets_win11_off": {"optional_ops": ["TaskbarDa"]},
+}
+
+
+def _derive(tweaks):
+    """Gaming and Extreme hide the taskbar search button completely. That is a copy of the imported search tweak with
+    SearchboxTaskbarMode = 0 that replaces it (conflicts) in those modes, so exactly one tweak owns the value."""
+    import copy
+    out = []
+    for t in tweaks:
+        out.append(t)
+        if t["id"] == "atlas_privacy_search_settings":
+            c = copy.deepcopy(t)
+            for o in c["ops"]:
+                if o.get("name") == "SearchboxTaskbarMode":
+                    o["data"] = 0
+            c.update(id="search_taskbar_hidden", name="Search: hide the search button on the taskbar",
+                     desc="The same privacy settings as 'Configure Search on the Taskbar', but the search button next to Start is hidden completely. Start and Win+S still search. Replaces that tweak while it is on.",
+                     min_mode="gaming", conflicts=[t["id"]], evidence="preference", source="quietOS (derived from the imported search tweak)")
+            out.append(c)
+    return out
+
+
 def load_all():
-    tweaks = _load_imported() + [dict(t, source=t.get("source", "quietOS")) for t in CUSTOM]
+    tweaks = _derive(_load_imported()) + [dict(t, source=t.get("source", "quietOS")) for t in CUSTOM]
+    for t in tweaks:
+        ov = _OVERRIDES.get(t["id"])
+        if ov:
+            if "min_mode" in ov:
+                t["min_mode"] = ov["min_mode"]
+            for o in t["ops"]:
+                if o.get("name") in ov.get("optional_ops", ()):
+                    o["optional"] = True
     seen = set()
     for t in tweaks:
         assert t["id"] not in seen, "duplicate tweak id " + t["id"]

@@ -1,6 +1,7 @@
-# Known issues and next steps (as of 1.0.1)
+# Known issues and next steps (as of 1.1)
 
 ## Not yet confirmed on real hardware
+0000. **The "malicious" flag.** 1.0.2 removes the borrowed ProductCode (the likely cause). Load the playbook in AME Wizard and look at its card: it should say **Unverified**, not malicious. If it still says malicious, ask the AME team (docs/CONTACT-AME.md) with the AME logs.
 000. **1.0.1 on Windows 11** (the next test): the playbook runs to the end; `install-summary-*.txt` lists what is left; Edge is gone (region policy step); the taskbar is dark (Storm accent); Defender: on build 26200 the package method should remove it at the restart, otherwise use the Safe Mode page (key D).
 00. **1.0 on Windows 11** (the planned next test): menu opens once; Edge, Edge Update and the Defender programs are gone after a restart; the browser updater processes are gone;
    the Anti-cheat page matches what Vanguard's pre-check shows; Start menu. Send `process-report-*.txt` and `verify-*.txt` (written about four minutes after the first sign-in) and the end of the newest log.
@@ -49,3 +50,18 @@
 - The Safe Mode step uses bcdedit and a restart; the BitLocker recovery key may be asked. It is never started automatically.
 - The Storm palette values are an approximation of what Windows generates (the accent itself and the preset name are exact).
 - Dozens of provisioned app records on that Windows 11 build were stale (the log shows 28 failed deprovision lines); they are now remembered in the state file (`stale_provisioned`).
+
+## Added in 1.0.2
+- Without a ProductCode the playbook cannot be verified by Ameliorated until the team reviews it. "Unverified" is expected.
+- `<Git>` and `<Website>` are omitted until you pass `--repo-url`. If AME Wizard ever complains about a missing field, build once with your real repository address.
+
+## Added in 1.0.3 (all unconfirmed on a real PC until the owner reports back)
+- **Clearing the pinned apps in Start (Windows 11) is best effort.** It sets Microsoft's pins policy to an empty list, resets Start's pin files, opens Start once so Windows rebuilds them, then releases the policy. Reports from other tools show it does not work on every build. If pins come back, say so with the build number.
+- **The lock screen setting is documented by Microsoft for Enterprise and Education.** Many Pro PCs honour it, Home may ignore it. While it is on, Settings cannot change the lock screen picture (switch the tweak off in the menu to give that back).
+- **Taskbar alignment and the search button** are per-user registry values; Windows has protected some taskbar values on recent builds (it refused `TaskbarDa` on 26200). If one is refused it is logged, and Verify does not report it.
+- **Edge fallback:** if the pinned hash no longer matches the file upstream (the author updated it), the fallback does nothing and says so; the pinned value in the script and in `NOTICE.md` then needs updating after checking the new file.
+- The `All apps` list in Start cannot be removed; Windows has no switch for it.
+
+## Added in 1.1
+- The scroll fix is a best guess at the cause (the window resize at start). If the first screen still opens scrolled down, say how large the window is and whether it is Windows Terminal or the classic console; Windows Terminal ignores `mode con` sizing.
+- The Defender page is shown for every mode. AME's `DependsOn` could hide it for Gaming and Extreme, but it is only known to work for checkbox options; a mistake there stops AME from loading the playbook, so it is left out.

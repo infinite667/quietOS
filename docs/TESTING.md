@@ -89,3 +89,17 @@ and whether a restart is still pending. Send those two files back.
 4. Edge: is `msedge.exe` gone? If not, the summary says so and the region policy was left enabled; run the playbook once more, or menu V then F.
 5. Defender on build 26200 should disappear after the restart. If a Defender process is still there: menu D, then 1 (restart into Safe Mode), sign in, menu D, then 2, then 3.
 6. Send the install summary, `process-report-*.txt` and `verify-*.txt` (the last two are written about four minutes after the first sign-in).
+
+## First check for 1.0.2: the playbook card
+Before running anything, drag `quietOS-v1.0.2.apbx` into AME Wizard and look at the playbook card. It should show **Unverified**, not "malicious". Take a screenshot either way; if it still says malicious, send it with `C:\ProgramData\AME\Logs` to the AME team (docs/CONTACT-AME.md).
+
+## What to check for 1.0.3
+1. After the install and a restart: `Get-Item "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"` should not exist. The install log (`C:\ProgramData\quietOS\logs`) says which route removed it: Microsoft's setup, the region policy, or the extended fallback.
+2. Taskbar: no search button, no Microsoft Store, icons on the left. Start: no pinned apps, opens on the left.
+3. Sign out (Win+L): the lock screen and the sign-in background should be the quietOS wallpaper.
+4. Send `install-summary-*.txt` and `verify-*.txt`. Say which of 1 to 3 did not work, with the Windows build number.
+
+## What to check for 1.1
+1. In AME Wizard the playbook is called just "quietOS" and shows Unverified. The mode page has four short lines; the other pages have one line each or none.
+2. After the install, open the quietOS Menu from the desktop: the mode list must be visible at the top straight away, as it is when you return to it.
+3. Everything listed under "What to check for 1.0.3" above still applies.

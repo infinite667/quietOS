@@ -20,6 +20,7 @@ FLAVORS = {
 FLAVORS["menu"] = dict(path=None, exe=None, prefix="")
 RUN = dict(FLAVORS["menu"])
 FLAVOR = "menu"
+REPO_URL = os.environ.get("QUIETOS_REPO_URL", "").strip()     # your real repository URL; omitted when empty
 
 
 def ps_cli(args):
@@ -34,73 +35,72 @@ def ps_cli(args):
 # page: kind, description, default, top/bottom line, options: (name, text, checked, command-or-None)
 PAGES = [
     dict(kind="radio", id="mode", default="mode-gaming",
-         desc="Choose how far quietOS goes. Gaming is the recommended starting point. You can switch modes later from the quietOS app.",
+         desc="Choose a mode. You can change it later in the quietOS app.",
          options=[
-             ("mode-normal", "Normal: theme and wallpaper only; app removal options ignored", None),
-             ("mode-optimized", "Optimized: privacy, safe app removal, quietOS Power Plan. Defender stays on", None),
-             ("mode-gaming", "Gaming (recommended): background reductions; chosen apps removed, Defender removed, updates paused", None),
-             ("mode-extreme", "Extreme: Gaming plus maximum process and service reduction. Some features stop working", None),
+             ("mode-normal", "Normal: theme and wallpaper only", None),
+             ("mode-optimized", "Optimized: privacy and debloating", None),
+             ("mode-gaming", "Gaming (recommended): gaming focused", None),
+             ("mode-extreme", "Extreme: maximum debloating, gaming focused", None),
          ]),
     dict(kind="radio", id="defender", default="defender-default",
-         desc="Gaming and Extreme remove Windows Defender by default. Turn Tamper Protection off before running. You can change this later in the app.",
+         desc="Gaming and Extreme already remove Windows Defender. Change it here only if you want to.",
          options=[
              ("defender-default", "Use the mode's default", None),
              ("defender-remove", "Remove Windows Defender", "opt defender removed"),
              ("defender-keep", "Keep Windows Defender", "opt defender present"),
          ]),
     dict(kind="radio", id="updates", default="updates-default",
-         desc="Gaming and Extreme pause Windows Update by default and hide its page. The quietOS app has an update window for installing patches.",
+         desc="Gaming and Extreme pause Windows Update by default. You can control it in the quietOS app.",
          options=[
              ("updates-default", "Use the mode's default", None),
              ("updates-normal", "Windows default", "opt updates normal"),
-             ("updates-notify", "Notify only (no automatic download)", "opt updates notify"),
-             ("updates-paused", "Paused, controlled from the app", "opt updates paused"),
+             ("updates-notify", "Notify only", "opt updates notify"),
+             ("updates-paused", "Paused", "opt updates paused"),
          ]),
     dict(kind="radio", id="mitigations", default="mitigations-auto",
-         desc="Spectre/Meltdown mitigations cost performance mostly on older CPUs. Disabling reduces security.",
-         top="Automatic only changes older CPUs where it helps.",
+         desc="Spectre/Meltdown mitigations. Disabling them reduces security.",
          options=[
-             ("mitigations-auto", "Automatic: only where the CPU benefits (recommended)", "opt mitigations auto"),
-             ("mitigations-keep", "Always keep the Windows mitigations", "opt mitigations keep"),
+             ("mitigations-auto", "Automatic, older CPUs only (recommended)", "opt mitigations auto"),
+             ("mitigations-keep", "Always keep mitigations", "opt mitigations keep"),
              ("mitigations-off", "Disable mitigations", "opt mitigations off"),
          ]),
     # Checked means remove (IsChecked=true). Uncheck to keep. The Normal preset ignores removal choices.
     # The Xbox service/driver stack remains explicitly opt-in to prevent Game Pass and controller breakage.
     dict(kind="check", id="remove-core1",
-         desc="REMOVE BY DEFAULT: untick an application to KEEP it (page 1). Normal mode never removes apps.",
+         desc="Checked apps are removed, untick to keep. Edge: WebView2 stays; if Windows blocks the uninstall, one SHA-256-checked file is downloaded.",
          options=[
-             ("remove-edge", "Remove Microsoft Edge (WebView2 stays)", "opt remove-mode edge", True),
+             ("remove-edge", "Remove Microsoft Edge", "opt remove-mode edge", True),
              ("remove-onedrive", "Remove OneDrive", "opt remove-mode onedrive", True),
              ("remove-outlook", "Remove the new Outlook", "opt remove-mode outlook", True),
              ("remove-teams", "Remove Teams (personal)", "opt remove-mode teams", True),
          ]),
     dict(kind="check", id="remove-core2",
-         desc="REMOVE BY DEFAULT: untick to KEEP. Removing Phone Link disables phone integration.",
+         desc="Checked items are removed, untick to keep.",
          options=[
              ("remove-devhome-phone", "Remove Dev Home and Phone Link", "opt remove-mode devhome-phone", True),
-             ("remove-ai", "Remove Copilot app / AI policies (Extreme also targets desktop Copilot)", "opt remove-mode ai", True),
+             ("remove-ai", "Remove Copilot app and AI features", "opt remove-mode ai", True),
          ]),
     dict(kind="check", id="remove-small",
-         desc="REMOVE BY DEFAULT: untick the apps you want to KEEP. These can be reinstalled from the Store.",
+         desc="Checked apps are removed, untick to keep.",
          options=[
              ("remove-photos", "Remove Photos", "opt remove-mode photos", True),
              ("remove-snipping", "Remove Snipping Tool", "opt remove-mode snipping", True),
-             ("remove-small-tools", "Remove Camera, Alarms, Recorder, Sticky Notes, OneNote", "opt remove-mode small-tools", True),
+             ("remove-small-tools", "Remove Camera, Alarms, Recorder, Sticky Notes and OneNote", "opt remove-mode small-tools", True),
          ]),
     dict(kind="check", id="xbox",
-         desc="Xbox: UI/overlays are preselected for removal; untick to KEEP for Game Pass. Services are never removed by default.",
+         desc="Checked items are removed. Xbox services stay unless you tick them.",
          options=[
-             ("remove-xbox-apps", "Remove Xbox app UI (breaks Xbox/Game Pass app)", "opt remove-mode xbox-apps", True),
-             ("remove-xbox-overlays", "Remove Xbox Game Bar / capture overlays", "opt remove-mode xbox-overlays", True),
-             ("remove-xbox-services", "Disable Xbox services (breaks Game Pass/sign-in)", "opt remove-mode xbox-services", False),
+             ("remove-xbox-apps", "Remove the Xbox app", "opt remove-mode xbox-apps", True),
+             ("remove-xbox-overlays", "Remove Game Bar and capture overlays", "opt remove-mode xbox-overlays", True),
+             ("remove-xbox-services", "Disable Xbox services (breaks Game Pass)", "opt remove-mode xbox-services", False),
          ]),
     dict(kind="check", id="modern-apps",
-         desc="Modern game UI: checked means REMOVE. Other AI/CrossDevice removals run automatically in Extreme and can be selected later from the quietOS Menu in lower modes.",
+         desc="Checked items are removed.",
          options=[
-             ("remove-edge-gameassist", "Remove Edge Game Assist (WebView2 and Xbox services remain)", "opt remove-mode edge-gameassist", True),
+             ("remove-edge-gameassist", "Remove Edge Game Assist", "opt remove-mode edge-gameassist", True),
          ]),
     dict(kind="radio", id="browser", default="browser-brave",
-         desc="Choose a browser to install. Browser settings are not modified. Edge is removed in Gaming and Extreme, so pick a browser unless you already have one.",
+         desc="Choose a browser to install.",
          options=[
              ("browser-none", "None", None),
              ("browser-brave", "Brave", "browser install brave"),
@@ -122,7 +122,7 @@ SUPPORTED_BUILDS = ["19044", "19045", "22631", "26100", "26200", "26300"]
 def conf():
     L = ['<?xml version="1.0" encoding="utf-8"?>', "<Playbook>",
          "    <Name>quietOS</Name>", "    <Username>quietOS</Username>",
-         f"    <Title>quietOS v{APP_VERSION}</Title>",
+         "    <Title>quietOS</Title>",
          "    <ShortDescription>The quieter we become, the more we perform.</ShortDescription>",
          "    <Description><![CDATA[quietOS makes Windows quieter and faster, and installs the quietOS app so you can "
          "change everything later.\n\nBefore you start: turn off Tamper Protection and real-time protection in Windows "
@@ -139,11 +139,12 @@ def conf():
     L += ["    </Requirements>",
           "    <UniqueId>7a1c6b20-71e7-4a00-8000-717e70000010</UniqueId>",
           "    <UseKernelDriver>false</UseKernelDriver>",
-          "    <ProductCode>32</ProductCode>",
-          "    <EstimatedMinutes>15</EstimatedMinutes>",
-          "    <Git>https://github.com/YOUR-USER/quietos</Git>",
-          "    <Website>https://github.com/YOUR-USER/quietos</Website>",
-          "    <SupportsISO>false</SupportsISO>",
+          # No <ProductCode>: that number identifies one specific registered playbook. Copying another playbook's code makes
+          # AME Wizard treat this one as an impersonation and flag it as malicious. Without it AME shows "Unverified".
+          "    <EstimatedMinutes>15</EstimatedMinutes>"]
+    if REPO_URL:
+        L += [f"    <Git>{escape(REPO_URL)}</Git>", f"    <Website>{escape(REPO_URL)}</Website>"]
+    L += ["    <SupportsISO>false</SupportsISO>",
           "    <OOBE>", "        <BulletPoints>",
           '            <BulletPoint Icon="Rocket" Title="Performance" Description="Fewer background processes, a performance power plan, and gaming-focused settings."/>',
           '            <BulletPoint Icon="Privacy" Title="Privacy" Description="Telemetry, ads and tracking policies turned down, with sponsored apps removed."/>',

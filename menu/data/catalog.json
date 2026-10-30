@@ -1,5 +1,5 @@
 {
- "version": "1.0.1",
+ "version": "1.1.0",
  "modes": [
   "normal",
   "optimized",
@@ -142,8 +142,8 @@
  "expected_counts": {
   "normal": 1,
   "optimized": 69,
-  "gaming": 101,
-  "extreme": 120
+  "gaming": 105,
+  "extreme": 124
  },
  "tweaks": [
   {
@@ -662,6 +662,103 @@
    ],
    "reversible": "reversible",
    "conflicts": [],
+   "restart": false,
+   "max_mode": null,
+   "min_build": 0,
+   "max_build": 99999,
+   "condition": null
+  },
+  {
+   "id": "search_taskbar_hidden",
+   "name": "Search: hide the search button on the taskbar",
+   "desc": "The same privacy settings as 'Configure Search on the Taskbar', but the search button next to Start is hidden completely. Start and Win+S still search. Replaces that tweak while it is on.",
+   "category": "Privacy",
+   "min_mode": "gaming",
+   "evidence": "preference",
+   "source": "quietOS (derived from the imported search tweak)",
+   "ops": [
+    {
+     "t": "reg",
+     "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Search",
+     "name": "BingSearchEnabled",
+     "type": "REG_DWORD",
+     "data": 0
+    },
+    {
+     "t": "reg",
+     "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\SearchSettings",
+     "name": "IsAADCloudSearchEnabled",
+     "type": "REG_DWORD",
+     "data": 0
+    },
+    {
+     "t": "reg",
+     "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\SearchSettings",
+     "name": "IsDeviceSearchHistoryEnabled",
+     "type": "REG_DWORD",
+     "data": 0
+    },
+    {
+     "t": "reg",
+     "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\SearchSettings",
+     "name": "IsMSACloudSearchEnabled",
+     "type": "REG_DWORD",
+     "data": 0
+    },
+    {
+     "t": "reg",
+     "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\SearchSettings",
+     "name": "SafeSearchMode",
+     "type": "REG_DWORD",
+     "data": 0
+    },
+    {
+     "t": "reg",
+     "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search",
+     "name": "ConnectedSearchUseWeb",
+     "type": "REG_DWORD",
+     "data": 0
+    },
+    {
+     "t": "reg",
+     "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search",
+     "name": "DisableWebSearch",
+     "type": "REG_DWORD",
+     "data": 1
+    },
+    {
+     "t": "reg",
+     "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search",
+     "name": "AllowSearchToUseLocation",
+     "type": "REG_DWORD",
+     "data": 0
+    },
+    {
+     "t": "reg",
+     "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search",
+     "name": "EnableDynamicContentInWSB",
+     "type": "REG_DWORD",
+     "data": 0
+    },
+    {
+     "t": "reg",
+     "path": "HKCU\\SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer",
+     "name": "DisableSearchBoxSuggestions",
+     "type": "REG_DWORD",
+     "data": 1
+    },
+    {
+     "t": "reg",
+     "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Search",
+     "name": "SearchboxTaskbarMode",
+     "type": "REG_DWORD",
+     "data": 0
+    }
+   ],
+   "reversible": "reversible",
+   "conflicts": [
+    "atlas_privacy_search_settings"
+   ],
    "restart": false,
    "max_mode": null,
    "min_build": 0,
@@ -2737,7 +2834,7 @@
    "name": "Set Taskbar to Align Left",
    "desc": "Sets taskbar to align left instead of centered",
    "category": "Taskbar",
-   "min_mode": null,
+   "min_mode": "gaming",
    "evidence": "preference",
    "source": "Atlas: tweaks/qol/taskbar/set-to-left.yml",
    "builds": [
@@ -2749,7 +2846,8 @@
      "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
      "name": "TaskbarAl",
      "type": "REG_DWORD",
-     "data": 0
+     "data": 0,
+     "optional": true
     }
    ],
    "reversible": "reversible",
@@ -3896,7 +3994,7 @@
   {
    "id": "remove_edge",
    "name": "Remove Microsoft Edge and Edge Update",
-   "desc": "Runs Edge's own signed setup.exe --uninstall (after setting the updater's AllowUninstall switch), disables the Edge Update services and tasks, removes Edge startup entries, and blocks Edge from being reinstalled or updated. WebView2 is kept. No downloads. If Windows refuses, the log shows what Microsoft's setup answered and Verify lists Edge as still installed.",
+   "desc": "Runs Edge's own signed setup.exe --uninstall (after setting the updater's AllowUninstall switch and, if Microsoft refuses outside the EEA, enabling Windows' own regional 'Edge is uninstallable' policy). If Edge is still installed after that, it downloads ONE file, a modified copy of Microsoft's setup.exe that skips the regional check, checks its SHA-256 against a pinned value and runs it (switch off: quietos.ps1 -Cli opt edge-fallback off). Afterwards it deletes the Edge Update services, tasks and folders, Edge's shortcuts and startup entries, and blocks Edge from being installed again. WebView2 is never touched. There is no undo: reinstall Edge from Microsoft if you ever want it.",
    "category": "Components",
    "min_mode": "gaming",
    "evidence": "preference",
@@ -3945,7 +4043,6 @@
      "ok_codes": [
       0
      ],
-     "revert": "$ErrorActionPreference = 'Continue'\n& '{res}\\scripts\\RemoveEdge.ps1' -InstallEdge -NonInteractive",
      "check_absent": [
       "%ProgramFiles(x86)%\\Microsoft\\Edge\\Application\\msedge.exe"
      ],
@@ -4953,7 +5050,8 @@
      "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
      "name": "TaskbarDa",
      "type": "REG_DWORD",
-     "data": 0
+     "data": 0,
+     "optional": true
     }
    ],
    "max_mode": null,
@@ -5540,7 +5638,7 @@
       0
      ],
      "timeout": 120,
-     "apply": "$ErrorActionPreference = 'Continue'\n$dir = Join-Path $env:ProgramData 'quietOS'\nNew-Item -ItemType Directory -Path $dir -Force | Out-Null\n$file = Join-Path $dir 'empty-start-layout.xml'\n$xml = '<LayoutModificationTemplate xmlns=\"http://schemas.microsoft.com/Start/2014/LayoutModification\" xmlns:defaultlayout=\"http://schemas.microsoft.com/Start/2014/FullDefaultLayout\" xmlns:start=\"http://schemas.microsoft.com/Start/2014/StartLayout\" Version=\"1\"><LayoutOptions StartTileGroupCellWidth=\"6\" /><DefaultLayoutOverride><StartLayoutCollection><defaultlayout:StartLayout GroupCellWidth=\"6\" /></StartLayoutCollection></DefaultLayoutOverride></LayoutModificationTemplate>'\n[IO.File]::WriteAllText($file, $xml, (New-Object System.Text.UTF8Encoding($false)))\n$key = 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer'\nNew-Item -Path $key -Force | Out-Null\nSet-ItemProperty -Path $key -Name 'LockedStartLayout' -Value 1 -Type DWord\nSet-ItemProperty -Path $key -Name 'StartLayoutFile' -Value $file -Type ExpandString\nGet-Process -Name explorer -ErrorAction SilentlyContinue | Stop-Process -Force\nStart-Sleep -Seconds 6\ntry { (New-Object -ComObject WScript.Shell).SendKeys('^{ESCAPE}'); Start-Sleep -Seconds 4; (New-Object -ComObject WScript.Shell).SendKeys('{ESC}') } catch { }\nSet-ItemProperty -Path $key -Name 'LockedStartLayout' -Value 0 -Type DWord\nRemove-ItemProperty -Path $key -Name 'StartLayoutFile' -ErrorAction SilentlyContinue\nGet-Process -Name explorer -ErrorAction SilentlyContinue | Stop-Process -Force\nStart-Sleep -Seconds 4\nif (-not (Get-Process -Name explorer -ErrorAction SilentlyContinue)) { Start-Process explorer.exe }\nWrite-Host 'quietOS Start: empty tile layout applied and released'\nexit 0"
+     "apply": "$ErrorActionPreference = 'Continue'\n$dir = Join-Path $env:ProgramData 'quietOS'\nNew-Item -ItemType Directory -Path $dir -Force | Out-Null\n$file = Join-Path $dir 'empty-start-layout.xml'\n$xml = '<LayoutModificationTemplate xmlns=\"http://schemas.microsoft.com/Start/2014/LayoutModification\" xmlns:defaultlayout=\"http://schemas.microsoft.com/Start/2014/FullDefaultLayout\" xmlns:start=\"http://schemas.microsoft.com/Start/2014/StartLayout\" Version=\"1\"><LayoutOptions StartTileGroupCellWidth=\"6\" /><DefaultLayoutOverride><StartLayoutCollection><defaultlayout:StartLayout GroupCellWidth=\"6\" /></StartLayoutCollection></DefaultLayoutOverride></LayoutModificationTemplate>'\n[IO.File]::WriteAllText($file, $xml, (New-Object System.Text.UTF8Encoding($false)))\n$key = 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer'\nif (-not (Test-Path -LiteralPath $key)) { New-Item -Path $key -Force | Out-Null }\nSet-ItemProperty -Path $key -Name 'LockedStartLayout' -Value 1 -Type DWord\nSet-ItemProperty -Path $key -Name 'StartLayoutFile' -Value $file -Type ExpandString\nGet-Process -Name explorer -ErrorAction SilentlyContinue | Stop-Process -Force\nStart-Sleep -Seconds 6\ntry { (New-Object -ComObject WScript.Shell).SendKeys('^{ESCAPE}'); Start-Sleep -Seconds 4; (New-Object -ComObject WScript.Shell).SendKeys('{ESC}') } catch { }\nSet-ItemProperty -Path $key -Name 'LockedStartLayout' -Value 0 -Type DWord\nRemove-ItemProperty -Path $key -Name 'StartLayoutFile' -ErrorAction SilentlyContinue\nGet-Process -Name explorer -ErrorAction SilentlyContinue | Stop-Process -Force\nStart-Sleep -Seconds 4\nif (-not (Get-Process -Name explorer -ErrorAction SilentlyContinue)) { Start-Process explorer.exe }\nWrite-Host 'quietOS Start: empty tile layout applied and released'\nexit 0"
     }
    ],
    "source": "quietOS (candidates informed by a SapphireOS review; written from documented names)",
@@ -5636,6 +5734,112 @@
    "source": "quietOS (candidates informed by a SapphireOS review; written from documented names)",
    "max_mode": null,
    "restart": false,
+   "max_build": 99999,
+   "condition": null
+  },
+  {
+   "id": "taskbar_unpin_store",
+   "name": "Taskbar: unpin the Microsoft Store",
+   "desc": "Unpins the Microsoft Store icon from the taskbar once, with Windows' own 'Unpin from taskbar' command, for your account. Nothing is uninstalled: the Store stays in Start and in search. Pin it again with a right-click if you want it back.",
+   "category": "Taskbar",
+   "min_mode": "gaming",
+   "evidence": "preference",
+   "reversible": "hard",
+   "ops": [
+    {
+     "t": "ps",
+     "native": true,
+     "ok_codes": [
+      0
+     ],
+     "timeout": 120,
+     "apply": "$ErrorActionPreference = 'Continue'\n$done = $false\ntry {\n    $ns = (New-Object -ComObject Shell.Application).NameSpace('shell:::{4234d49b-0245-4df3-b780-3893943456e1}')\n    foreach ($item in @($ns.Items())) {\n        if ($item.Name -eq 'Microsoft Store') {\n            foreach ($v in @($item.Verbs())) { if ($v.Name.Replace('&', '') -match 'Unpin from taskbar') { $v.DoIt(); $done = $true } }\n        }\n    }\n} catch { Write-Host ('quietOS taskbar: could not unpin the Store: ' + $_.Exception.Message) }\nif ($done) { Write-Host 'quietOS taskbar: Microsoft Store unpinned' } else { Write-Host 'quietOS taskbar: Microsoft Store is not pinned, nothing to do' }\nexit 0"
+    }
+   ],
+   "source": "quietOS (candidates informed by a SapphireOS review; written from documented names)",
+   "max_mode": null,
+   "restart": false,
+   "min_build": 0,
+   "max_build": 99999,
+   "condition": null
+  },
+  {
+   "id": "start_clear_pins_win11",
+   "name": "Windows 11: clear the pinned apps in Start",
+   "desc": "Empties the 'Pinned' area of the Start menu (Microsoft Store, Settings, Paint, LinkedIn and so on). It uses Microsoft's Start pins policy with an empty list, applied once and then released, so you can pin your own apps afterwards. Best effort: Windows decides how Start is rebuilt and this has not been confirmed on every build. The 'All apps' list stays, Windows has no switch to remove it. Windows 11 only.",
+   "category": "Appearance",
+   "min_mode": "gaming",
+   "evidence": "claimed",
+   "reversible": "hard",
+   "min_build": 22000,
+   "ops": [
+    {
+     "t": "ps",
+     "native": true,
+     "ok_codes": [
+      0
+     ],
+     "timeout": 120,
+     "apply": "$ErrorActionPreference = 'Continue'\n$json = '{\"pinnedList\":[]}'\n$keys = @('HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer', 'HKLM:\\SOFTWARE\\Microsoft\\PolicyManager\\current\\device\\Start')\nforeach ($k in $keys) {\n    try {\n        if (-not (Test-Path -LiteralPath $k)) { New-Item -Path $k -Force -ErrorAction Stop | Out-Null }\n        Set-ItemProperty -Path $k -Name 'ConfigureStartPins' -Value $json -Type String -ErrorAction Stop\n    } catch { Write-Host ('quietOS Start: could not set the pins policy in ' + $k + ': ' + $_.Exception.Message) }\n}\n$ls = Join-Path $env:LOCALAPPDATA 'Packages\\Microsoft.Windows.StartMenuExperienceHost_cw5n1h2txyewy\\LocalState'\nGet-ChildItem -LiteralPath $ls -Filter 'start*.bin' -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue\nGet-Process -Name StartMenuExperienceHost -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue\nStart-Sleep -Seconds 3\ntry { (New-Object -ComObject WScript.Shell).SendKeys('^{ESCAPE}'); Start-Sleep -Seconds 5; (New-Object -ComObject WScript.Shell).SendKeys('{ESC}') } catch { }\nStart-Sleep -Seconds 3\nforeach ($k in $keys) {\n    try { Remove-ItemProperty -Path $k -Name 'ConfigureStartPins' -ErrorAction Stop }\n    catch { if (Get-ItemProperty -Path $k -Name 'ConfigureStartPins' -ErrorAction SilentlyContinue) { Write-Host ('quietOS Start: could not release the pins policy in ' + $k) } }\n}\nWrite-Host 'quietOS Start: pinned list reset (best effort), policy released'\nexit 0"
+    }
+   ],
+   "source": "quietOS (candidates informed by a SapphireOS review; written from documented names)",
+   "max_mode": null,
+   "restart": false,
+   "max_build": 99999,
+   "condition": null
+  },
+  {
+   "id": "lockscreen_quietos",
+   "name": "Sign-in and lock screen: use the quietOS wallpaper",
+   "desc": "Copies the quietOS wallpaper to C:\\Windows\\Web\\Screen and points Windows' lock screen image setting at it, so the lock screen and the blurred sign-in background match your desktop. Windows Spotlight on the lock screen is turned off. Microsoft documents this setting for Enterprise and Education; many Pro PCs honour it too and Home may ignore it. While it is on, Settings cannot change the lock screen picture.",
+   "category": "Appearance",
+   "min_mode": "gaming",
+   "evidence": "claimed",
+   "reversible": "reversible",
+   "ops": [
+    {
+     "t": "reg",
+     "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\PersonalizationCSP",
+     "name": "LockScreenImagePath",
+     "type": "REG_SZ",
+     "data": "C:\\Windows\\Web\\Screen\\quietOS-lockscreen.jpg"
+    },
+    {
+     "t": "reg",
+     "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\PersonalizationCSP",
+     "name": "LockScreenImageUrl",
+     "type": "REG_SZ",
+     "data": "C:\\Windows\\Web\\Screen\\quietOS-lockscreen.jpg"
+    },
+    {
+     "t": "reg",
+     "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\PersonalizationCSP",
+     "name": "LockScreenImageStatus",
+     "type": "REG_DWORD",
+     "data": 1
+    },
+    {
+     "t": "reg",
+     "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+     "name": "RotatingLockScreenEnabled",
+     "type": "REG_DWORD",
+     "data": 0
+    },
+    {
+     "t": "ps",
+     "native": true,
+     "ok_codes": [
+      0
+     ],
+     "timeout": 60,
+     "apply": "$ErrorActionPreference = 'Continue'\n$src = '{res}\\theme\\quietOS-lockscreen.jpg'\n$dir = Join-Path $env:windir 'Web\\Screen'\nif (-not (Test-Path -LiteralPath $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }\nif (Test-Path -LiteralPath $src) {\n    Copy-Item -LiteralPath $src -Destination (Join-Path $dir 'quietOS-lockscreen.jpg') -Force\n    Write-Host 'quietOS lock screen: image copied'\n} else { Write-Host ('quietOS lock screen: image not found: ' + $src) }\nexit 0"
+    }
+   ],
+   "source": "quietOS (candidates informed by a SapphireOS review; written from documented names)",
+   "max_mode": null,
+   "restart": false,
+   "min_build": 0,
    "max_build": 99999,
    "condition": null
   }

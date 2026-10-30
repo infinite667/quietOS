@@ -76,6 +76,50 @@ class PlaybookTests(unittest.TestCase):
         browser = calls[first_browser][0]
         self.assertEqual(browser['handleExitCodes'], {'!0':'halt'})
 
+    def test_wizard_text_is_short(self):
+        """1.1: the AME Wizard pages say little; the option names already tell what they do."""
+        self.assertEqual(self.conf.findtext("Title"), "quietOS")              # no version in the title (the version lives on GitHub)
+        modes = {o.findtext("Name"): o.findtext("Text") for pg in self.conf.iter("RadioPage") for o in pg.iter("RadioOption")}
+        self.assertEqual(modes["mode-normal"], "Normal: theme and wallpaper only")
+        self.assertEqual(modes["mode-optimized"], "Optimized: privacy and debloating")
+        self.assertEqual(modes["mode-gaming"], "Gaming (recommended): gaming focused")
+        self.assertEqual(modes["mode-extreme"], "Extreme: maximum debloating, gaming focused")
+        pages = list(self.conf.iter("RadioPage")) + list(self.conf.iter("CheckboxPage"))
+        for pg in pages:
+            self.assertLessEqual(len(pg.get("Description")), 150, pg.get("Description"))
+            self.assertIsNone(pg.find("TopLine"))
+            for t in pg.iter("Text"):
+                self.assertLessEqual(len(t.text), 60, t.text)
+        # the Tamper Protection instruction belongs to the playbook's own start page, not to the Defender choice
+        defender = [pg for pg in self.conf.iter("RadioPage") if pg.get("DefaultOption") == "defender-default"][0]
+        self.assertNotIn("Tamper", defender.get("Description"))
+        self.assertIn("Tamper Protection", self.conf.findtext("Description"))
+        browser = [pg for pg in self.conf.iter("RadioPage") if pg.get("DefaultOption") == "browser-brave"][0]
+        self.assertEqual(browser.get("Description"), "Choose a browser to install.")
+        # the Edge download is still disclosed, in one line
+        edge = [pg for pg in self.conf.iter("CheckboxPage") if "Edge:" in pg.get("Description")][0]
+        self.assertIn("SHA-256", edge.get("Description"))
+
+    def test_conf_has_no_borrowed_identity_and_no_placeholder_links(self):
+        """A ProductCode names one specific registered playbook. Carrying another playbook's code made AME Wizard flag quietOS as malicious."""
+        raw = (Path(__file__).resolve().parents[1] / "playbook" / "playbook.conf").read_text(encoding="utf-8")
+        self.assertNotIn("ProductCode", raw)
+        self.assertNotIn("YOUR-USER", raw)
+        self.assertIsNone(self.conf.find("ProductCode"))
+        self.assertEqual(self.conf.findtext("Name"), "quietOS")
+        self.assertTrue(self.conf.findtext("UniqueId"))                    # our own id, not copied from anywhere
+
+    def test_repo_url_is_written_only_when_given(self):
+        import gen_playbook
+        old = gen_playbook.REPO_URL
+        try:
+            gen_playbook.REPO_URL = "https://github.com/example/quietos"
+            self.assertIn("<Git>https://github.com/example/quietos</Git>", gen_playbook.conf())
+            gen_playbook.REPO_URL = ""
+            self.assertNotIn("<Git>", gen_playbook.conf())
+        finally:
+            gen_playbook.REPO_URL = old
+
     def test_conf_basics(self):
         self.assertEqual(self.conf.findtext("Name"), "quietOS")
         builds = [b.text for b in self.conf.find("SupportedBuilds")]

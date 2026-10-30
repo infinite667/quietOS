@@ -1,11 +1,11 @@
 =====================================================================================================
 PROMPT TO CONTINUE THE quietOS PROJECT  (paste this whole file into a new chat with Claude or ChatGPT,
-and attach quietOS-1.0.1-full-package.zip, or at least docs/ and the repo zip)
+and attach quietOS-1.1.0-full-package.zip, or at least docs/ and the repo zip)
 =====================================================================================================
 
 You are taking over an ongoing software project from another AI assistant. You have not seen the earlier
 conversation, so everything you need is below and in the attached package. Read this prompt fully, then read the
-files listed in section 9 before answering. Your first reply should follow section 11. (This file describes version 1.0.1, the hotfix of the first official release 1.0.0.)
+files listed in section 9 before answering. Your first reply should follow section 11. (This file describes version 1.1 (1.1.0): the first official release 1.0.0 plus three hotfixes plus the wizard-text release.)
 
 -----------------------------------------------------------------------------------------------------
 1. THE PROJECT IN ONE PARAGRAPH
@@ -173,12 +173,24 @@ FACTS ABOUT WINDOWS POWERSHELL 5.1 (the menu targets it):
      update policies, updater services set to manual not disabled, updater tasks disabled; new ops svcmatch/taskmatch for versioned names); new "Anti-cheat" category (live check of
      Windows 11 25H2+, UEFI, Secure Boot, TPM 2.0, CPU virtualization, VBS, HVCI, IOMMU, test-signing, driver blocklist + 3 switches that override the Gaming defaults through a
      `conflicts` field; docs/ANTI-CHEAT.md); PC-maker helper services (AMD, Nahimic/A-Volute, Realtek) to start-on-demand in Extreme. 150 tweaks, 81 tests.
-1.0.1 (current, hotfix) After the user's first Windows 11 run of 1.0 (Pro 26200.9711, Extreme): the playbook halted because Invoke-AppxFinish threw for one leftover app and the user pass had
+1.0.1 (hotfix) After the user's first Windows 11 run of 1.0 (Pro 26200.9711, Extreme): the playbook halted because Invoke-AppxFinish threw for one leftover app and the user pass had
      handleExitCodes halt -> leftovers are only reported, the passes never halt AME; stale provisioning records ("cannot find the path") remembered in state.stale_provisioned instead of counted as failures;
      the one-item-array bug in Get-VerifyResults (`$ops = if (...) { @(...) }` collapses) fixed at the source (a test guards it); Edge exit code 93 -> region policy IntegratedServicesRegionPolicySet.json
      ("Edge is uninstallable" enabled for the device region, backup, JSON check, restore) then retry; Defender core service keys are protected in a normal boot -> registry then `sc config`, read back, a refusal is
      recorded as NOT removed (state.needs_safemode) and a guided Safe Mode page (menu key D) is offered; the white Windows 11 taskbar -> dark "Storm" accent (#4C4A48) written after the theme activates
      + Send-ColorRefresh; install-summary-*.txt; 89 tests.
+1.0.2 playbook identity: playbook.conf had `<ProductCode>32</ProductCode>` copied from a reference playbook (a ProductCode names ONE registered playbook; carrying another's makes AME Wizard see an
+     impersonation = the most likely cause of the "intentionally malicious, reported to Ameliorated" flag, which had never been explained). Removed; placeholder `YOUR-USER` Git/Website links removed (written only with
+     --repo-url / QUIETOS_REPO_URL). Another playbook project reported the same flag, removed ProductCode on advice from an Ameliorated member, and saw "Unverified" instead. Expect "Unverified". 91 tests. See docs/CONTACT-AME.md.
+1.0.3 owner's test of 1.0.2 on Windows 11: playbook showed "Unverified" (the ProductCode fix is CONFIRMED). Edge was still installed; the owner removed it with a community script
+     (patched Edge setup.exe, "the trick"). 1.0.3: Microsoft's signed setup first; if Edge remains, ONE hash-pinned download (SHA-256 0950336e...36e7, on by default, `-Cli opt edge-fallback off`), then cleanup of Edge Update services/tasks/
+     folders and shortcuts. NOT taken: WebView2 removal, SQLite edits of the app database, deleting SystemApps. No Edge undo; bundled third-party RemoveEdge.ps1 deleted. Gaming/Extreme also: search button hidden
+     (derived tweak search_taskbar_hidden), taskbar_unpin_store, TaskbarAl, start_clear_pins_win11 (best effort: ConfigureStartPins empty list applied once and released), lockscreen_quietos (PersonalizationCSP; Pro best effort).
+     New op flag `optional` for values Windows may refuse. 154 tweaks, 96 tests. Windows 10 Start tile tweak: New-Item -Force on a shared policy key replaced by Test-Path guard. NOT yet run on a PC.
+1.1 (current) wizard text and menu view, requested by the owner: playbook Title is "quietOS" (no version), mode options "Normal: theme and wallpaper only" / "Optimized: privacy and debloating" /
+     "Gaming (recommended): gaming focused" / "Extreme: maximum debloating, gaming focused", one-line descriptions on every page, Tamper Protection sentence removed from the Defender page (DependsOn deliberately NOT used:
+     only seen with checkbox options), Edge download still disclosed in one line. Menu: Reset-View (SetWindowPosition + SetCursorPosition) after every Clear-Host and a 400 ms settle before the first screen, because the first screen
+     opened scrolled down (likely the `mode con` resize race; unconfirmed). Version 1.1.0 (called 1.1). 98 tests. NOT yet run on a PC.
 0.5  Xbox, Copilot, Cortana, Skype still present -> app removal moved to the TrustedInstaller pass, leftovers step, Start cache refresh,
      auto-repair on re-run, honest end-of-log summary, wider lists.
 
@@ -197,7 +209,7 @@ self-test, Defender removal, update pause, browser install, NVIDIA profile, undo
 -----------------------------------------------------------------------------------------------------
 8. WHAT TO DO NEXT (docs/KNOWN-ISSUES-AND-NEXT-STEPS.md has the full list)
 -----------------------------------------------------------------------------------------------------
-1. Ask the user to run 1.0.1 on Windows 11 and send the install-summary-*.txt plus two files that quietOS writes by itself about four minutes after the first sign-in (C:\ProgramData\quietOS\logs):
+1. Ask the user to run 1.1 on Windows 11 and report the checks in docs/TESTING.md ("What to check for 1.1" and "for 1.0.3") and send the install-summary-*.txt plus two files that quietOS writes by itself about four minutes after the first sign-in (C:\ProgramData\quietOS\logs):
    process-report-*.txt (it ends with "EXPECTED GONE, STILL RUNNING") and verify-*.txt, plus the end of the newest quietos-*.log. Fix whatever remains.
 2. Ask for the process report after Extreme (menu H then R) and target the remaining svchost groups and host processes with data, not guesses.
 3. Collect results for the unconfirmed items in section 7.

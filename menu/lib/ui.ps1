@@ -85,8 +85,17 @@ function Write-Item([string]$Mark, [string]$Num, [string]$Text, [string]$Note = 
     if ($Note) { Write-Host ('  ' + $Note) -NoNewline -ForegroundColor DarkGray }
     Write-Host ''
 }
+# Every screen starts at the top-left of the window. Without this the first screen could open scrolled down (the window is still
+# being resized by `mode con` while the first screen is drawn), hiding the mode list until you went back to the menu.
+function Reset-View {
+    try { [Console]::SetWindowPosition(0, 0) } catch { }
+    try { [Console]::SetCursorPosition(0, 0) } catch { }
+}
+$script:ViewSettled = $false
 function Show-Banner {
+    if (-not $script:ViewSettled) { Start-Sleep -Milliseconds 400; $script:ViewSettled = $true }     # let the window finish resizing once
     Clear-Host
+    Reset-View
     $hw = Get-Hardware
     $d = $script:State['defender']; $u = $script:State['updates']
     $line = '=' * 100

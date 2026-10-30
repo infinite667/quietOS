@@ -7,7 +7,7 @@ processes, apps and telemetry you do not need, sets Windows up for gaming, and l
 ("quietOS Menu", a shortcut on the desktop) to change everything afterwards. Nothing in it is compiled:
 every script is readable PowerShell, and every change it makes is saved so it can be undone.
 
-**Version 1.0.1** - GPLv3 - x64 only
+**Version 1.1** - GPLv3 - x64 only - English only
 
 ---
 
@@ -19,10 +19,10 @@ Pick one of four modes in the wizard. You can switch any time from the menu.
 |---|---|
 | **Normal** | Dark theme and the quietOS wallpaper. Nothing else changes. |
 | **Optimized** | Privacy and advertising settings, removal of apps you do not use, safer services, the quietOS Power Plan, a clean Start menu. Windows Defender stays. |
-| **Gaming** *(default)* | Everything in Optimized, plus Edge, OneDrive, Outlook, Teams and Copilot removed, Defender removed, Windows Update paused, the quietOS Ultra power plan, a lean set of background tasks, browser auto-updaters off, and an NVIDIA profile if you have an NVIDIA GPU. |
+| **Gaming** *(default)* | Everything in Optimized, plus Edge, OneDrive, Outlook, Teams and Copilot removed, Defender removed, Windows Update paused, the quietOS Ultra power plan, a lean set of background tasks, browser auto-updaters off, an NVIDIA profile if you have an NVIDIA GPU, a tidier taskbar and Start (search button hidden, Store unpinned, icons on the left, pinned apps cleared on Windows 11), and the lock and sign-in screens in the quietOS wallpaper. |
 | **Extreme** | Everything in Gaming, plus more services and tasks off (printing, clipboard history, Remote Desktop host, PC-maker helper services), automatic maintenance off, and the Windows AI components removed. |
 
-In total there are **150 tweaks** (Optimized 69, Gaming 101, Extreme 120, and 29 that are never part of a mode and that you switch on
+In total there are **154 tweaks** (Optimized 69, Gaming 105, Extreme 124, and 28 that are never part of a mode and that you switch on
 yourself). Each one says where its idea comes from (documented, claimed, preference or reasoned) and how to undo it. The full list is
 in `docs/TWEAKS.md`.
 
@@ -59,6 +59,7 @@ The playbook is a zip file with the password `malte`. Logs are in `C:\ProgramDat
 - Removing Defender and pausing updates lowers your protection. Do it only if you understand the trade-off.
 - Defender removal needs a restart. On some builds Windows refuses to change its core services while it runs normally; the menu
   then offers a one-time Safe Mode step (press `D`).
+- Removing Edge: Microsoft's own uninstaller is tried first. Only if Edge is still installed afterwards does quietOS download ONE file (a modified copy of Microsoft's installer), check its SHA-256 and run it. Turn that off with `quietos.ps1 -Cli opt edge-fallback off`. WebView2 is never removed, and there is no undo for Edge.
 - With the browser updaters off, you update the browser yourself from its About page.
 - The default Gaming mode turns VBS / Memory Integrity off. Riot Vanguard's Pre-Check and FACEIT want it on: use the Anti-cheat
   page. Windows 10 cannot meet their Windows 11 requirements.
@@ -90,6 +91,11 @@ quietOS was built the way it is used: by running it on real PCs, reading the log
    Windows protects the core Defender services in a normal boot. All are fixed, and the Windows 11 taskbar now uses the dark
    "Storm" accent.
 
+7. **1.0.2 to 1.1.** The playbook stopped being flagged as malicious once a product code that belonged to another playbook was
+   removed. The next run on Windows 11 showed Edge still installed on a PC where Windows blocks its removal, so Edge removal gained
+   a hash-checked fallback and a proper cleanup, and the taskbar, Start menu and sign-in screen got the finishing touches. Version 1.1 then shortened the AME Wizard text and fixed the menu
+   opening scrolled down.
+
 **Lessons that shaped it**
 
 - A change that is not read back is not a change. Every important step is verified, and a failure is reported plainly instead of
@@ -112,15 +118,18 @@ quietOS was built the way it is used: by running it on real PCs, reading the log
 | 0.8 | Launcher loop fixed; Edge and Edge Update removal; Start menu cleanup; automatic report after first sign-in |
 | 1.0 | Defender found by location and verified; browser updaters off; Anti-cheat page; helper services |
 | 1.0.1 | Windows 11 hotfix: no more halting on a leftover app; Edge regional block; honest Defender handling with a Safe Mode step; Storm accent |
+| 1.0.2 | The playbook no longer carries a borrowed product code or placeholder links, the likely cause of AME's "malicious" flag; it should now show as Unverified |
+| 1.0.3 | Edge removal that works on a PC where Windows blocks it (hash-checked fallback, cleanup of Edge Update); search button hidden, Store unpinned, taskbar and Start on the left, Start pins cleared; lock and sign-in screens in the quietOS wallpaper |
+| 1.1 | Short AME Wizard text and a plain "quietOS" title; the menu opens at the top of the window |
 
-Details for every version: `docs/RELEASE-NOTES.md`, `docs/CHANGES.md` and `docs/HOTFIX-1.0.1.md`.
+Details for every version: `docs/RELEASE-NOTES.md`, `docs/CHANGES.md`, `docs/HOTFIX-1.0.1.md` and `docs/CONTACT-AME.md`.
 
 ## Status
 
-Tested in repeated rounds on real Windows 10 and Windows 11 PCs; 89 automated checks pass. Version 1.0.1 itself has been run
-on a PC in Windows 10 and 11. What is confirmed and what is not is recorded in `docs/TESTING-LOG.md` and
-`docs/KNOWN-ISSUES-AND-NEXT-STEPS.md`. Reviewers: `docs/FOR-REVIEWERS.md` lists every action, every bundled file with its checksum,
-all network use (only the browser you choose, and the NVIDIA tool if you say yes), and the security-sensitive parts.
+Tested in repeated rounds on real Windows 10 and Windows 11 PCs; 98 automated checks pass. Version 1.0.2 was run on Windows 11 and loaded as Unverified; it left Edge installed on that PC, which 1.0.3 addresses. Versions 1.0.3 and 1.1 have not been run on a PC yet. What is confirmed and what is not is recorded in `docs/TESTING-LOG.md` and
+on a PC yet, and the next step is a Windows 11 run. What is confirmed and what is not is recorded in `docs/TESTING-LOG.md` and
+`docs/KNOWN-ISSUES-AND-NEXT-STEPS.md`. To reach the AME Wizard team about verification, see `docs/CONTACT-AME.md`. Reviewers: `docs/FOR-REVIEWERS.md` lists every action, every bundled file with its checksum,
+all network use (the browser you choose, the NVIDIA tool if you say yes, and the one hash-checked Edge fallback file), and the security-sensitive parts.
 
 ## Build from source
 

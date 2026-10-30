@@ -83,3 +83,28 @@ Not changed on purpose: NVIDIA containers (ShadowPlay / GeForce features), the L
 | 24 | `warning: user registry value is protected ... TaskbarDa` | Windows protects that value; the Widgets policy covers it | Logged as informational | fix delivered |
 
 Not found in this log: any result for the browser updaters, the anti-cheat page, or the process counts (the run stopped before the first sign-in report).
+
+
+## Round 25 (the "intentionally malicious" flag, looked at again in October 2026)
+
+| # | What was seen | Root cause | Fix in 1.0.2 | Status |
+|---|---|---|---|---|
+| 25 | AME Wizard showed quietOS as "intentionally malicious, reported to Ameliorated" (first seen with the very first build that loaded). The cause was never found; five diagnostic playbooks were built in round 2 and their results never came back | `playbook.conf` contained `<ProductCode>32</ProductCode>`, copied from another playbook (the early notes marked it "unverified"). A ProductCode names one registered playbook, so this looks like an impersonation. Another playbook project reported the same flag, removed the code on advice from an Ameliorated team member, and then saw "Unverified". Placeholder `YOUR-USER` repository links were also in the file | Removed the ProductCode; links only written when a real address is given; tests guard both | fix delivered; NOT yet seen on screen and NOT confirmed by the AME team |
+
+
+## Round 26 (1.0.2 on Windows 11, by the owner)
+
+| # | What was seen | Root cause | Fix in 1.0.3 | Status |
+|---|---|---|---|---|
+| 26 | The playbook loaded as **Unverified** (no longer "malicious"): the borrowed ProductCode was the cause | confirmed on screen | none needed | **confirmed by the owner** |
+| 27 | Edge was still installed after the playbook; a community remover script removed it completely | Microsoft's own uninstaller (even with the regional policy step) was not enough on that PC; no log was sent, so the exact reason is unknown | hash-pinned fallback (the same trick as that script) plus a cleanup; WebView2 stays | fix delivered; NOT yet run |
+| 28 | A search button next to Start, the Microsoft Store pinned on the taskbar, Start centred, default pinned apps in Start | cosmetic requests | `search_taskbar_hidden`, `taskbar_unpin_store`, `TaskbarAl` in Gaming/Extreme, `start_clear_pins_win11` | fix delivered; NOT yet run |
+| 29 | The sign-in screen still showed the default Windows background | no lock screen image was set | `lockscreen_quietos` (image copied to `C:\Windows\Web\Screen`, `PersonalizationCSP` values) | fix delivered; NOT yet run |
+
+
+## Round 30 (1.0.2 / 1.0.3 follow-up: wizard text and menu view, by the owner)
+
+| # | What was seen | Root cause | Fix in 1.1 | Status |
+|---|---|---|---|---|
+| 30 | The AME Wizard showed "quietOS v1.0.2" and long descriptions on every page; the Tamper Protection sentence appeared on the Defender page even in Gaming and Extreme | wizard text written for completeness, not brevity | plain "quietOS" title and one-line pages | fix delivered; NOT yet seen on screen |
+| 31 | When the menu opens, the window is scrolled down and the mode list is hidden; going back to the menu shows it at the top | the first screen is drawn while `mode con` is still resizing the window (likely; not reproduced here) | reset the view after every clear, one short wait before the first screen | fix delivered; NOT yet seen on a PC |

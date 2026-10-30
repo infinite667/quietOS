@@ -323,6 +323,10 @@ function Invoke-Opt([string]$Kind, [string]$Value) {
         }
         'defender' { $script:State['settings']['defender'] = $Value }
         'updates' { $script:State['settings']['updates'] = $Value }
+        'edge-fallback' {
+            if (@('on', 'off') -notcontains $Value) { throw 'edge-fallback must be on or off' }
+            $script:State['settings']['edge_fallback'] = $Value
+        }
         'mitigations' {
             $id = 'mitigations_off'
             if ($Value -eq 'off') { $inc = @($inc + $id | Select-Object -Unique); $exc = @($exc | Where-Object { $_ -ne $id }); $force = @($force + $id | Select-Object -Unique) }

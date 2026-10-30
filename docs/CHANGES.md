@@ -1,3 +1,50 @@
+# quietOS 1.1 (1.1.0) - 2026-10-28
+
+Wizard text and the menu view, as requested after testing 1.0.2 and 1.0.3. Everything else is 1.0.3.
+
+- **Playbook title** is "quietOS" (it was "quietOS v1.0.2"). The version is not shown in the AME Wizard title; the `Version` field stays, because AME compares it with the GitHub release tag.
+- **Mode options** read: "Normal: theme and wallpaper only", "Optimized: privacy and debloating", "Gaming (recommended): gaming focused", "Extreme: maximum debloating, gaming focused". The mode page description is one sentence.
+- **Defender page:** the Tamper Protection sentence is removed (that instruction stays on the playbook's start page and in AME's own requirement). The page says that Gaming and Extreme already remove Defender. AME's `DependsOn` attribute could hide the page for those modes, but it is only known to work for checkbox options, so it is not used.
+- **Windows Update and Spectre/Meltdown pages:** one short sentence each and short option names (no top line any more).
+- **Remove pages and browser page:** descriptions like "Checked apps are removed, untick to keep."; option names without explanations ("Remove Microsoft Edge", "Remove Copilot app and AI features", "Remove Game Bar and capture overlays"). The browser page says "Choose a browser to install." One line on the Edge page still discloses the one-file Edge download.
+- **Menu view:** every screen now resets the window to the top-left after clearing it, and the first screen waits 400 ms for the window to finish resizing (`mode con`). This is the likely cause of the first screen opening scrolled down; it has not been seen fixed on a PC yet.
+- Version 1.1.0 (called 1.1). 98 tests (was 96): new tests keep the wizard text short and the title free of a version, and check the view reset.
+
+# quietOS 1.0.3 - 2026-10-28
+
+Findings from the first run of 1.0.2 on Windows 11, plus the requests that came with it.
+
+**Edge**
+- 1.0.2 left Edge installed on that PC; the owner removed it with a community script. quietOS now has the same fallback: if Edge is still there after Microsoft's own signed `setup.exe` and the regional-policy step, it downloads ONE file (a modified copy of Microsoft's installer), checks its SHA-256 against a pinned value, and runs it. A wrong hash means the file is deleted and never run. On by default; `quietos.ps1 -Cli opt edge-fallback off` turns it off. The wizard label says so.
+- When Edge is gone, quietOS deletes the Edge Update services, scheduled tasks and folders and Edge's shortcuts and startup entries.
+- Deliberately NOT taken from the community script: removing WebView2 (other programs need it), editing Windows' app database with a SQLite library, and deleting Windows system folders.
+- No more undo for Edge ("we don't need to rewind Edge"). The bundled third-party `RemoveEdge.ps1` that did the undo is removed, so the repository carries one third-party script less.
+
+**Taskbar, Start and sign-in (Gaming and Extreme)**
+- The search button next to Start is hidden (`search_taskbar_hidden`: a copy of the privacy search tweak with the value 0, replacing it in these modes). Optimized keeps the icon.
+- Microsoft Store is unpinned from the taskbar (`taskbar_unpin_store`, Windows' own "Unpin from taskbar" command).
+- Windows 11: taskbar icons and Start on the left (the existing `TaskbarAl` tweak, now part of Gaming and Extreme). Windows may protect that value on some builds; it is tried, and Verify does not nag if it is refused.
+- Windows 11: pinned apps in Start cleared (`start_clear_pins_win11`): Microsoft's pins policy with an empty list, applied once and released so you can pin your own apps. Best effort, see KNOWN-ISSUES. The "All apps" list cannot be removed.
+- Lock and sign-in screens use the quietOS wallpaper (`lockscreen_quietos`, a 51 KB JPEG copied to `C:\Windows\Web\Screen`; Pro and Enterprise honour it, Home may ignore it).
+
+**Other**
+- Bug fix: the Windows 10 Start tile tweak used `New-Item -Force` on a policy key that holds other quietOS policies; it now creates the key only when it is missing.
+- New op flag `optional` for values Windows may refuse (`TaskbarAl`, `TaskbarDa`): tried, never reported as drift.
+- 154 tweaks (Optimized 69, Gaming 105, Extreme 124, 28 optional-only). 96 tests (was 91).
+
+# quietOS 1.0.2 - 2026-10-28
+
+Identity fix for the "intentionally malicious" flag in AME Wizard.
+
+- **Removed `<ProductCode>32</ProductCode>` from `playbook.conf`.** That number identifies one specific registered playbook and had been copied from another playbook early in development (it was always marked "unverified"
+  in the notes). A playbook that carries another product's code looks like an impersonation, which is the most likely reason AME Wizard called quietOS "intentionally malicious". Another playbook project reported the same flag, removed
+  `ProductCode`, and saw "Unverified" instead. Expect "Unverified" for quietOS too; that is the normal state of a playbook that has not been through the team's verification.
+- **No more placeholder links.** `<Git>` and `<Website>` used to point to `github.com/YOUR-USER/quietos`, an address that does not exist. They are now left out unless you supply your real address:
+  `python tools/assemble_playbook.py --out quietOS-Playbook.apbx --repo-url https://github.com/<you>/quietos`.
+- New `docs/CONTACT-AME.md`: where to reach the AME team, what to attach, what to say, and what to be upfront about.
+- Tests: 91 (was 89). New tests fail if a `ProductCode` or a placeholder link ever comes back.
+- Nothing else changed: the tweaks, the engine and the menu are the same as 1.0.1.
+
 # quietOS 1.0.1 (hotfix) - 2026-10-28
 
 Fixes the first Windows 11 run of 1.0. Details: docs/HOTFIX-1.0.1.md.

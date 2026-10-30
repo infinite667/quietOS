@@ -118,7 +118,7 @@ class MenuStaticChecks(unittest.TestCase):
 
     def test_v06_experimental_operations_and_menu_are_wired(self):
         from quietos import tweaks
-        self.assertEqual(tweaks.APP_VERSION if hasattr(tweaks, 'APP_VERSION') else __import__('quietos').APP_VERSION, '1.0.1')
+        self.assertEqual(tweaks.APP_VERSION if hasattr(tweaks, 'APP_VERSION') else __import__('quietos').APP_VERSION, '1.1.0')
         self.assertIn('search_web_results_off', tweaks.effective_ids('optimized'))
         self.assertIn('appx_ai_components', tweaks.effective_ids('extreme'))
         core = tweaks.BY_ID['appx_crossdevice']['ops'][0]['names']
@@ -165,8 +165,39 @@ class MenuStaticChecks(unittest.TestCase):
         self.assertIn('Get-AuthenticodeSignature', script)
         self.assertIn('--system-level', script)
         self.assertIn('AllowUninstall', script)            # the switch Edge's updater checks before it allows an uninstall
-        for forbidden in ('Invoke-WebRequest', 'Invoke-RestMethod', 'curl', 'DownloadFile', 'Start-BitsTransfer', 'Read-Host'):
+        for forbidden in ('Invoke-RestMethod', 'curl', 'DownloadFile', 'Start-BitsTransfer', 'Read-Host'):
             self.assertNotIn(forbidden, script)
+        self.assertNotIn('revert', ps)                     # Edge is not meant to come back: no undo (and no download for one)
+
+    def test_110_edge_fallback_downloads_one_hash_pinned_file_and_nothing_else(self):
+        script = (ROOT / 'resources/scripts/quietOS-RemoveEdge.ps1').read_text()
+        self.assertEqual(script.count('Invoke-WebRequest'), 1)                 # exactly one download in the whole script
+        self.assertEqual(script.count('raw.githubusercontent.com'), 1)
+        self.assertRegex(script, r"ExtSetupSha256 = '[0-9a-f]{64}'")           # the pinned SHA-256
+        self.assertLess(script.index('Get-FileHash'), script.index("Start-Process -FilePath $file"))   # verified BEFORE it is run
+        self.assertIn('.ToLowerInvariant() -ne $script:ExtSetupSha256', script)
+        self.assertIn('NOT run', script)                                       # a mismatch deletes the file and never runs it
+        self.assertIn("$env:QUIETOS_EDGE_FALLBACK -eq 'off'", script)          # opt-out switch
+        # the fallback only starts after Microsoft's own setup (and the region policy) failed to remove Edge
+        self.assertLess(script.index('Enable-EdgeUninstallRegion) {'), script.index('Invoke-ExtendedUninstall\n'))
+        self.assertIn('-eq 532', script)
+        # never the invasive parts of other Edge removers: WebView2, the app database, Windows' SystemApps
+        self.assertEqual(script.count('takeown'), 1)                           # only for the one region-policy JSON file, never a folder (/r)
+        self.assertNotIn('/r', [w for w in script.split() if w.startswith('/r')])
+        for forbidden in ('--msedgewebview', 'StateRepository', 'SQLite', 'SystemApps', 'EdgeWebView', 'EdgeCore'):
+            for line in script.splitlines():
+                if line.lstrip().startswith('#'):
+                    continue
+                self.assertNotIn(forbidden, line, forbidden)
+        # cleanup runs only after msedge.exe is confirmed gone
+        self.assertLess(script.index('if ($after.Count -eq 0) {'), script.index('    Remove-EdgeRemains\n    Say'))
+        ops = (ROOT / 'menu/lib/ops.ps1').read_text()
+        self.assertIn("$env:QUIETOS_EDGE_FALLBACK = 'on'", ops)
+        self.assertIn("edge_fallback", ops)
+        eng = (ROOT / 'menu/lib/engine.ps1').read_text()
+        self.assertIn("'edge-fallback'", eng)
+        gen = (ROOT / 'tools/gen_playbook.py').read_text()
+        self.assertIn('one SHA-256-checked file is downloaded', gen)           # the wizard tells people about the download
 
     def test_080_edge_update_is_stopped_and_edge_cannot_come_back(self):
         from quietos import tweaks
@@ -179,15 +210,16 @@ class MenuStaticChecks(unittest.TestCase):
         self.assertFalse(any('F3017226' in n for n in regs))
 
     def test_080_the_third_party_edge_downloader_is_never_used(self):
-        """Atlas's RemoveEdge.ps1 downloads a third-party program in its -UninstallEdge branch. quietOS must never call that."""
+        """The third-party RemoveEdge.ps1 is no longer bundled, and nothing may call it: its own download branch is not ours to run."""
         import export_catalog
+        self.assertFalse((ROOT / 'resources/scripts/RemoveEdge.ps1').exists())
         for t in export_catalog.build()['tweaks']:
             for o in t['ops']:
                 for key in ('apply', 'revert'):
-                    text = str(o.get(key, ''))
-                    if 'RemoveEdge.ps1' in text and 'quietOS-RemoveEdge.ps1' not in text:
-                        self.assertNotIn('UninstallEdge', text)
-                        self.assertIn('-InstallEdge', text)         # only the undo path, which downloads Edge from Microsoft
+                    text = str(o.get(key, '')).replace('quietOS-RemoveEdge.ps1', '')
+                    self.assertNotIn('RemoveEdge.ps1', text)
+                    self.assertNotIn('UninstallEdge', text)
+                    self.assertNotIn('InstallEdge', text)
 
     def test_080_launcher_cannot_loop_and_does_not_need_the_server_service(self):
         cmd = (ROOT / 'menu/quietOS-Menu.cmd').read_bytes().decode('ascii').lower()
@@ -307,12 +339,83 @@ class MenuStaticChecks(unittest.TestCase):
         for must in ('IntegratedServicesRegionPolicySet.json', 'Edge is uninstallable', '-eq 93', 'Enable-EdgeUninstallRegion',
                      'Restore-EdgeRegionPolicy', 'ConvertFrom-Json', 'IntegratedServicesRegionPolicySet.json.bak', '532'):
             self.assertIn(must, script)
-        for forbidden in ('Invoke-WebRequest', 'Invoke-RestMethod', 'curl', 'DownloadFile', 'Start-BitsTransfer', 'Read-Host'):
+        for forbidden in ('Invoke-RestMethod', 'curl', 'DownloadFile', 'Start-BitsTransfer', 'Read-Host'):
             self.assertNotIn(forbidden, script)
         # a backup is made BEFORE the file is written
         self.assertLess(script.index('Copy-Item -LiteralPath $file -Destination $script:RegionBackup'), script.index('Write-ProtectedFile $file $full'))
         # the file is only changed after the changed text was parsed as valid JSON
         self.assertLess(script.index('$null = ($full | ConvertFrom-Json)'), script.index('Write-ProtectedFile $file $full'))
+
+    def test_110_taskbar_start_and_signin_requests(self):
+        from quietos import tweaks
+        for m in ('gaming', 'extreme'):
+            ids = tweaks.effective_ids(m)
+            for want in ('search_taskbar_hidden', 'taskbar_unpin_store', 'start_clear_pins_win11', 'lockscreen_quietos', 'atlas_qol_taskbar_set_to_left'):
+                self.assertIn(want, ids, (m, want))
+            self.assertNotIn('atlas_privacy_search_settings', ids)               # replaced by the copy that hides the button
+        opt = tweaks.effective_ids('optimized')
+        self.assertIn('atlas_privacy_search_settings', opt)                      # Optimized keeps the icon
+        for gone in ('search_taskbar_hidden', 'taskbar_unpin_store', 'start_clear_pins_win11', 'lockscreen_quietos'):
+            self.assertNotIn(gone, opt)
+        hid = tweaks.BY_ID['search_taskbar_hidden']
+        self.assertEqual([o['data'] for o in hid['ops'] if o['name'] == 'SearchboxTaskbarMode'], [0])
+        self.assertEqual(hid['conflicts'], ['atlas_privacy_search_settings'])
+        base = tweaks.BY_ID['atlas_privacy_search_settings']
+        self.assertEqual(len(hid['ops']), len(base['ops']))                      # every other privacy setting is kept
+        self.assertEqual([o['data'] for o in base['ops'] if o['name'] == 'SearchboxTaskbarMode'], [1])
+        left = tweaks.BY_ID['atlas_qol_taskbar_set_to_left']
+        self.assertTrue(all(o.get('optional') for o in left['ops']))             # Windows may protect the value: no Verify nagging
+        self.assertTrue(all(o.get('optional') for o in tweaks.BY_ID['taskbar_widgets_win11_off']['ops'] if o['name'] == 'TaskbarDa'))
+        self.assertGreaterEqual(tweaks.BY_ID['start_clear_pins_win11']['min_build'], 22000)
+        for i in ('taskbar_unpin_store', 'start_clear_pins_win11', 'lockscreen_quietos'):
+            self.assertTrue(tweaks.BY_ID[i]['desc'].strip())
+
+    def test_110_store_unpin_and_start_pins_scripts(self):
+        from quietos import tweaks
+        store = [o for o in tweaks.BY_ID['taskbar_unpin_store']['ops'] if o['t'] == 'ps'][0]['apply']
+        self.assertIn('4234d49b-0245-4df3-b780-3893943456e1', store)           # the Applications folder namespace
+        self.assertIn('Unpin from taskbar', store)
+        self.assertIn("'Microsoft Store'", store)
+        pins = [o for o in tweaks.BY_ID['start_clear_pins_win11']['ops'] if o['t'] == 'ps'][0]['apply']
+        self.assertIn('{"pinnedList":[]}', pins)
+        self.assertIn('ConfigureStartPins', pins)
+        self.assertIn('Remove-ItemProperty', pins)                              # the policy is released, so the user can pin again
+        self.assertLess(pins.index('Set-ItemProperty'), pins.index('Remove-ItemProperty'))
+        self.assertNotIn('New-Item -Path $k -Force | Out-Null }\n', pins.replace(' }\n', ' }\n'))   # never a bare New-Item -Force on an existing policy key
+        self.assertIn('Test-Path', pins)
+        tiles = [o for o in tweaks.BY_ID['start_tiles_clear_win10']['ops'] if o['t'] == 'ps'][0]['apply']
+        self.assertNotIn('New-Item -Path $key -Force | Out-Null', tiles.replace('{ New-Item -Path $key -Force | Out-Null }', ''))
+
+    def test_110_lock_screen_uses_the_wallpaper_file_we_ship(self):
+        from quietos import tweaks
+        t = tweaks.BY_ID['lockscreen_quietos']
+        jpg = ROOT / 'resources/theme/quietOS-lockscreen.jpg'
+        self.assertTrue(jpg.exists())
+        self.assertEqual(jpg.read_bytes()[:3], b'\xff\xd8\xff')                  # a real JPEG
+        self.assertLess(jpg.stat().st_size, 256 * 1024)                          # the size Microsoft's guidance suggests
+        regs = {o['name']: o for o in t['ops'] if o['t'] == 'reg'}
+        self.assertEqual(regs['LockScreenImagePath']['data'], r'C:\Windows\Web\Screen\quietOS-lockscreen.jpg')
+        self.assertEqual(regs['LockScreenImageUrl']['data'], regs['LockScreenImagePath']['data'])
+        self.assertEqual(regs['LockScreenImageStatus']['data'], 1)
+        self.assertEqual(regs['RotatingLockScreenEnabled']['data'], 0)
+        copy = [o for o in t['ops'] if o['t'] == 'ps'][0]['apply']
+        self.assertIn('quietOS-lockscreen.jpg', copy)
+        self.assertIn('{res}\\theme\\', copy)
+
+    def test_120_every_screen_starts_at_the_top_of_the_window(self):
+        ui = (ROOT / 'menu/lib/ui.ps1').read_text()
+        self.assertIn('function Reset-View', ui)
+        self.assertIn('[Console]::SetWindowPosition(0, 0)', ui)
+        banner = ui[ui.index('function Show-Banner'):]
+        banner = banner[:banner.index('\n}\n')]
+        self.assertLess(banner.index('Clear-Host'), banner.index('Reset-View'))           # clear, then back to the top
+        self.assertIn('ViewSettled', banner)                                              # one short wait while the window finishes resizing
+        start = (ROOT / 'menu/quietos.ps1').read_text()
+        self.assertLess(start.index('mode con'), start.index('SetWindowPosition'))
+
+    def test_110_verify_skips_optional_ops(self):
+        v = (ROOT / 'menu/lib/verify.ps1').read_text()
+        self.assertLess(v.index("if ($op['optional']) { return '' }"), v.index("switch ($op['t'])"))
 
     def test_101_defender_never_claims_removal_when_windows_refused(self):
         feat = (ROOT / 'menu/lib/features.ps1').read_text()

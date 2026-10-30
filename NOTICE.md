@@ -3,13 +3,23 @@
 quietOS is released under the GNU General Public License v3 (see LICENSE).
 I am not a lawyer; if you publish this, have the licensing checked.
 
+## Downloaded at run time, never bundled or redistributed
+
+- **Edge fallback file.** Only if Edge is still installed after Microsoft's own uninstaller and the regional policy step,
+  `resources/scripts/quietOS-RemoveEdge.ps1` downloads `setup.x64.exe` from
+  https://github.com/ShadowWhisperer/Remove-MS-Edge (path `_Source/`), checks it against a pinned SHA-256
+  (`0950336e0d633eb645e0cf66780d2102a182caa184264d4f62146fe229f636e7`) and runs it with `--uninstall --system-level --force-uninstall`.
+  The method (a modified copy of Microsoft's setup.exe that skips the regional check) comes from that project; the quietOS
+  script around it is quietOS's own code, and none of that project's scripts are included. quietOS has not verified that
+  project's licence; the file is fetched from its author on the user's PC and is not part of this repository or the playbook.
+  It can be switched off with `quietos.ps1 -Cli opt edge-fallback off`.
+
 ## Code and data taken from other projects
 
 **Atlas** (https://github.com/Atlas-OS/Atlas), GPL-3.0:
 - `src/quietos/data/atlas_tweaks.json`: registry values, service start types and scheduled tasks imported from Atlas
   task files by `tools/import_atlas.py`. Every imported tweak names its source file.
 - `resources/scripts/RunAsTI.cmd`: Atlas's revision of AveYo's LeanAndMean RunAsTI (he3als and Xyueta).
-- `resources/scripts/RemoveEdge.ps1`: EdgeRemover by he3als (https://github.com/he3als/EdgeRemover), as shipped in Atlas.
 - `resources/scripts/OneDriveRemove.cmd`: Atlas `ONED.cmd`.
 - `resources/scripts/qos-package.ps1`: adapted from Atlas `packageInstall.ps1`, itself modified from
   https://github.com/he3als/online-sxs.

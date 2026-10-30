@@ -84,5 +84,8 @@ if __name__ == "__main__":
     ap.add_argument("--out", required=True)
     ap.add_argument("--exe")
     ap.add_argument("--zipper", choices=["auto", "zip", "7z"], default="auto")
+    ap.add_argument("--repo-url", default="", help="your real GitHub URL; written to playbook.conf (omitted when not given)")
     a = ap.parse_args()
+    if a.repo_url:
+        gen_playbook.REPO_URL = a.repo_url.strip()
     print("built", assemble(a.flavor, a.out, a.exe, a.zipper))
