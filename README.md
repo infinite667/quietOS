@@ -24,12 +24,13 @@
 - [Build from source](#build-from-source)
 - [Repository layout](#repository-layout)
 - [Licence](#licence)
-- [Maintainer](#maintainer)
+- [Researcher](#researcher)
+
+---
 
 ---
 
 > A readable Windows 10 and 11 setup playbook for privacy, interface preferences, and reversible system tuning.
-
 
 quietOS makes Windows 10 and Windows 11 quieter and faster. It is a playbook for AME Wizard that removes background
 processes, apps and telemetry you do not need, sets Windows up for gaming, and leaves you a plain console menu
@@ -37,7 +38,6 @@ processes, apps and telemetry you do not need, sets Windows up for gaming, and l
 every script is readable PowerShell, and every change it makes is saved so it can be undone.
 
 **Version 1.1** - GPLv3 - x64 only - English only
-
 
 ## What it does
 
@@ -190,6 +190,8 @@ Useful commands (run in an administrator PowerShell): `quietos.ps1 -Cli status`,
 GNU General Public License v3, see `LICENSE`. Some scripts, packages and tweak data come from other open-source projects and keep
 their own notices; they are listed in `NOTICE.md`.
 
-## Maintainer
+## Researcher
 
-Murat Mehmeti — [infinite667](https://github.com/infinite667).
+**Murat Mehmeti** — [infinite667](https://github.com/infinite667)
+
+[![GitHub](https://img.shields.io/badge/GitHub-infinite667-181717?style=for-the-badge&logo=github)](https://github.com/infinite667)
