@@ -1,5 +1,7 @@
 # quietOS
 
+> A readable Windows 10 and 11 setup playbook for privacy, interface preferences, and reversible system tuning.
+
 *The quieter we become, the more we perform.*
 
 quietOS makes Windows 10 and Windows 11 quieter and faster. It is a playbook for AME Wizard that removes background
