@@ -1,4 +1,4 @@
-# quietOS
+<h1 align="center">quietOS</h1>
 
 <div align="center">
 
